@@ -70,6 +70,7 @@
 </nav>
 
 <main>
+  <div class="msg err hide" id="noteWarn">DB에 <b>비고</b> 열이 아직 없어 비고는 저장되지 않습니다. Supabase SQL Editor에서 <code>alter table places add column if not exists note text;</code> 를 실행한 뒤 이 화면을 새로고침해 주세요.</div>
   <section class="card">
     <h2>① 엑셀로 한꺼번에 등록</h2>
     <p class="d">경로당 시트와 캠핑장 시트가 나뉜 엑셀을 올리면 됩니다. 열 이름은 구분, 이름, 마을, 주소, 담당자, 연락처 등을 자동으로 알아봅니다. 같은 구분·이름이면 정보를 덮어씁니다.</p>
@@ -127,10 +128,11 @@ const ALIAS = {
   contact: ['담당자','대표자','회장','이장','관리자','대표','담당','성명'],
   address: ['도로명주소','주소','소재지','위치'],
   village: ['마을명','마을','지역','리'],
+  note:    ['운영비고','비고','메모','특이사항'],
   type:    ['구분','유형','종류','분류'],
   name:    ['장소명','시설명','경로당명','캠핑장명','명칭','상호','장소','시설','이름']
 };
-const ORDER = ['phone','contact','address','village','type','name'];
+const ORDER = ['phone','contact','address','village','note','type','name'];
 const norm = s => String(s==null?'':s).replace(/[\s ()（）\[\]_\-\/·.]/g,'').toLowerCase();
 
 function mapColumns(headerRow){
@@ -197,6 +199,8 @@ function parseWorkbook(wb){
       const rec = {sheet:sn, line:i+1, notes:[], errors:[]};
       rec.type = (h.m.type!=null ? typeOfCell(g('type')) : null) || sheetType;
       rec.name = name;
+      if (rec.type==='경로당' && name && !name.includes('경로당')){ rec.name = name+' 경로당'; rec.renamed = true; }
+      rec.note = cleanText(g('note')).slice(0,300) || null;
       const village = cleanText(g('village')), addr = cleanText(g('address'));
       rec.village = village || null; rec.address = addr || null;
       rec.contact_name = cleanText(g('contact')) || null;
@@ -218,9 +222,15 @@ let existing = new Map();   // key -> row
 let places = [];
 let parsed = null;
 let filterT = 'all';
+let noteCol = true;   // DB 에 note(비고) 열이 있는지
 
 async function loadPlaces(){
-  const { data, error } = await sb.from('places').select('id,type,name,village,address,contact_name,phone,active,sort_order').order('type').order('sort_order').order('name').limit(2000);
+  const cols = 'id,type,name,village,address,contact_name,phone,active,sort_order';
+  let { data, error } = await sb.from('places').select(cols+',note').order('type').order('sort_order').order('name').limit(2000);
+  if (error && /note/.test(error.message)){ noteCol = false;
+    ({ data, error } = await sb.from('places').select(cols).order('type').order('sort_order').order('name').limit(2000)); }
+  else if (!error) noteCol = true;
+  $('noteWarn').classList.toggle('hide', noteCol);
   if (error){ $('list').textContent = '목록을 불러오지 못했습니다: '+error.message; return; }
   places = data; existing = new Map(data.map(p=>[p.type+'|'+p.name, p]));
   renderList();
@@ -250,8 +260,11 @@ function showPreview(fileName, res){
     if (r.errors.length) tag('err','오류'); else if (r.skip) tag('skip','제외'); else tag(r.mode,r.mode==='new'?'신규':'덮어쓰기');
     tr.appendChild(st);
     tr.appendChild(el('td',null,r.type||'?'));
-    tr.appendChild(el('td',null,r.name||'(없음)'));
+    const nm = el('td',null,r.name||'(없음)');
+    if (r.renamed) nm.appendChild(el('div',{className:'note',style:'color:#6b675d'},'이름 통일'));
+    tr.appendChild(nm);
     const addr = el('td',null,[r.village,r.address].filter(Boolean).join(' · ')||'-');
+    if (r.note) addr.appendChild(el('div',{className:'note',style:'color:#6b675d'},'비고: '+r.note));
     tr.appendChild(addr);
     tr.appendChild(el('td',null,r.contact_name||'-'));
     const ph = el('td',null,r.phone||'-');
@@ -291,7 +304,7 @@ $('cancel').onclick = ()=>{ parsed=null; $('previewCard').classList.add('hide');
 $('go').onclick = async () => {
   const ok = parsed.recs.filter(r=>!r.errors.length && !r.skip);
   const seq = {경로당:0, 캠핑장:0};
-  const payload = ok.map(r => ({type:r.type, name:r.name, village:r.village, address:r.address, contact_name:r.contact_name, phone:r.phone, sort_order:++seq[r.type]}));
+  const payload = ok.map(r => { const o = {type:r.type, name:r.name, village:r.village, address:r.address, contact_name:r.contact_name, phone:r.phone, sort_order:++seq[r.type]}; if (noteCol) o.note = r.note; return o; });
   $('go').disabled = true; $('cancel').disabled = true;
   $('barWrap').classList.remove('hide'); $('bar').style.width='0';
   const res = $('result'); res.className='msg hide';
@@ -310,12 +323,12 @@ $('go').onclick = async () => {
 
 /* ---------- 양식 ---------- */
 $('tpl').onclick = () => {
-  const head = ['이름','마을','주소','담당자','연락처'];
-  const ex = ['(예시) 삭제 후 입력','○○리','산내면 ○○로 1','홍길동','010-0000-0000'];
+  const head = ['이름','마을','주소','담당자','연락처','비고'];
+  const ex = ['(예시) 삭제 후 입력','○○리','산내면 ○○로 1','홍길동','010-0000-0000','주말만 운영 등'];
   const wb = XLSX.utils.book_new();
   ['경로당','캠핑장'].forEach(n=>{
     const ws = XLSX.utils.aoa_to_sheet([head,ex]);
-    ws['!cols'] = [{wch:22},{wch:12},{wch:28},{wch:12},{wch:16}];
+    ws['!cols'] = [{wch:22},{wch:12},{wch:28},{wch:12},{wch:16},{wch:24}];
     XLSX.utils.book_append_sheet(wb, ws, n);
   });
   XLSX.writeFile(wb, '장소등록_양식.xlsx');
@@ -331,13 +344,14 @@ function renderList(){
   if (noPhone) c.appendChild(el('span',{className:'chip warn'},`연락처 없음 ${noPhone}곳 (직접 주문 불가)`));
   const k = $('q').value.trim();
   let rows = places.filter(p => filterT==='off' ? !p.active : (p.active && (filterT==='all' || p.type===filterT)));
-  if (k) rows = rows.filter(p => [p.name,p.village,p.address,p.contact_name].some(v=>v && v.includes(k)));
+  if (k) rows = rows.filter(p => [p.name,p.village,p.address,p.contact_name,p.note].some(v=>v && v.includes(k)));
   const list = $('list'); list.innerHTML='';
   if (!rows.length){ list.appendChild(el('div',{className:'note'},'표시할 장소가 없습니다. 위에서 엑셀을 올려 등록해 주세요.')); return; }
   rows.forEach(p=>{
     const d = el('div',{className:'pl'+(p.active?'':' off')});
     const info = el('div'); info.appendChild(el('b',null,p.name));
     info.appendChild(el('small',null,[p.type,p.village,p.contact_name,p.phone].filter(Boolean).join(' · ')));
+    if (p.note) info.appendChild(el('small',null,'비고: '+p.note));
     const b = el('button',{className:'sw',type:'button'},p.active?'사용 중지':'다시 사용');
     b.onclick = async()=>{ b.disabled=true; const {error}=await sb.from('places').update({active:!p.active}).eq('id',p.id); if(error){alert('변경하지 못했습니다: '+error.message);} await loadPlaces(); };
     d.appendChild(info); d.appendChild(b); list.appendChild(d);

@@ -39,11 +39,15 @@ create table if not exists places (
   address      text,
   contact_name text,
   phone        text,                 -- 직접 주문 본인 확인에 사용
+  note         text,                 -- 운영 정보 등 비고
   active       boolean not null default true,
   sort_order   integer not null default 0,
   created_at   timestamptz not null default now(),
   unique (type, name)
 );
+
+-- 이미 만들어진 DB 를 위한 보완 (여러 번 실행해도 안전)
+alter table places add column if not exists note text;
 
 -- 전화번호는 숫자만 비교
 create or replace function digits(t text) returns text
