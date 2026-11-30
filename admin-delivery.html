@@ -42,6 +42,9 @@
   .qty small{font-size:.75rem;font-weight:400;color:var(--muted)}
   .chk{flex:none;padding:12px 14px;border:2px solid var(--ok);border-radius:10px;background:#fff;color:var(--ok);font-weight:700;font-size:.95rem;cursor:pointer}
   .item.done .chk{background:var(--ok);color:#fff}
+  .skip{flex:none;border:none;background:none;color:var(--muted);font-size:.78rem;text-decoration:underline;cursor:pointer;padding:4px}
+  .pendbar{display:block;margin-bottom:12px;padding:11px 14px;border-radius:12px;background:#fff4d6;color:#8a5a00;text-decoration:none;font-weight:700;font-size:.92rem}
+  .errbox{padding:12px;border-radius:10px;background:#fdecea;color:#b3261e;margin-bottom:10px}
   .empty{text-align:center;color:var(--muted);padding:40px 0;background:#fff;border-radius:12px;border:1px dashed var(--line)}
   .note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
   @media print{nav,.datebar button,.filters,.chk,header{display:none}body{background:#fff}}
@@ -49,11 +52,12 @@
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
 </head>
 <body>
-<header><h1>🚚 배달 목록 <span style="font-size:.7rem;opacity:.8">(화면 시안)</span></h1></header>
+<header><h1>🚚 배달 목록</h1></header>
 <nav>
-  <a href="index.html">주문하기</a>
+  <a href="admin-orders.html">주문 확정</a>
   <a href="admin-order.html">대리 주문</a>
   <a class="on" href="admin-delivery.html">배달 목록</a>
   <a href="admin-dashboard.html">대시보드</a>
@@ -62,6 +66,8 @@
 </nav>
 
 <main>
+  <a class="pendbar" id="pendbar" href="admin-orders.html" style="display:none"></a>
+  <div id="errbox" class="errbox" style="display:none"></div>
   <div class="datebar">
     <button id="prev" aria-label="전날">‹</button>
     <div class="d" id="dateLabel"></div>
@@ -85,31 +91,15 @@
   </div>
 
   <div id="list"></div>
-  <p class="note">인쇄하면 배달 기사용 목록으로 사용할 수 있습니다. 완료 체크는 시안 단계라 새로고침 시 초기화됩니다.</p>
+  <p class="note">인쇄하면 배달 기사용 목록으로 사용할 수 있습니다. "배달완료"로 체크한 건이 월 청구액에 반영됩니다.</p>
 </main>
 
 <script>
 (async function(){
 await Auth.guard();
-// ===== 샘플 주문 데이터 (이후 서버 데이터로 교체) =====
-const iso = d => { const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4); return z.toISOString().slice(0,10); };
+const sb = Auth.client, { $, el, iso, md, toast, errText, DOW } = UI;
 const base = new Date();
-const off = n => { const d=new Date(base); d.setDate(d.getDate()+n); return iso(d); };
-const ORDERS = [
-  {id:1,date:off(0),type:"경로당",place:"경로당 01 (임시)",qty:5,repeat:"",memo:"뒷문 앞",tel:"010-1111-0001"},
-  {id:2,date:off(0),type:"경로당",place:"경로당 07 (임시)",qty:3,repeat:"매주 화",memo:"",tel:"010-1111-0007"},
-  {id:3,date:off(0),type:"캠핑장",place:"캠핑장 02 (임시)",qty:12,repeat:"",memo:"관리동 냉장고",tel:"010-2222-0002"},
-  {id:4,date:off(0),type:"캠핑장",place:"캠핑장 11 (임시)",qty:8,repeat:"매주 화",memo:"",tel:"010-2222-0011"},
-  {id:5,date:off(0),type:"경로당",place:"경로당 15 (임시)",qty:4,repeat:"",memo:"",tel:"010-1111-0015"},
-  {id:6,date:off(1),type:"경로당",place:"경로당 21 (임시)",qty:6,repeat:"격주 수",memo:"",tel:"010-1111-0021"},
-  {id:7,date:off(1),type:"캠핑장",place:"캠핑장 05 (임시)",qty:10,repeat:"",memo:"",tel:"010-2222-0005"},
-  {id:8,date:off(2),type:"경로당",place:"경로당 33 (임시)",qty:5,repeat:"",memo:"",tel:"010-1111-0033"},
-  {id:9,date:off(-1),type:"경로당",place:"경로당 03 (임시)",qty:4,repeat:"",memo:"",tel:"010-1111-0003",done:true},
-];
-
-const $ = id => document.getElementById(id);
-const DOW = ["일","월","화","수","목","금","토"];
-let cur = iso(base), filter = "all";
+let cur = iso(base), filter = "all", rows = [];
 
 function label(s){
   const d = new Date(s+"T00:00:00");
@@ -117,46 +107,84 @@ function label(s){
   const rel = diff===0?"오늘":diff===1?"내일":diff===-1?"어제":"";
   return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})<small>${rel||"&nbsp;"}</small>`;
 }
-function shift(n){ const d=new Date(cur+"T00:00:00"); d.setDate(d.getDate()+n); cur=iso(d); render(); }
+function setErr(t){ const e=$("errbox"); e.textContent=t||""; e.style.display=t?"block":"none"; }
+
+async function pendingBanner(){
+  const r = await sb.from("orders").select("id",{count:"exact",head:true}).eq("status","접수대기");
+  const b = $("pendbar"), n = r.count||0;
+  b.style.display = n>0 ? "block" : "none";
+  b.textContent = `⚠ 확정을 기다리는 주문이 ${n}건 있습니다 → 주문 확정으로 이동`;
+}
+
+async function load(){
+  $("dateLabel").innerHTML = label(cur);
+  $("list").innerHTML = '<div class="empty">불러오는 중…</div>';
+  const { data, error } = await sb.from("deliveries")
+    .select("id,qty,status,delivered_at,place_id,places(type,name,phone,village,address,note,sort_order),orders(memo,mode,repeat_cycle,repeat_dow)")
+    .eq("delivery_date", cur).neq("status","취소");
+  if (error){ setErr("배달 목록을 불러오지 못했습니다: "+errText(error)); rows=[]; render(); return; }
+  setErr("");
+  rows = (data||[]).sort((a,b)=>{
+    const pa=a.places||{}, pb=b.places||{};
+    return (pa.type||"").localeCompare(pb.type||"") || (pa.sort_order||0)-(pb.sort_order||0) || (pa.name||"").localeCompare(pb.name||"");
+  });
+  render();
+}
 
 function render(){
   $("dateLabel").innerHTML = label(cur);
-  const all = ORDERS.filter(o=>o.date===cur);
-  const done = all.filter(o=>o.done).length;
-  $("sPlaces").textContent = all.length;
-  $("sQty").textContent = all.reduce((a,o)=>a+o.qty,0);
-  $("sDone").textContent = `${done}/${all.length}`;
-  $("progress").style.width = all.length ? (done/all.length*100)+"%" : "0";
+  const done = rows.filter(o=>o.status==="완료").length;
+  $("sPlaces").textContent = rows.length;
+  $("sQty").textContent = rows.reduce((a,o)=>a+o.qty,0);
+  $("sDone").textContent = `${done}/${rows.length}`;
+  $("progress").style.width = rows.length ? (done/rows.length*100)+"%" : "0";
 
-  const rows = all.filter(o => filter==="all" || (filter==="todo" ? !o.done : o.type===filter));
+  const shown = rows.filter(o => filter==="all" || (filter==="todo" ? o.status!=="완료" : (o.places||{}).type===filter));
   const list = $("list"); list.innerHTML = "";
-  if(!rows.length){ list.innerHTML = '<div class="empty">이 날짜에 표시할 배달이 없습니다</div>'; return; }
-  rows.forEach((o,i)=>{
-    const el = document.createElement("div");
-    el.className = "item"+(o.done?" done":"");
-    el.innerHTML = `<div class="no">${i+1}</div>
-      <div class="info"><b></b><small></small></div>
-      <div class="qty">${o.qty}<small> 모</small></div>
-      <button class="chk">${o.done?"완료됨":"배달완료"}</button>`;
-    el.querySelector("b").textContent = o.place;
-    if(o.repeat){ const t=document.createElement("span"); t.className="tag rep"; t.textContent=o.repeat; el.querySelector("b").append(t); }
-    el.querySelector("small").textContent = o.tel + (o.memo ? " · "+o.memo : "");
-    el.querySelector(".chk").onclick = ()=>{ o.done=!o.done; render(); };
-    list.append(el);
+  if(!shown.length){ list.appendChild(el("div",{className:"empty"},"이 날짜에 표시할 배달이 없습니다")); return; }
+  shown.forEach((o,i)=>{
+    const p = o.places||{}, ord = o.orders||{}, isDone = o.status==="완료";
+    const item = el("div",{className:"item"+(isDone?" done":"")});
+    item.appendChild(el("div",{className:"no"},String(i+1)));
+    const info = el("div",{className:"info"});
+    const b = el("b",null,p.name||"(장소 없음)");
+    if(ord.mode==="repeat") b.appendChild(el("span",{className:"tag rep"},"정기"));
+    info.appendChild(b);
+    info.appendChild(el("small",null,[p.phone,[p.village,p.address].filter(Boolean).join(" "),ord.memo&&("요청: "+ord.memo),p.note&&("비고: "+p.note)].filter(Boolean).join(" · ")||"-"));
+    const sk = el("button",{className:"skip",type:"button"},"이번 건너뜀"); info.appendChild(sk);
+    item.appendChild(info);
+    const q = el("div",{className:"qty"},String(o.qty)); q.appendChild(el("small",null," 모")); item.appendChild(q);
+    const chk = el("button",{className:"chk",type:"button"},isDone?"완료됨":"배달완료"); item.appendChild(chk);
+
+    chk.onclick = async ()=>{
+      chk.disabled = true;
+      const next = isDone ? "예정" : "완료";
+      const { error } = await sb.from("deliveries").update({status:next, delivered_at: next==="완료" ? new Date().toISOString() : null}).eq("id",o.id);
+      if (error){ toast("저장하지 못했습니다: "+errText(error), true); chk.disabled=false; return; }
+      o.status = next; render();
+    };
+    sk.onclick = async ()=>{
+      if(!confirm(`${p.name} ${md(cur)} 배달을 건너뛸까요?\n(이 날짜의 배달만 취소되고, 정기 배달의 다른 날짜는 그대로입니다)`)) return;
+      const { error } = await sb.from("deliveries").update({status:"취소"}).eq("id",o.id);
+      if (error){ toast("저장하지 못했습니다: "+errText(error), true); return; }
+      rows = rows.filter(x=>x.id!==o.id); render(); toast("건너뜀으로 처리했습니다");
+    };
+    list.appendChild(item);
   });
 }
 
+function shift(n){ const d=new Date(cur+"T00:00:00"); d.setDate(d.getDate()+n); cur=iso(d); load(); }
 $("prev").onclick=()=>shift(-1);
 $("next").onclick=()=>shift(1);
-$("today").onclick=()=>{cur=iso(base);render();};
+$("today").onclick=()=>{cur=iso(base);load();};
 $("dateLabel").onclick=()=>{ $("picker").value=cur; $("picker").showPicker?.(); };
-$("picker").onchange=e=>{ if(e.target.value){cur=e.target.value;render();} };
+$("picker").onchange=e=>{ if(e.target.value){cur=e.target.value;load();} };
 document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#filters button").forEach(x=>x.classList.remove("on"));
   b.classList.add("on"); filter=b.dataset.f; render();
 });
-render();
-
+pendingBanner();
+await load();
 })();
 </script>
 </body>

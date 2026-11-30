@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주문 확정 - 산내면 콩두부</title>
+<style>
+  :root{--bg:#f4f1ea;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#b5651d;--dark:#8a4a12;--line:#e3dccb;--ok:#2e7d4f;--okbg:#e6f4ec;--warn:#b3261e;--warnbg:#fdecea;--amber:#8a5a00;--amberbg:#fff4d6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.45}
+  header{background:var(--dark);color:#fff;padding:14px 16px;text-align:center}
+  header h1{margin:0;font-size:1.3rem}
+  nav{display:flex;gap:6px;max-width:760px;margin:0 auto;padding:10px 16px 0;font-size:.72rem}
+  nav a{flex:1;text-align:center;white-space:nowrap;padding:8px 1px;border-radius:8px;color:var(--muted);text-decoration:none;background:#e8e0cc}
+  nav a.on{background:var(--dark);color:#fff;font-weight:700}
+  main{max-width:760px;margin:0 auto;padding:14px 16px 40px}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;padding:11px 4px;font-size:.95rem;border:2px solid var(--line);background:#fff;border-radius:10px;cursor:pointer}
+  .tabs button.on{border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--dark)}
+  .tabs b{display:inline-block;min-width:1.4em;padding:0 5px;margin-left:3px;border-radius:9px;background:var(--warn);color:#fff;font-size:.78rem}
+  .tabs b.z{background:#c9c2b0}
+  .tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.85rem;color:var(--muted)}
+  .tools button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  .o{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .o.pend{border-left:6px solid var(--main)}
+  .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .top b{display:block;font-size:1.05rem}
+  .top small{color:var(--muted);font-size:.8rem}
+  .tag{display:inline-block;font-size:.7rem;padding:1px 7px;border-radius:6px;margin-left:4px;vertical-align:middle;background:#f1eadb;color:var(--dark);font-weight:700}
+  .tag.src{background:#e6eefc;color:#2a4a8a}
+  .tag.ok{background:var(--okbg);color:var(--ok)} .tag.no{background:var(--warnbg);color:var(--warn)}
+  .lines{margin:8px 0 0;font-size:.9rem}
+  .lines div{padding:2px 0}
+  .lines span{color:var(--muted)}
+  .edit{display:grid;grid-template-columns:90px 1fr;gap:8px;margin-top:10px}
+  .edit label{display:block;font-size:.75rem;color:var(--muted)}
+  .edit input{width:100%;padding:10px;font-size:1rem;border:2px solid var(--line);border-radius:9px;background:#fff}
+  .acts{display:flex;gap:8px;margin-top:12px}
+  .acts button{flex:1;padding:13px;font-size:1rem;font-weight:700;border-radius:10px;cursor:pointer;border:2px solid}
+  .acts .y{background:var(--ok);border-color:var(--ok);color:#fff}
+  .acts .n{background:#fff;border-color:var(--line);color:var(--muted);flex:.6}
+  .acts .g{background:#fff;border-color:var(--main);color:var(--dark)}
+  .acts button:disabled{opacity:.5;cursor:wait}
+  .warn{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--amberbg);color:var(--amber);font-size:.85rem}
+  .empty{text-align:center;color:var(--muted);padding:40px 0;background:#fff;border-radius:12px;border:1px dashed var(--line)}
+  .err{padding:12px;border-radius:10px;background:var(--warnbg);color:var(--warn);margin-bottom:10px}
+  a.tel{color:var(--dark)}
+</style>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+</head>
+<body>
+<header><h1>✅ 주문 확정</h1></header>
+<nav>
+  <a class="on" href="admin-orders.html">주문 확정</a>
+  <a href="admin-order.html">대리 주문</a>
+  <a href="admin-delivery.html">배달 목록</a>
+  <a href="admin-dashboard.html">대시보드</a>
+  <a href="admin-payment.html">입금 관리</a>
+  <a href="admin-places.html">장소 관리</a>
+</nav>
+
+<main>
+  <div class="tabs" id="tabs">
+    <button data-s="pending" class="on">접수대기<b id="cPend" class="z">0</b></button>
+    <button data-s="confirmed">확정<b id="cConf" class="z">0</b></button>
+    <button data-s="closed">반려·종료<b id="cClosed" class="z">0</b></button>
+  </div>
+  <div class="tools"><span id="hint"></span><button id="refresh" type="button">↻ 새로고침</button></div>
+  <div id="error" class="err" style="display:none"></div>
+  <div id="list"></div>
+</main>
+
+<script>
+(async function () {
+await Auth.guard();
+const sb = Auth.client, { $, el, iso, md, ago, schedule, toast, errText } = UI;
+const SELECT = "id,qty,mode,delivery_date,repeat_dow,repeat_cycle,repeat_start,status,source,contact_phone,contact_name,memo,created_by,created_at,places(id,type,name,phone),deliveries(delivery_date,status)";
+let tab = "pending";
+const today = () => iso(new Date());
+
+function showError(t) { const e = $("error"); e.textContent = t; e.style.display = t ? "block" : "none"; }
+
+async function counts() {
+  const q = s => sb.from("orders").select("id", { count: "exact", head: true }).in("status", s);
+  const [a, b, c] = await Promise.all([q(["접수대기"]), q(["확정"]), q(["반려", "종료"])]);
+  [["cPend", a], ["cConf", b], ["cClosed", c]].forEach(([id, r]) => {
+    const n = r.count || 0, e = $(id); e.textContent = n; e.className = (id === "cPend" && n > 0) ? "" : "z";
+  });
+}
+
+async function load() {
+  showError(""); $("list").innerHTML = ""; $("list").appendChild(el("div", { className: "empty" }, "불러오는 중…"));
+  const st = tab === "pending" ? ["접수대기"] : tab === "confirmed" ? ["확정"] : ["반려", "종료"];
+  const { data, error } = await sb.from("orders").select(SELECT).in("status", st)
+    .order("created_at", { ascending: tab === "pending" }).limit(100);
+  const list = $("list"); list.innerHTML = "";
+  if (error) { showError("목록을 불러오지 못했습니다: " + errText(error)); return; }
+  $("hint").textContent = tab === "pending" ? "오래된 주문부터 표시합니다" : "최근 주문부터 최대 100건";
+  if (!data.length) { list.appendChild(el("div", { className: "empty" }, tab === "pending" ? "확인할 접수대기 주문이 없습니다 👍" : "표시할 주문이 없습니다")); return; }
+  data.forEach(o => list.appendChild(card(o)));
+  counts();
+}
+
+/* ---------- 주문 카드 ---------- */
+function head(o) {
+  const top = el("div", { className: "top" });
+  const l = el("div"); const b = el("b", null, o.places ? o.places.name : "(삭제된 장소)");
+  if (o.places) b.appendChild(el("span", { className: "tag" }, o.places.type));
+  b.appendChild(el("span", { className: "tag src" }, o.source + (o.created_by ? " 접수" : "")));
+  l.appendChild(b); l.appendChild(el("small", null, "접수 " + ago(o.created_at)));
+  top.appendChild(l);
+  const st = el("span", { className: "tag " + (o.status === "확정" ? "ok" : o.status === "접수대기" ? "" : "no") }, o.status);
+  top.appendChild(st);
+  return top;
+}
+function lines(o) {
+  const w = el("div", { className: "lines" });
+  const add = (k, v) => { const d = el("div"); d.appendChild(el("span", null, k + " ")); d.appendChild(el("b", null, v)); w.appendChild(d); return d; };
+  add("수량", o.qty + "모");
+  add("배달", schedule(o));
+  const phone = o.contact_phone || (o.places && o.places.phone);
+  if (phone) { const d = add("연락처", ""); d.lastChild.textContent = ""; const a = el("a", { className: "tel", href: "tel:" + phone.replace(/[^\d+]/g, "") }, phone); d.lastChild.appendChild(a); }
+  if (o.memo) add("요청", o.memo);
+  return w;
+}
+
+function card(o) {
+  const box = el("div", { className: "o" + (o.status === "접수대기" ? " pend" : "") });
+  box.appendChild(head(o)); box.appendChild(lines(o));
+  if (o.status === "접수대기") pendingActions(box, o);
+  else if (o.status === "확정") confirmedInfo(box, o);
+  else {
+    if (o.status === "반려") {
+      const a = el("div", { className: "acts" }); const b = el("button", { className: "g", type: "button" }, "접수대기로 되돌리기");
+      b.onclick = async () => { b.disabled = true; const { error } = await sb.from("orders").update({ status: "접수대기" }).eq("id", o.id).eq("status", "반려");
+        if (error) { toast(errText(error), true); b.disabled = false; return; } toast("접수대기로 되돌렸습니다"); load(); };
+      a.appendChild(b); box.appendChild(a);
+    }
+  }
+  return box;
+}
+
+function pendingActions(box, o) {
+  const once = o.mode === "once";
+  const dateVal = once ? o.delivery_date : o.repeat_start;
+  const ed = el("div", { className: "edit" });
+  const q = el("div"); q.appendChild(el("label", null, "수량(모)"));
+  const qi = el("input", { type: "number", min: 1, max: 200, value: o.qty, inputMode: "numeric" }); q.appendChild(qi);
+  const d = el("div"); d.appendChild(el("label", null, once ? "배달일 (필요하면 수정)" : "시작일 (필요하면 수정)"));
+  const di = el("input", { type: "date", value: dateVal }); d.appendChild(di);
+  ed.appendChild(q); ed.appendChild(d); box.appendChild(ed);
+  const warn = el("div", { className: "warn", style: "display:none" }); box.appendChild(warn);
+  const chk = () => { const past = di.value && di.value < today(); warn.style.display = past ? "block" : "none"; warn.textContent = past ? "날짜가 오늘보다 이전입니다. 확인해 주세요." : ""; };
+  di.oninput = chk; chk();
+
+  const acts = el("div", { className: "acts" });
+  const ok = el("button", { className: "y", type: "button" }, "확정"), no = el("button", { className: "n", type: "button" }, "반려");
+  acts.appendChild(ok); acts.appendChild(no); box.appendChild(acts);
+
+  ok.onclick = async () => {
+    const qty = parseInt(qi.value, 10), date = di.value;
+    if (!(qty >= 1 && qty <= 200)) { toast("수량은 1~200모로 입력해 주세요", true); return; }
+    if (!date) { toast("날짜를 입력해 주세요", true); return; }
+    if (!o.places) { toast("장소 정보가 없어 확정할 수 없습니다", true); return; }
+    ok.disabled = no.disabled = true;
+    try {
+      if (once) {   // 같은 날 같은 장소의 다른 배달이 이미 있는지 확인
+        const dup = await sb.from("deliveries").select("id,qty").eq("place_id", o.places.id).eq("delivery_date", date).neq("status", "취소");
+        if (dup.data && dup.data.length && !confirm(`${o.places.name}에 ${md(date)} 배달이 이미 ${dup.data.length}건(${dup.data.reduce((a, x) => a + x.qty, 0)}모) 있습니다.\n그래도 확정할까요?`)) { ok.disabled = no.disabled = false; return; }
+      }
+      const patch = {};
+      if (qty !== o.qty) patch.qty = qty;
+      if (once ? date !== o.delivery_date : date !== o.repeat_start) patch[once ? "delivery_date" : "repeat_start"] = date;
+      if (Object.keys(patch).length) {
+        const u = await sb.from("orders").update(patch).eq("id", o.id).eq("status", "접수대기");
+        if (u.error) throw u.error;
+      }
+      const r = await sb.rpc("confirm_order", { p_order: o.id });
+      if (r.error) throw r.error;
+      toast(`확정했습니다 · 배달 ${r.data}건이 만들어졌습니다`);
+      load();
+    } catch (e) { toast(errText(e), true); ok.disabled = no.disabled = false; }
+  };
+  no.onclick = async () => {
+    if (!confirm(`${o.places ? o.places.name : "이"} 주문을 반려할까요?\n(나중에 "반려·종료" 탭에서 되돌릴 수 있습니다)`)) return;
+    ok.disabled = no.disabled = true;
+    const { error } = await sb.from("orders").update({ status: "반려" }).eq("id", o.id).eq("status", "접수대기");
+    if (error) { toast(errText(error), true); ok.disabled = no.disabled = false; return; }
+    toast("반려했습니다"); load();
+  };
+}
+
+function confirmedInfo(box, o) {
+  const ds = o.deliveries || [];
+  const n = s => ds.filter(x => x.status === s).length;
+  const upcoming = ds.filter(x => x.status === "예정").map(x => x.delivery_date).sort();
+  const w = el("div", { className: "lines" });
+  const add = (k, v) => { const d = el("div"); d.appendChild(el("span", null, k + " ")); d.appendChild(el("b", null, v)); w.appendChild(d); };
+  add("배달", `예정 ${n("예정")} · 완료 ${n("완료")}` + (n("취소") ? ` · 취소 ${n("취소")}` : ""));
+  if (upcoming.length) add("다음 배달", md(upcoming[0]));
+  if (o.mode === "repeat" && upcoming.length && upcoming.length <= 2) {
+    const wn = el("div", { className: "warn" }, "정기 배달 예정이 얼마 남지 않았습니다. 이후 일정은 아직 자동으로 만들어지지 않습니다.");
+    box.appendChild(w); box.appendChild(wn);
+  } else box.appendChild(w);
+  if (upcoming.length) {
+    const a = el("div", { className: "acts" });
+    const b = el("button", { className: "n", type: "button", style: "flex:1" }, o.mode === "repeat" ? "정기 배달 종료" : "배달 취소");
+    b.onclick = async () => {
+      if (!confirm(`예정된 배달 ${upcoming.length}건을 취소하고 이 주문을 종료할까요?\n(이미 완료된 배달은 그대로 남습니다)`)) return;
+      b.disabled = true;
+      const r1 = await sb.from("deliveries").update({ status: "취소" }).eq("order_id", o.id).eq("status", "예정");
+      if (r1.error) { toast(errText(r1.error), true); b.disabled = false; return; }
+      const r2 = await sb.from("orders").update({ status: "종료" }).eq("id", o.id);
+      if (r2.error) { toast(errText(r2.error), true); b.disabled = false; return; }
+      toast("종료했습니다"); load();
+    };
+    a.appendChild(b); box.appendChild(a);
+  }
+}
+
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("tabs").querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); tab = b.dataset.s; load();
+});
+$("refresh").onclick = load;
+await load();
+})();
+</script>
+</body>
+</html>

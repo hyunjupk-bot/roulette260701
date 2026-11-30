@@ -54,11 +54,12 @@
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
 </head>
 <body>
-<header><h1>📞 대리 주문 입력 <span style="font-size:.7rem;opacity:.8">(화면 시안)</span></h1></header>
+<header><h1>📞 대리 주문 입력</h1></header>
 <nav>
-  <a href="index.html">주문하기</a>
+  <a href="admin-orders.html">주문 확정</a>
   <a class="on" href="admin-order.html">대리 주문</a>
   <a href="admin-delivery.html">배달 목록</a>
   <a href="admin-dashboard.html">대시보드</a>
@@ -111,7 +112,7 @@
     <div id="repeatBox" class="hide">
       <label class="f">요일</label>
       <div class="days">
-        <label><input type="radio" name="dow" value="월">월</label><label><input type="radio" name="dow" value="화">화</label><label><input type="radio" name="dow" value="수">수</label><label><input type="radio" name="dow" value="목">목</label><label><input type="radio" name="dow" value="금">금</label>
+        <label><input type="radio" name="dow" value="1">월</label><label><input type="radio" name="dow" value="2">화</label><label><input type="radio" name="dow" value="3">수</label><label><input type="radio" name="dow" value="4">목</label><label><input type="radio" name="dow" value="5">금</label>
       </div>
       <div class="two">
         <div><label class="f" for="cycle">주기</label><select id="cycle"><option>매주</option><option>격주</option><option>매월 첫째 주</option></select></div>
@@ -121,42 +122,42 @@
   </section>
 
   <section class="card">
-    <h2>⑤ 결제 · 메모</h2>
-    <div class="seg" id="paySeg">
-      <button type="button" data-p="미입금" class="on">미입금</button>
-      <button type="button" data-p="입금완료">입금완료</button>
-      <button type="button" data-p="현장결제">현장결제</button>
-    </div>
+    <h2>⑤ 요청사항 · 메모</h2>
     <label class="f" for="memo">요청사항 / 메모</label>
-    <input id="memo" type="text" placeholder="예) 회관 뒷문 앞, 오전 중 배달">
+    <input id="memo" type="text" maxlength="200" placeholder="예) 회관 뒷문 앞, 오전 중 배달">
+    <p style="margin:10px 0 0;font-size:.8rem;color:var(--muted)">등록하면 바로 <b>확정</b>되어 배달 일정이 만들어집니다. 입금은 <b>입금 관리</b>에서 월 단위로 처리합니다.</p>
   </section>
 
+  <div id="err" style="display:none;margin:0 0 10px;padding:12px;border-radius:10px;background:#fdecea;color:#b3261e"></div>
   <button class="submit" id="submit" type="submit" disabled>주문 등록</button>
 </form>
 
 <section class="card recent" style="margin-top:14px">
-  <h2>방금 등록한 주문</h2>
-  <div id="recent"><div class="empty">아직 등록한 주문이 없습니다</div></div>
+  <h2>최근 대리 등록한 주문</h2>
+  <div id="recent"><div class="empty">불러오는 중…</div></div>
 </section>
 </main>
 <div class="toast" id="toast"></div>
 
 <script>
 (async function(){
-await Auth.guard();
-const UNIT_PRICE = 5000; // 단가(원/모, 750g)
+const session = await Auth.guard();
+const sb = Auth.client, { $, el, iso, md, won, toast, errText, schedule } = UI;
+const WD = "월화수목금";
 
-// 임시 장소 데이터 (엑셀 목록 받으면 교체)
-const PLACES = [
-  ...Array.from({length:39},(_,i)=>({type:"경로당",name:`경로당 ${String(i+1).padStart(2,"0")} (임시)`,tel:`010-1111-${String(i+1).padStart(4,"0")}`})),
-  ...Array.from({length:30},(_,i)=>({type:"캠핑장",name:`캠핑장 ${String(i+1).padStart(2,"0")} (임시)`,tel:`010-2222-${String(i+1).padStart(4,"0")}`}))
-];
+let UNIT_PRICE = 5000, PLACES = [];
+let src="전화", mode="once", place=null, qty=0, busy=false;
 
-const $ = id => document.getElementById(id);
-const won = n => n.toLocaleString("ko-KR")+"원";
-const iso = d => new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let src="전화", mode="once", pay="미입금", place=null, qty=0;
-const recent = [];
+// 장소·단가 불러오기
+{
+  const [pl, st] = await Promise.all([
+    sb.from("places").select("id,type,name,phone,contact_name").eq("active",true).order("type").order("sort_order").order("name").limit(500),
+    sb.from("settings").select("value").eq("key","unit_price").maybeSingle()
+  ]);
+  if (pl.error) { $("results").innerHTML = '<div class="empty">장소를 불러오지 못했습니다: '+errText(pl.error)+'</div>'; }
+  else PLACES = pl.data || [];
+  if (st.data && Number(st.data.value) > 0) UNIT_PRICE = Number(st.data.value);
+}
 
 function seg(id, attr, fn){
   document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
@@ -165,23 +166,20 @@ function seg(id, attr, fn){
   });
 }
 seg("srcSeg","v",v=>src=v);
-seg("paySeg","p",v=>pay=v);
 seg("modeSeg","m",v=>{mode=v;$("onceBox").classList.toggle("hide",v!=="once");$("repeatBox").classList.toggle("hide",v!=="repeat");check();});
 
 function showResults(){
-  const k = $("q").value.trim();
-  const list = (k ? PLACES.filter(p=>p.name.includes(k)) : PLACES).slice(0,30);
+  const k = $("q").value.trim().replace(/\s+/g,"");
+  const list = (k ? PLACES.filter(p=>p.name.replace(/\s+/g,"").includes(k) || p.type.includes(k)) : PLACES).slice(0,40);
   $("results").innerHTML = "";
-  if(!list.length){ $("results").innerHTML='<div class="empty">검색 결과가 없습니다</div>'; return; }
+  if(!list.length){ $("results").appendChild(el("div",{className:"empty"},PLACES.length?"검색 결과가 없습니다":"등록된 장소가 없습니다")); return; }
   list.forEach(p=>{
-    const b=document.createElement("button"); b.type="button";
-    b.innerHTML="<span></span><small></small>";
-    b.firstChild.textContent=p.name; b.lastChild.textContent=p.type;
+    const b=el("button",{type:"button"}); b.appendChild(el("span",null,p.name)); b.appendChild(el("small",null,p.type+(p.phone?"":" · 연락처 없음")));
     b.onclick=()=>pick(p); $("results").append(b);
   });
 }
 function pick(p){
-  place=p; $("tel").value=p.tel;
+  place=p; $("tel").value=p.phone||""; $("who").value=p.contact_name||"";
   $("pickedName").textContent=p.name; $("pickedSub").textContent=p.type;
   $("picked").classList.remove("hide"); $("results").classList.add("hide"); $("q").classList.add("hide");
   check();
@@ -189,14 +187,14 @@ function pick(p){
 $("repick").onclick=()=>{place=null;$("picked").classList.add("hide");$("results").classList.remove("hide");$("q").classList.remove("hide");$("q").focus();check();};
 $("q").oninput=showResults;
 
-function setQty(n){qty=Math.max(0,Math.min(500,n||0));$("qty").value=qty;$("total").textContent=won(qty*UNIT_PRICE);check();}
+function setQty(n){qty=Math.max(0,Math.min(200,n||0));$("qty").value=qty;$("total").textContent=won(qty*UNIT_PRICE);check();}
 $("plus").onclick=()=>setQty(qty+1); $("minus").onclick=()=>setQty(qty-1);
 $("qty").oninput=e=>setQty(parseInt(e.target.value.replace(/\D/g,""),10));
 document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>setQty(b.dataset.a==="0"?0:qty+Number(b.dataset.a)));
 
 function check(){
   const ok = mode==="once" ? !!$("date").value : (!!document.querySelector("input[name=dow]:checked") && !!$("start").value);
-  $("submit").disabled = !(place && qty>0 && ok);
+  $("submit").disabled = busy || !(place && qty>0 && ok);
 }
 ["date","start","tel"].forEach(i=>$(i).addEventListener("input",check));
 document.querySelectorAll("input[name=dow]").forEach(r=>r.onchange=check);
@@ -205,32 +203,57 @@ $("unit").textContent=won(UNIT_PRICE)+" / 모";
 $("date").min=$("start").min=iso(new Date());
 $("date").value=iso(new Date(Date.now()+864e5));
 
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2400);}
+function showErr(t){ const e=$("err"); e.textContent=t||""; e.style.display=t?"block":"none"; }
 
-$("form").onsubmit=e=>{
-  e.preventDefault();
-  const when = mode==="once" ? `${$("date").value} 1회`
-    : `${$("cycle").value} ${document.querySelector("input[name=dow]:checked").value}요일 (${$("start").value}~)`;
-  recent.unshift({place:place.name,qty,when,pay,src});
-  renderRecent();
-  toast(`${place.name} · ${qty}모 등록 완료`);
-  // 다음 전화를 위해 초기화
-  place=null; $("picked").classList.add("hide"); $("results").classList.remove("hide"); $("q").classList.remove("hide");
-  $("q").value=""; $("tel").value=""; $("who").value=""; $("memo").value="";
-  setQty(0); showResults(); window.scrollTo({top:0,behavior:"smooth"});
+$("form").onsubmit=async e=>{
+  e.preventDefault(); if($("submit").disabled) return;
+  busy=true; check(); showErr(""); $("submit").textContent="등록 중…";
+  const once = mode==="once";
+  const row = {
+    place_id: place.id, qty, mode, status:"접수대기", source: src,
+    delivery_date: once ? $("date").value : null,
+    repeat_dow: once ? null : Number(document.querySelector("input[name=dow]:checked").value),
+    repeat_cycle: once ? null : $("cycle").value,
+    repeat_start: once ? null : $("start").value,
+    contact_phone: $("tel").value.trim() || null,
+    contact_name: $("who").value.trim() || place.contact_name || null,
+    memo: $("memo").value.trim() || null,
+    created_by: session.user.email
+  };
+  const finish = () => { busy=false; $("submit").textContent="주문 등록"; check(); };
+  try {
+    if (once) {   // 같은 날 같은 장소 중복 확인
+      const dup = await sb.from("deliveries").select("qty").eq("place_id",place.id).eq("delivery_date",row.delivery_date).neq("status","취소");
+      if (dup.data && dup.data.length && !confirm(`${place.name}에 ${md(row.delivery_date)} 배달이 이미 ${dup.data.length}건 있습니다.\n그래도 등록할까요?`)) { finish(); return; }
+    }
+    const ins = await sb.from("orders").insert(row).select("id").single();
+    if (ins.error) throw ins.error;
+    const cf = await sb.rpc("confirm_order",{p_order:ins.data.id});
+    if (cf.error) { showErr("주문은 저장되었지만 확정하지 못했습니다("+errText(cf.error)+"). '주문 확정' 화면에서 확정해 주세요."); finish(); await renderRecent(); return; }
+    toast(`${place.name} · ${qty}모 등록 완료 (배달 ${cf.data}건)`);
+    // 다음 전화를 위해 초기화
+    place=null; $("picked").classList.add("hide"); $("results").classList.remove("hide"); $("q").classList.remove("hide");
+    $("q").value=""; $("tel").value=""; $("who").value=""; $("memo").value="";
+    setQty(0); showResults(); window.scrollTo({top:0,behavior:"smooth"});
+    finish(); await renderRecent();
+  } catch (err) { showErr("등록하지 못했습니다: "+errText(err)); finish(); }
 };
-function renderRecent(){
-  $("recent").innerHTML="";
-  recent.slice(0,5).forEach(r=>{
-    const d=document.createElement("div"); d.className="row";
-    d.innerHTML="<div><b></b><br><small></small></div><div style='text-align:right'><b></b><br><small></small></div>";
-    const [l,rr]=d.children;
-    l.querySelector("b").textContent=r.place; l.querySelector("small").textContent=`${r.when} · ${r.src} 접수`;
-    rr.querySelector("b").textContent=`${r.qty}모`; rr.querySelector("small").textContent=r.pay;
-    $("recent").append(d);
+
+async function renderRecent(){
+  const { data, error } = await sb.from("orders")
+    .select("qty,mode,delivery_date,repeat_dow,repeat_cycle,repeat_start,source,status,created_at,places(name)")
+    .eq("created_by", session.user.email).order("created_at",{ascending:false}).limit(5);
+  const box=$("recent"); box.innerHTML="";
+  if (error) { box.appendChild(el("div",{className:"empty"},"불러오지 못했습니다")); return; }
+  if (!data.length) { box.appendChild(el("div",{className:"empty"},"아직 등록한 주문이 없습니다")); return; }
+  data.forEach(r=>{
+    const d=el("div",{className:"row"});
+    const l=el("div"); l.appendChild(el("b",null,r.places?r.places.name:"(삭제된 장소)")); l.appendChild(el("br")); l.appendChild(el("small",null,`${schedule(r)} · ${r.source} 접수`));
+    const rr=el("div",{style:"text-align:right"}); rr.appendChild(el("b",null,r.qty+"모")); rr.appendChild(el("br")); rr.appendChild(el("small",null,r.status));
+    d.appendChild(l); d.appendChild(rr); box.appendChild(d);
   });
 }
-showResults(); setQty(0);
+showResults(); setQty(0); await renderRecent();
 
 })();
 </script>
