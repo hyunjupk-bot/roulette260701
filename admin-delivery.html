@@ -46,6 +46,9 @@
   .note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
   @media print{nav,.datebar button,.filters,.chk,header{display:none}body{background:#fff}}
 </style>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/auth.js"></script>
 </head>
 <body>
 <header><h1>🚚 배달 목록 <span style="font-size:.7rem;opacity:.8">(화면 시안)</span></h1></header>
@@ -85,6 +88,8 @@
 </main>
 
 <script>
+(async function(){
+await Auth.guard();
 // ===== 샘플 주문 데이터 (이후 서버 데이터로 교체) =====
 const iso = d => { const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4); return z.toISOString().slice(0,10); };
 const base = new Date();
@@ -150,6 +155,8 @@ document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{
   b.classList.add("on"); filter=b.dataset.f; render();
 });
 render();
+
+})();
 </script>
 </body>
 </html>

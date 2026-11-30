@@ -49,6 +49,9 @@
   .empty{text-align:center;color:var(--muted);padding:40px 0;background:#fff;border-radius:12px;border:1px dashed var(--line)}
   .note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
 </style>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/auth.js"></script>
 </head>
 <body>
 <header><h1>💰 입금 관리 <span style="font-size:.7rem;opacity:.8">(화면 시안)</span></h1></header>
@@ -88,6 +91,8 @@
 </main>
 
 <script>
+(async function(){
+await Auth.guard();
 const UNIT_PRICE = 3000; // 임시 단가
 const $ = id => document.getElementById(id);
 const won = n => n.toLocaleString("ko-KR")+"원";
@@ -175,6 +180,8 @@ document.querySelectorAll("#tools button").forEach(b=>b.onclick=()=>{
   render();
 });
 render();
+
+})();
 </script>
 </body>
 </html>

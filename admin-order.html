@@ -51,6 +51,9 @@
   .empty{color:var(--muted);text-align:center;padding:10px 0;font-size:.9rem}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/auth.js"></script>
 </head>
 <body>
 <header><h1>📞 대리 주문 입력 <span style="font-size:.7rem;opacity:.8">(화면 시안)</span></h1></header>
@@ -138,6 +141,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
+(async function(){
+await Auth.guard();
 const UNIT_PRICE = 3000; // 임시 단가
 
 // 임시 장소 데이터 (엑셀 목록 받으면 교체)
@@ -225,6 +230,8 @@ function renderRecent(){
   });
 }
 showResults(); setQty(0);
+
+})();
 </script>
 </body>
 </html>

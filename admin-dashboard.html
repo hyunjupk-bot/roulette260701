@@ -48,6 +48,9 @@
   .empty{text-align:center;color:var(--muted);padding:12px 0;font-size:.9rem}
   .note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
 </style>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/auth.js"></script>
 </head>
 <body>
 <header><h1>📊 현황 대시보드 <span style="font-size:.7rem;opacity:.8">(화면 시안)</span></h1></header>
@@ -108,6 +111,8 @@
 </main>
 
 <script>
+(async function(){
+await Auth.guard();
 const UNIT_PRICE = 3000;
 const $ = id => document.getElementById(id);
 const won = n => n.toLocaleString("ko-KR")+"원";
@@ -197,6 +202,8 @@ function render(){
 function shift(n){const d=new Date(y,m+n,1);y=d.getFullYear();m=d.getMonth();render();}
 $("prev").onclick=()=>shift(-1); $("next").onclick=()=>shift(1);
 render();
+
+})();
 </script>
 </body>
 </html>
