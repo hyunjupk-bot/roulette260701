@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장소 관리 - 산내면 콩두부</title>
+<style>
+  :root{--bg:#f4f1ea;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#b5651d;--dark:#8a4a12;--line:#e3dccb;--ok:#2e7d4f;--okbg:#e6f4ec;--warn:#b3261e;--warnbg:#fdecea;--amber:#8a5a00;--amberbg:#fff4d6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.45}
+  header{background:var(--dark);color:#fff;padding:14px 16px;text-align:center}
+  header h1{margin:0;font-size:1.3rem}
+  nav{display:flex;gap:6px;max-width:760px;margin:0 auto;padding:10px 16px 0;font-size:.72rem}
+  nav a{flex:1;text-align:center;white-space:nowrap;padding:8px 1px;border-radius:8px;color:var(--muted);text-decoration:none;background:#e8e0cc}
+  nav a.on{background:var(--dark);color:#fff;font-weight:700}
+  main{max-width:760px;margin:0 auto;padding:14px 16px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+  .card h2{margin:0 0 6px;font-size:1.05rem}
+  .card p.d{margin:0 0 12px;color:var(--muted);font-size:.88rem}
+  .btn{padding:12px 16px;font-size:1rem;font-weight:700;border-radius:10px;border:2px solid var(--main);background:#fff;color:var(--dark);cursor:pointer}
+  .btn.pri{background:var(--dark);border-color:var(--dark);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 12px;text-align:center;background:#fbf9f3;cursor:pointer}
+  .drop.over{border-color:var(--main);background:#fff3e3}
+  .drop b{display:block;margin-bottom:2px}
+  .drop small{color:var(--muted)}
+  input[type=file]{display:none}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .chip{padding:5px 10px;border-radius:14px;background:#f1eadb;font-size:.85rem}
+  .chip.ok{background:var(--okbg);color:var(--ok)} .chip.warn{background:var(--amberbg);color:var(--amber)} .chip.err{background:var(--warnbg);color:var(--warn)}
+  .tblwrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;min-width:640px;border-collapse:collapse;font-size:.85rem}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  td:nth-child(2),td:nth-child(3),td:nth-child(5){white-space:nowrap}
+  th{position:sticky;top:0;background:#f1eadb;font-size:.78rem;white-space:nowrap}
+  td.st{white-space:nowrap}
+  .tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:.72rem;font-weight:700}
+  .tag.new{background:var(--okbg);color:var(--ok)} .tag.upd{background:#e6eefc;color:#2a4a8a} .tag.err{background:var(--warnbg);color:var(--warn)} .tag.skip{background:#eee;color:#777}
+  .note{font-size:.78rem;color:var(--amber)} .note.e{color:var(--warn)}
+  .hide{display:none}
+  .search{width:100%;padding:11px;font-size:1rem;border:2px solid var(--line);border-radius:10px;margin:8px 0}
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tools button{padding:8px 13px;border:2px solid var(--line);border-radius:18px;background:#fff;font-size:.88rem;cursor:pointer}
+  .tools button.on{border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--dark)}
+  .pl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .pl:last-child{border:none}
+  .pl small{color:var(--muted);display:block;font-size:.8rem}
+  .pl.off{opacity:.5}
+  .sw{flex:none;padding:7px 11px;font-size:.8rem;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}
+  .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.9rem}
+  .msg.ok{background:var(--okbg);color:var(--ok)} .msg.err{background:var(--warnbg);color:var(--warn)}
+  .bar{height:8px;background:#e3dccb;border-radius:5px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .15s}
+</style>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<header><h1>📍 장소 관리</h1></header>
+<nav>
+  <a href="index.html">주문하기</a>
+  <a href="admin-order.html">대리 주문</a>
+  <a href="admin-delivery.html">배달 목록</a>
+  <a href="admin-dashboard.html">대시보드</a>
+  <a href="admin-payment.html">입금 관리</a>
+  <a class="on" href="admin-places.html">장소 관리</a>
+</nav>
+
+<main>
+  <section class="card">
+    <h2>① 엑셀로 한꺼번에 등록</h2>
+    <p class="d">경로당 시트와 캠핑장 시트가 나뉜 엑셀을 올리면 됩니다. 열 이름은 구분, 이름, 마을, 주소, 담당자, 연락처 등을 자동으로 알아봅니다. 같은 구분·이름이면 정보를 덮어씁니다.</p>
+    <label class="drop" id="drop" for="file">
+      <b>📄 엑셀 파일을 끌어다 놓거나 눌러서 선택</b>
+      <small>.xlsx · .xls · .csv</small>
+    </label>
+    <input type="file" id="file" accept=".xlsx,.xls,.csv">
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="tpl" type="button">양식 내려받기</button>
+    </div>
+    <div class="msg err hide" id="parseErr"></div>
+  </section>
+
+  <section class="card hide" id="previewCard">
+    <h2>② 미리보기 확인</h2>
+    <p class="d" id="fileInfo"></p>
+    <div class="chips" id="chips"></div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>상태</th><th>구분</th><th>이름</th><th>마을/주소</th><th>담당자</th><th>연락처</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn pri" id="go" type="button" disabled>등록하기</button>
+      <button class="btn" id="cancel" type="button">취소</button>
+    </div>
+    <div class="bar hide" id="barWrap"><i id="bar"></i></div>
+    <div class="msg hide" id="result"></div>
+  </section>
+
+  <section class="card">
+    <h2>③ 등록된 장소</h2>
+    <div class="chips" id="counts"></div>
+    <input class="search" id="q" type="search" placeholder="이름·마을·담당자 검색">
+    <div class="tools" id="tools">
+      <button data-t="all" class="on">전체</button>
+      <button data-t="경로당">경로당</button>
+      <button data-t="캠핑장">캠핑장</button>
+      <button data-t="off">사용 중지</button>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<script>
+(async function(){
+await Auth.guard();
+const sb = Auth.client;
+const $ = id => document.getElementById(id);
+const el = (t, props, text) => { const e=document.createElement(t); if(props) Object.assign(e,props); if(text!=null) e.textContent=text; return e; };
+
+/* ---------- 열 이름 인식 ---------- */
+const ALIAS = {
+  phone:   ['연락처','전화번호','핸드폰','휴대폰','휴대전화','전화','tel','phone'],
+  contact: ['담당자','대표자','회장','이장','관리자','대표','담당','성명'],
+  address: ['도로명주소','주소','소재지','위치'],
+  village: ['마을명','마을','지역','읍면','리'],
+  type:    ['구분','유형','종류','분류'],
+  name:    ['장소명','시설명','경로당명','캠핑장명','명칭','상호','장소','시설','이름']
+};
+const ORDER = ['phone','contact','address','village','type','name'];
+const norm = s => String(s==null?'':s).replace(/[\s ()（）\[\]_\-\/·.]/g,'').toLowerCase();
+
+function mapColumns(headerRow){
+  const used = new Set(), map = {};
+  const hs = headerRow.map(norm);
+  ORDER.forEach(f => {
+    for (const mode of ['eq','inc']) {
+      for (const a of ALIAS[f]) {
+        const idx = hs.findIndex((h,i)=>!used.has(i) && h && (mode==='eq' ? h===a : h.includes(a)));
+        if (idx>=0){ map[f]=idx; used.add(idx); return; }
+      }
+    }
+  });
+  return map;
+}
+function findHeader(rows){
+  let best=null;
+  for (let i=0;i<Math.min(rows.length,12);i++){
+    const m = mapColumns(rows[i]||[]);
+    if (m.name==null) continue;
+    const score = Object.keys(m).length;
+    if (!best || score>best.score) best={i,m,score};
+  }
+  return best;
+}
+
+/* ---------- 값 정리 ---------- */
+function cleanText(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim(); }
+function fmtPhone(d){
+  if (d.length===11) return d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');
+  if (d.length===10) return d.startsWith('02') ? d.replace(/(\d{2})(\d{4})(\d{4})/,'$1-$2-$3') : d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3');
+  if (d.length===9 && d.startsWith('02')) return d.replace(/(\d{2})(\d{3})(\d{4})/,'$1-$2-$3');
+  return d;
+}
+function parsePhone(raw){
+  const s = String(raw==null?'':raw);
+  const tokens = s.split(/[\/,;\n]+|\s{2,}|\s*,\s*/).map(t=>t.replace(/\D/g,'')).filter(Boolean);
+  const nums = tokens.map(d => (d.length===10 && d.startsWith('10')) ? '0'+d : d).filter(d=>d.length>=7 && d.length<=11);
+  if (!nums.length) return {phone:null, warn: s.trim()? '연락처 형식을 알 수 없음':'연락처 없음'};
+  return {phone: fmtPhone(nums[0]), warn: nums.length>1 ? '번호가 여러 개: 첫 번째만 사용' : ''};
+}
+function typeOf(v){ const t=cleanText(v); if(t.includes('경로')) return '경로당'; if(t.includes('캠핑')) return '캠핑장'; return null; }
+
+/* ---------- 엑셀 읽기 ---------- */
+function parseWorkbook(wb){
+  const out=[], problems=[];
+  wb.SheetNames.forEach(sn => {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:false, defval:''});
+    if (!rows.length) return;
+    const h = findHeader(rows);
+    if (!h){ problems.push(`시트 "${sn}": 이름(장소명) 열을 찾지 못해 건너뜀`); return; }
+    const sheetType = typeOf(sn);
+    let n=0;
+    for (let i=h.i+1;i<rows.length;i++){
+      const r = rows[i]; if (!r || r.every(c=>cleanText(c)==='')) continue;
+      const g = f => h.m[f]==null ? '' : r[h.m[f]];
+      const name = cleanText(g('name'));
+      if (/^\(?예시\)?/.test(name)) continue;
+      const rec = {sheet:sn, line:i+1, notes:[], errors:[]};
+      rec.type = (h.m.type!=null ? typeOf(g('type')) : null) || sheetType;
+      rec.name = name;
+      const village = cleanText(g('village')), addr = cleanText(g('address'));
+      rec.village = village || null; rec.address = addr || null;
+      rec.contact_name = cleanText(g('contact')) || null;
+      const p = parsePhone(g('phone')); rec.phone = p.phone; if (p.warn) rec.notes.push(p.warn);
+      if (!rec.type) rec.errors.push('구분(경로당/캠핑장)을 알 수 없음');
+      if (!name) rec.errors.push('이름이 비어 있음');
+      out.push(rec); n++;
+    }
+  });
+  // 파일 안 중복: 마지막 행만 사용
+  const last = new Map();
+  out.forEach((r,i)=>{ if(!r.errors.length) last.set(r.type+'|'+r.name, i); });
+  out.forEach((r,i)=>{ if(!r.errors.length && last.get(r.type+'|'+r.name)!==i){ r.skip='파일 안에서 중복(뒤의 행을 사용)'; } });
+  return {recs:out, problems};
+}
+
+/* ---------- 상태 ---------- */
+let existing = new Map();   // key -> row
+let places = [];
+let parsed = null;
+let filterT = 'all';
+
+async function loadPlaces(){
+  const { data, error } = await sb.from('places').select('id,type,name,village,address,contact_name,phone,active,sort_order').order('type').order('sort_order').order('name').limit(2000);
+  if (error){ $('list').textContent = '목록을 불러오지 못했습니다: '+error.message; return; }
+  places = data; existing = new Map(data.map(p=>[p.type+'|'+p.name, p]));
+  renderList();
+}
+
+/* ---------- 미리보기 ---------- */
+function showPreview(fileName, res){
+  parsed = res;
+  const ok = res.recs.filter(r=>!r.errors.length && !r.skip);
+  ok.forEach(r => r.mode = existing.has(r.type+'|'+r.name) ? 'upd' : 'new');
+  const cnt = t => ok.filter(r=>r.type===t).length;
+  $('previewCard').classList.remove('hide');
+  $('fileInfo').textContent = `${fileName} · 읽은 행 ${res.recs.length}개`;
+  const chips = $('chips'); chips.innerHTML='';
+  const add = (t,c)=>chips.appendChild(el('span',{className:'chip '+(c||'')},t));
+  add(`경로당 ${cnt('경로당')}곳`,'ok'); add(`캠핑장 ${cnt('캠핑장')}곳`,'ok');
+  add(`신규 ${ok.filter(r=>r.mode==='new').length}`); add(`덮어쓰기 ${ok.filter(r=>r.mode==='upd').length}`);
+  const errN = res.recs.filter(r=>r.errors.length).length, skipN = res.recs.filter(r=>r.skip).length;
+  const warnN = ok.filter(r=>r.notes.length).length;
+  if (errN) add(`오류 ${errN}`,'err'); if (skipN) add(`제외 ${skipN}`,'warn'); if (warnN) add(`확인 필요 ${warnN}`,'warn');
+  res.problems.forEach(p=>add(p,'err'));
+  const body = $('rows'); body.innerHTML='';
+  res.recs.forEach(r=>{
+    const tr = el('tr');
+    const st = el('td',{className:'st'});
+    const tag = (c,t)=>st.appendChild(el('span',{className:'tag '+c},t));
+    if (r.errors.length) tag('err','오류'); else if (r.skip) tag('skip','제외'); else tag(r.mode,r.mode==='new'?'신규':'덮어쓰기');
+    tr.appendChild(st);
+    tr.appendChild(el('td',null,r.type||'?'));
+    tr.appendChild(el('td',null,r.name||'(없음)'));
+    const addr = el('td',null,[r.village,r.address].filter(Boolean).join(' · ')||'-');
+    tr.appendChild(addr);
+    tr.appendChild(el('td',null,r.contact_name||'-'));
+    const ph = el('td',null,r.phone||'-');
+    [...r.errors,...(r.skip?[r.skip]:[]),...r.notes].forEach(n=>{ ph.appendChild(el('div',{className:'note'+(r.errors.includes(n)?' e':'')},n)); });
+    tr.appendChild(ph);
+    body.appendChild(tr);
+  });
+  $('go').textContent = `${ok.length}곳 등록하기`;
+  $('go').disabled = ok.length===0;
+  $('result').className='msg hide'; $('barWrap').classList.add('hide');
+  $('previewCard').scrollIntoView({behavior:'smooth'});
+}
+
+async function handleFile(file){
+  $('parseErr').classList.add('hide');
+  if (!file) return;
+  if (file.size > 5*1024*1024){ showErr('파일이 너무 큽니다(5MB 이하).'); return; }
+  try{
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array'});
+    const res = parseWorkbook(wb);
+    if (!res.recs.length){ showErr('등록할 행을 찾지 못했습니다. 첫 줄에 "이름" 등 열 제목이 있는지 확인해 주세요.'+(res.problems.length?' ('+res.problems.join(' / ')+')':'')); return; }
+    await loadPlaces();
+    showPreview(file.name, res);
+  }catch(e){ showErr('파일을 읽지 못했습니다: '+e.message); }
+}
+function showErr(t){ const e=$('parseErr'); e.textContent=t; e.classList.remove('hide'); }
+
+$('file').onchange = e => { handleFile(e.target.files[0]); e.target.value=''; };
+const drop = $('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+$('cancel').onclick = ()=>{ parsed=null; $('previewCard').classList.add('hide'); };
+
+/* ---------- 등록 ---------- */
+$('go').onclick = async () => {
+  const ok = parsed.recs.filter(r=>!r.errors.length && !r.skip);
+  const seq = {경로당:0, 캠핑장:0};
+  const payload = ok.map(r => ({type:r.type, name:r.name, village:r.village, address:r.address, contact_name:r.contact_name, phone:r.phone, sort_order:++seq[r.type]}));
+  $('go').disabled = true; $('cancel').disabled = true;
+  $('barWrap').classList.remove('hide'); $('bar').style.width='0';
+  const res = $('result'); res.className='msg hide';
+  let done=0, failed=null;
+  for (let i=0;i<payload.length;i+=50){
+    const chunk = payload.slice(i,i+50);
+    const { error } = await sb.from('places').upsert(chunk, {onConflict:'type,name'});
+    if (error){ failed=error.message; break; }
+    done += chunk.length; $('bar').style.width = (done/payload.length*100)+'%';
+  }
+  $('cancel').disabled = false;
+  if (failed){ res.className='msg err'; res.textContent=`${done}곳까지 등록 후 오류: ${failed}. 같은 파일을 다시 올리면 이어서 반영됩니다.`; $('go').disabled=false; }
+  else { res.className='msg ok'; res.textContent=`${done}곳 등록이 끝났습니다.`; $('go').textContent='등록 완료'; }
+  await loadPlaces();
+};
+
+/* ---------- 양식 ---------- */
+$('tpl').onclick = () => {
+  const head = ['이름','마을','주소','담당자','연락처'];
+  const ex = ['(예시) 삭제 후 입력','○○리','산내면 ○○로 1','홍길동','010-0000-0000'];
+  const wb = XLSX.utils.book_new();
+  ['경로당','캠핑장'].forEach(n=>{
+    const ws = XLSX.utils.aoa_to_sheet([head,ex]);
+    ws['!cols'] = [{wch:22},{wch:12},{wch:28},{wch:12},{wch:16}];
+    XLSX.utils.book_append_sheet(wb, ws, n);
+  });
+  XLSX.writeFile(wb, '장소등록_양식.xlsx');
+};
+
+/* ---------- 등록된 장소 목록 ---------- */
+function renderList(){
+  const act = places.filter(p=>p.active);
+  const c = $('counts'); c.innerHTML='';
+  c.appendChild(el('span',{className:'chip ok'},`경로당 ${act.filter(p=>p.type==='경로당').length}곳`));
+  c.appendChild(el('span',{className:'chip ok'},`캠핑장 ${act.filter(p=>p.type==='캠핑장').length}곳`));
+  const noPhone = act.filter(p=>!p.phone).length;
+  if (noPhone) c.appendChild(el('span',{className:'chip warn'},`연락처 없음 ${noPhone}곳 (직접 주문 불가)`));
+  const k = $('q').value.trim();
+  let rows = places.filter(p => filterT==='off' ? !p.active : (p.active && (filterT==='all' || p.type===filterT)));
+  if (k) rows = rows.filter(p => [p.name,p.village,p.address,p.contact_name].some(v=>v && v.includes(k)));
+  const list = $('list'); list.innerHTML='';
+  if (!rows.length){ list.appendChild(el('div',{className:'note'},'표시할 장소가 없습니다. 위에서 엑셀을 올려 등록해 주세요.')); return; }
+  rows.forEach(p=>{
+    const d = el('div',{className:'pl'+(p.active?'':' off')});
+    const info = el('div'); info.appendChild(el('b',null,p.name));
+    info.appendChild(el('small',null,[p.type,p.village,p.contact_name,p.phone].filter(Boolean).join(' · ')));
+    const b = el('button',{className:'sw',type:'button'},p.active?'사용 중지':'다시 사용');
+    b.onclick = async()=>{ b.disabled=true; const {error}=await sb.from('places').update({active:!p.active}).eq('id',p.id); if(error){alert('변경하지 못했습니다: '+error.message);} await loadPlaces(); };
+    d.appendChild(info); d.appendChild(b); list.appendChild(d);
+  });
+}
+$('q').oninput = renderList;
+document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tools button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); filterT=b.dataset.t; renderList();
+});
+
+await loadPlaces();
+})();
+</script>
+</body>
+</html>
