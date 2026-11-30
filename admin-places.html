@@ -126,7 +126,7 @@ const ALIAS = {
   phone:   ['연락처','전화번호','핸드폰','휴대폰','휴대전화','전화','tel','phone'],
   contact: ['담당자','대표자','회장','이장','관리자','대표','담당','성명'],
   address: ['도로명주소','주소','소재지','위치'],
-  village: ['마을명','마을','지역','읍면','리'],
+  village: ['마을명','마을','지역','리'],
   type:    ['구분','유형','종류','분류'],
   name:    ['장소명','시설명','경로당명','캠핑장명','명칭','상호','장소','시설','이름']
 };
@@ -169,10 +169,12 @@ function parsePhone(raw){
   const s = String(raw==null?'':raw);
   const tokens = s.split(/[\/,;\n]+|\s{2,}|\s*,\s*/).map(t=>t.replace(/\D/g,'')).filter(Boolean);
   const nums = tokens.map(d => (d.length===10 && d.startsWith('10')) ? '0'+d : d).filter(d=>d.length>=7 && d.length<=11);
-  if (!nums.length) return {phone:null, warn: s.trim()? '연락처 형식을 알 수 없음':'연락처 없음'};
+  const none = !s.trim() || /^[\s\-–—.]*$/.test(s) || /미등록|없음|미상|해당\s*없|확인\s*필요/.test(s);
+  if (!nums.length) return {phone:null, warn: none ? '연락처 없음' : '연락처 형식을 알 수 없음'};
   return {phone: fmtPhone(nums[0]), warn: nums.length>1 ? '번호가 여러 개: 첫 번째만 사용' : ''};
 }
-function typeOf(v){ const t=cleanText(v); if(t.includes('경로')) return '경로당'; if(t.includes('캠핑')) return '캠핑장'; return null; }
+function typeOfSheet(v){ const t=cleanText(v); if(t.includes('경로')) return '경로당'; if(t.includes('캠핑')) return '캠핑장'; return null; }
+function typeOfCell(v){ const t=cleanText(v).replace(/\s/g,''); if(/^(경로당|경로)$/.test(t)) return '경로당'; if(/^(캠핑장|캠핑|야영장)$/.test(t)) return '캠핑장'; return null; }
 
 /* ---------- 엑셀 읽기 ---------- */
 function parseWorkbook(wb){
@@ -182,15 +184,18 @@ function parseWorkbook(wb){
     if (!rows.length) return;
     const h = findHeader(rows);
     if (!h){ problems.push(`시트 "${sn}": 이름(장소명) 열을 찾지 못해 건너뜀`); return; }
-    const sheetType = typeOf(sn);
+    const sheetType = typeOfSheet(sn);
+    const hasTypeCol = h.m.type!=null && rows.slice(h.i+1).some(r=>typeOfCell(r[h.m.type]));
+    if (!sheetType && !hasTypeCol){ problems.push(`시트 "${sn}"는 구분을 알 수 없어 건너뜀 (시트 이름에 경로당/캠핑장이 있거나 구분 열이 필요)`); return; }
     let n=0;
     for (let i=h.i+1;i<rows.length;i++){
       const r = rows[i]; if (!r || r.every(c=>cleanText(c)==='')) continue;
       const g = f => h.m[f]==null ? '' : r[h.m[f]];
       const name = cleanText(g('name'));
       if (/^\(?예시\)?/.test(name)) continue;
+      if (!name && !cleanText(g('phone')) && !cleanText(g('address')) && !cleanText(g('village'))) continue;
       const rec = {sheet:sn, line:i+1, notes:[], errors:[]};
-      rec.type = (h.m.type!=null ? typeOf(g('type')) : null) || sheetType;
+      rec.type = (h.m.type!=null ? typeOfCell(g('type')) : null) || sheetType;
       rec.name = name;
       const village = cleanText(g('village')), addr = cleanText(g('address'));
       rec.village = village || null; rec.address = addr || null;

@@ -25,7 +25,7 @@ create table if not exists settings (
   key   text primary key,
   value text not null
 );
-insert into settings(key, value) values ('unit_price', '3000')
+insert into settings(key, value) values ('unit_price', '5000')
   on conflict (key) do nothing;
 
 ------------------------------------------------------------------
