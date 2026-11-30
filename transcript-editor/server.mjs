@@ -268,7 +268,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(fs.readFileSync(path.join(here, 'index.html')));
+      return res.end(fs.readFileSync(path.join(here, '녹취록편집기.html')));
     }
     if (req.method === 'GET' && url.pathname === '/api/status') {
       return sendJson(res, 200, {

@@ -233,7 +233,7 @@ summary{cursor:pointer;font-weight:600;color:var(--navy)}
       <div class="aibox" id="aiBox">
         <div class="top"><span class="dot" id="aiDot"></span>Claude 연동 <span style="flex:1"></span><button class="btn sm" id="bKey">키 설정</button></div>
         <div class="st" id="aiStatus">확인 중…</div>
-        <div class="keyrow" id="keyRow"><input type="password" id="keyIn" placeholder="sk-ant-… (이 맥에만 저장)" autocomplete="off"><button class="btn sm pri" id="keySave">저장</button><button class="btn sm" id="keyDel">삭제</button></div>
+        <div class="keyrow" id="keyRow"><input type="password" id="keyIn" placeholder="sk-ant-… (이 브라우저에만 저장)" autocomplete="off"><button class="btn sm pri" id="keySave">저장</button><button class="btn sm" id="keyDel">삭제</button></div>
         <div class="row" style="margin:6px 0 0"><select id="aiModel" title="모델"></select><select id="aiEffort" title="생각 깊이"><option value="low">빠르게</option><option value="medium" selected>보통</option><option value="high">깊게</option></select></div>
         <div class="engine" id="engine">
           <label data-e="rules"><input type="radio" name="eng" value="rules" hidden>⚡ 내장 규칙</label>
@@ -542,7 +542,7 @@ async function run(force){
   renderAna();renderSug();onDocChange(true);
   if(CL.engine==='claude'&&CL.ready){
     const ok=await runClaude();
-    if(!ok)toast('Claude 분석에 실패해 내장 규칙 결과를 남겼습니다.',4500);
+    if(!ok)toast('Claude 분석 실패: '+(CL.lastErr||'알 수 없는 오류')+' → 내장 규칙 결과를 남겼습니다.',9000);
     return;
   }
   toast('정리 완료: 발언 '+utts.length+'개 · 주제 '+groups.length+'개 · 제안 '+props.length+'건'+(CL.engine==='claude'?' (Claude 연결 안 됨 → 내장 규칙)':''));
@@ -915,12 +915,13 @@ const CL={server:false,ready:false,keySource:'none',engine:'rules',model:'claude
 function loadCl(){try{const v=JSON.parse(store.get('te.ai','null'));if(v){CL.engine=v.engine||'rules';CL.model=v.model||CL.model;CL.effort=v.effort||CL.effort}}catch(e){}}
 function saveCl(){store.set('te.ai',JSON.stringify({engine:CL.engine,model:CL.model,effort:CL.effort}))}
 async function clStatus(){
-  CL.server=false;
+  CL.mode='direct';
   if(/^https?:$/.test(location.protocol)){
-    try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const j=await r.json();CL.server=!!j.server;CL.keySource=j.keySource;CL.models=j.models||[]}}catch(e){}
+    try{const r=await fetch('/api/status',{cache:'no-store'});if(r.ok){const j=await r.json();if(j.server){CL.mode='server';CL.keySource=j.keySource;CL.models=j.models||[]}}}catch(e){}
   }
-  CL.ready=CL.server;
-  if(!CL.server)CL.engine='rules';
+  if(CL.mode==='direct'){CL.keySource=getKey()?'local':'none';CL.models=Object.keys(MODELS).map(id=>({id,label:MODELS[id].label}))}
+  CL.server=true;           // 두 방식 모두 Claude 사용 가능(키만 있으면)
+  CL.ready=CL.mode==='server'||!!getKey();
   renderCl();
 }
 function renderCl(){
@@ -931,16 +932,15 @@ function renderCl(){
   const off=!CL.server;
   sel.disabled=$('#aiEffort').disabled=off;
   $('#bKey').disabled=off;
-  dot.className='dot'+(CL.server?(CL.keySource==='none'?' warn':' ok'):'');
-  if(off)st.innerHTML='서버 없이 열린 상태입니다. Claude 기능은 맥에서 <b>녹취록편집기.command</b>로 실행해야 켜집니다. (지금은 내장 규칙만 사용)';
-  else if(CL.keySource==='none')st.textContent='API 키가 없습니다. ‘키 설정’에서 입력하세요. (ant auth login 로그인이 있으면 그대로 시도합니다)';
-  else st.textContent='연결 준비됨 · 키: '+({stored:'이 맥에 저장된 키',env:'환경변수 ANTHROPIC_API_KEY','env-token':'환경변수 인증 토큰'})[CL.keySource];
+  dot.className='dot'+(CL.keySource==='none'?' warn':' ok');
+  if(CL.keySource==='none')st.textContent='API 키가 없습니다. ‘키 설정’에서 한 번만 입력하세요. (키가 없으면 내장 규칙으로만 동작)';
+  else st.textContent='연결 준비됨 · '+(CL.mode==='server'?'로컬 서버 모드 · ':'파일 직접 실행 모드 · ')+'키: '+({local:'이 브라우저에 저장됨',stored:'이 맥에 저장된 키',env:'환경변수 ANTHROPIC_API_KEY','env-token':'환경변수 인증 토큰'})[CL.keySource];
   $$('#engine label').forEach(l=>{l.classList.toggle('on',l.dataset.e===CL.engine);l.style.opacity=(l.dataset.e==='claude'&&off)?.5:1});
-  $$('[data-aidraft],#bVerify,#bAi').forEach(b=>{b.disabled=off;b.title=off?'맥 로컬 서버에서만 사용할 수 있습니다.':b.title});
+  $$('[data-aidraft],#bVerify,#bAi').forEach(b=>{b.disabled=off;b.title=off?'연결 상태를 확인하는 중입니다.':b.title});
 }
 $$('#engine label').forEach(l=>l.addEventListener('click',e=>{
   e.preventDefault();
-  if(l.dataset.e==='claude'&&!CL.server){toast('Claude 분석은 녹취록편집기.command로 실행했을 때만 쓸 수 있습니다.',4500);return}
+  if(l.dataset.e==='claude'&&CL.keySource==='none'){toast('먼저 ‘키 설정’에서 API 키를 입력하세요.',4500);$('#keyRow').classList.add('on');$('#keyIn').focus();return}
   CL.engine=l.dataset.e;saveCl();renderCl();
 }));
 $('#aiModel').addEventListener('change',e=>{CL.model=e.target.value;saveCl()});
@@ -948,17 +948,129 @@ $('#aiEffort').addEventListener('change',e=>{CL.effort=e.target.value;saveCl()})
 $('#bKey').addEventListener('click',()=>{$('#keyRow').classList.toggle('on');$('#keyIn').focus()});
 $('#keySave').addEventListener('click',async()=>{
   try{
-    const r=await fetch('/api/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:$('#keyIn').value})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error||'저장 실패');
-    $('#keyIn').value='';$('#keyRow').classList.remove('on');toast('키를 이 맥에 저장했습니다.');clStatus();
+    const k=$('#keyIn').value.trim();
+    if(CL.mode==='direct'){
+      if(!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k))throw new Error('올바른 Anthropic API 키 형식이 아닙니다. (sk-ant- 로 시작)');
+      const kept=setKey(k);
+      $('#keyIn').value='';$('#keyRow').classList.remove('on');
+      toast(kept?'키를 이 브라우저에 저장했습니다.':'키를 이번 접속에만 쓰도록 임시 보관했습니다(브라우저가 저장을 막음).',5000);
+    }else{
+      const r=await fetch('/api/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||'저장 실패');
+      $('#keyIn').value='';$('#keyRow').classList.remove('on');toast('키를 이 맥에 저장했습니다.');
+    }
+    clStatus();
   }catch(e){toast(e.message,4500)}
 });
 $('#keyDel').addEventListener('click',async()=>{
   if(!confirm('저장된 API 키를 삭제할까요?'))return;
-  try{await fetch('/api/key',{method:'DELETE'});toast('삭제했습니다.');clStatus()}catch(e){toast('삭제하지 못했습니다.')}
+  try{if(CL.mode==='direct')setKey('');else await fetch('/api/key',{method:'DELETE'});toast('삭제했습니다.');clStatus()}catch(e){toast('삭제하지 못했습니다.')}
 });
 
+
+/* ================= 11-b. 서버 없이 브라우저에서 직접 Claude 호출 ================= */
+const MODELS={
+  'claude-opus-5-5':{label:'Opus 5.5 (권장, 최고 품질)',inUsd:4,outUsd:20,fb:true},
+  'claude-sonnet-5-5':{label:'Sonnet 5.5 (빠르고 저렴)',inUsd:2,outUsd:10,fb:true},
+  'claude-haiku-5-5':{label:'Haiku 5.5 (가장 저렴)',inUsd:0.1,outUsd:0.5,fb:false}
+};
+let memKey='';
+function getKey(){try{return localStorage.getItem('te.key')||memKey}catch(e){return memKey}}
+function setKey(k){memKey=k;try{if(k)localStorage.setItem('te.key',k);else localStorage.removeItem('te.key')}catch(e){return false}try{return localStorage.getItem('te.key')===k||!k}catch(e){return false}}
+const D_RULES=`당신은 한국어 녹취록 정리 전문가입니다. 입력은 통화·회의를 음성 인식으로 받아 적은 발언 목록이며 각 줄은 "[번호] 화자: 내용" 형식입니다.
+지켜야 할 원칙:
+1. 원문에 없는 사실, 수치, 날짜, 인명, 기관명을 만들지 않습니다. 확실하지 않으면 "불명확"이라고 적습니다.
+2. 발언자의 주장과 객관적 사실을 구분합니다. 합의되지 않은 내용을 합의된 것처럼 쓰지 않습니다.
+3. 음성 인식 오류의 교정은 문맥상 거의 확실한 경우에만 하며, 교정 사전이 주어지면 우선합니다.
+4. 모든 항목에는 근거가 되는 발언 번호(evidence)를 답니다. 번호는 입력의 [번호]와 정확히 일치해야 합니다.
+5. 문장은 간결한 한국어 서술체(~했다, ~이다)로 씁니다. 과장하거나 감정적 표현을 더하지 않습니다.
+6. 후속 제안은 당사자 간 합의가 아닌 "제안"이며, 구체적이고 실행 가능해야 합니다.`;
+const _I={type:'array',items:{type:'integer'}},_S={type:'string'};
+const _o=p=>({type:'object',additionalProperties:false,required:Object.keys(p),properties:p});
+const _A=(p)=>({type:'array',items:_o(p)});
+const SCH_ANALYZE=_o({agenda:_S,purpose:_S,corrections:_A({utt:{type:'integer'},from:_S,to:_S,reason:_S}),
+  topics:_A({label:_S,utts:_I,points:_A({speaker:_S,text:_S,evidence:_I})}),summary:_A({text:_S,evidence:_I}),
+  decisions:_A({text:_S,speaker:_S,evidence:_I}),actions:_A({task:_S,owner:_S,due:_S,evidence:_I}),open_issues:_A({text:_S,evidence:_I}),
+  qa:_A({question:_S,answer:_S,evidence:_I}),facts:_A({value:_S,context:_S,evidence:_I}),
+  proposals:_A({title:_S,detail:_S,priority:{type:'string',enum:['high','medium','low']},evidence:_I}),warnings:{type:'array',items:_S}});
+const SCH_VERIFY=_o({results:_A({id:{type:'integer'},verdict:{type:'string',enum:['supported','partial','unsupported']},evidence:_I,note:_S})});
+const SCH_DRAFT=_o({subject:_S,body:_S});
+const dClip=(s,n)=>String(s==null?'':s).slice(0,n);
+const dNum=u=>u.map((x,i)=>'['+(i+1)+'] '+(x.speaker?x.speaker+': ':'')+x.text).join('\n');
+function dMeta(m){m=m||{};const L={title:'제목',when:'일시',from:'발신',to:'수신',agenda:'안건',purpose:'목적'};return Object.keys(L).filter(k=>m[k]).map(k=>L[k]+': '+dClip(m[k],300)).join('\n')}
+function dUtts(b){const u=Array.isArray(b.utts)?b.utts:[];if(!u.length)throw new Error('원본 발언이 비어 있습니다.');return u.map(x=>({speaker:dClip(x.speaker,40),text:dClip(x.text,4000)}))}
+function dParse(t){try{return JSON.parse(t)}catch(e){throw new Error('Claude 응답을 해석하지 못했습니다. 다시 시도해 주세요.')}}
+const D_SPEC={
+  '/api/analyze'(b){const u=dUtts(b);return{schema:SCH_ANALYZE,stream:true,maxTokens:64000,system:D_RULES,
+    user:['다음 발언 목록을 분석해 지정된 JSON 형식으로 정리하세요.',
+    '- topics: 발언 전체를 순서대로 빠짐없이, 겹치지 않게 주제 구간으로 나눕니다(utts에 해당 구간의 발언 번호를 모두 나열). 각 구간의 points는 핵심 내용을 화자별로 간결하게 정리한 항목입니다.',
+    '- corrections: 음성 인식 오류를 고칠 때만 사용합니다. from은 해당 발언에 그대로 들어 있는 원문 조각이어야 합니다.',
+    '- summary: 확인된 사항 요약(결정·약속·확인된 사실·미정 사항)을 3~8개로 씁니다.',
+    '- decisions/actions/open_issues/qa/facts: 원문에 실제로 있는 것만 담고 없으면 빈 배열로 둡니다.',
+    '- proposals: 원본에서 미해결로 남은 문제를 풀기 위한 후속 조치 제안을 우선순위와 함께 씁니다.',
+    '- warnings: 음질·문맥상 불명확해 대외 인용 전에 원 녹음 확인이 필요한 구간을 적습니다.',
+    '- agenda/purpose: 사용자가 이미 입력했다면 그 값을 존중하고, 비어 있으면 원본에서 추정해 한 줄로 씁니다.','',
+    dMeta(b.meta)&&'[문서 정보]\n'+dMeta(b.meta),b.glossary&&'[교정 사전]\n'+dClip(b.glossary,3000),'[발언 목록]\n'+dNum(u)].filter(Boolean).join('\n')}},
+  '/api/verify'(b){const u=dUtts(b);const bl=(b.blocks||[]).slice(0,200).map(x=>({id:x.id|0,text:dClip(x.text,1200)}));if(!bl.length)throw new Error('대조할 문장이 없습니다.');
+    return{schema:SCH_VERIFY,stream:true,maxTokens:32000,system:D_RULES,user:['아래 [정리문]의 각 항목이 [발언 목록]에 의해 뒷받침되는지 검증하세요.',
+    '- supported: 원본이 명확히 뒷받침한다.','- partial: 일부만 뒷받침하거나, 표현이 과장·축약·추정되었다.','- unsupported: 원본에 근거가 없거나 원본과 모순된다.',
+    '모든 항목에 대해 결과를 하나씩 돌려주고, evidence에는 근거 발언 번호를, note에는 partial/unsupported일 때만 이유를 한 문장으로 씁니다(supported이면 빈 문자열).','',
+    '[정리문]\n'+bl.map(x=>'('+x.id+') '+x.text).join('\n'),'','[발언 목록]\n'+dNum(u)].join('\n')}},
+  '/api/edit'(b){const u=dUtts(b);const sel=dClip(b.selection,6000);if(!sel.trim())throw new Error('선택한 문장이 없습니다.');
+    return{maxTokens:16000,system:[{type:'text',text:D_RULES+'\n\n지금 하는 일: 사용자가 정리 문서에서 선택한 문장을 지시에 맞게 고쳐 씁니다. 사실관계는 원본 발언과 일치해야 하며 새 사실을 더하지 않습니다. 고친 문장만 출력하고 설명, 따옴표, 머리말은 쓰지 않습니다. 원래 문단 수와 목록 구조는 유지합니다.'},{type:'text',text:'[원본 발언 목록]\n'+dNum(u),cache_control:{type:'ephemeral'}}],
+    user:'[앞 문맥]\n'+dClip(b.before,400)+'\n\n[선택한 문장]\n'+sel+'\n\n[뒤 문맥]\n'+dClip(b.after,400)+'\n\n[지시]\n'+(dClip(b.instruction,500)||'더 간결하고 정확하게 다듬기'),text:true}},
+  '/api/draft'(b){const u=dUtts(b);const kind=b.kind==='mail'?'mail':'official';
+    const how=kind==='official'?'공문 초안입니다. 형식: 1. 관련(근거) 2. 확인된 사항 3. 요청 사항 4. 회신 요청. 간결한 공문서체(~하시기 바랍니다, ~요청드립니다)로 씁니다.':'통화 후 상대방에게 보내는 공유 메일 초안입니다. 감사 인사, 확인된 사항 정리, 요청 사항, 회신 요청의 순서로 정중하고 간결하게 씁니다.';
+    return{schema:SCH_DRAFT,maxTokens:16000,system:D_RULES,user:[how+' subject에는 제목, body에는 본문 전체를 씁니다. 원본에 없는 사실은 쓰지 않고, 비어 있는 정보는 (대괄호)로 남깁니다.','',
+    dMeta(b.meta)&&'[문서 정보]\n'+dMeta(b.meta),'[요청할 후속 조치]\n'+((b.proposals||[]).map((p,i)=>(i+1)+'. '+dClip(p.title,200)+' — '+dClip(p.detail,400)).join('\n')||'(없음)'),
+    '[확인된 사항]\n'+((b.facts||[]).map((f,i)=>(i+1)+') '+dClip(f,400)).join('\n')||'(없음)'),'[발언 목록]\n'+dNum(u)].filter(Boolean).join('\n')}}
+};
+function httpMsg(st,m){
+  if(st===401)return 'API 키가 올바르지 않거나 만료되었습니다. 키를 다시 설정해 주세요.';
+  if(st===403)return '이 키로는 선택한 모델을 쓸 수 없습니다. 다른 모델을 선택하거나 키 권한을 확인하세요.';
+  if(st===404)return '선택한 모델을 찾을 수 없습니다. 다른 모델을 선택해 보세요.';
+  if(st===413)return '원본이 너무 깁니다. 나눠서 실행해 주세요.';
+  if(st===429)return '요청이 많아 잠시 제한되었습니다. 1분 뒤 다시 시도해 주세요.';
+  if(st===400)return 'Claude가 요청을 거절했습니다: '+(m||'').slice(0,300);
+  return 'Claude 서버 오류('+st+'). 잠시 뒤 다시 시도해 주세요.'+(m?' '+m.slice(0,150):'');
+}
+async function directApi(path,body,onProgress,signal){
+  const mk=D_SPEC[path];if(!mk)throw new Error('지원하지 않는 기능입니다.');
+  const spec=mk(body),key=getKey();
+  if(!key)throw new Error('API 키가 없습니다. 왼쪽 위 ‘키 설정’에서 입력하세요.');
+  const info=MODELS[CL.model]||MODELS['claude-opus-5-5'];
+  const req={model:CL.model,max_tokens:spec.maxTokens,system:spec.system,messages:[{role:'user',content:spec.user}],output_config:{effort:CL.effort}};
+  if(spec.schema)req.output_config.format={type:'json_schema',schema:spec.schema};
+  const headers={'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  if(info.fb){req.fallbacks='default';headers['anthropic-beta']='server-side-fallback-2026-07-01'}
+  if(spec.stream)req.stream=true;
+  let r;
+  try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify(req),signal})}
+  catch(e){if(e&&e.name==='AbortError')throw e;throw new Error('Claude 서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.')}
+  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||''}catch(e){}throw new Error(httpMsg(r.status,m))}
+  let text='',stop=null,inTok=0,outTok=0,model=CL.model;
+  const onEv=ev=>{
+    if(ev.type==='message_start'&&ev.message){const u=ev.message.usage||{};inTok=(u.input_tokens||0)+(u.cache_creation_input_tokens||0)+(u.cache_read_input_tokens||0);model=ev.message.model||model}
+    else if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'){text+=ev.delta.text;onProgress&&onProgress({chars:text.length})}
+    else if(ev.type==='message_delta'){if(ev.delta&&ev.delta.stop_reason)stop=ev.delta.stop_reason;if(ev.usage&&ev.usage.output_tokens!=null)outTok=ev.usage.output_tokens}
+    else if(ev.type==='error')throw new Error('Claude 오류: '+((ev.error&&ev.error.message)||'알 수 없음'));
+  };
+  if(spec.stream){
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    const line=l=>{if(l.startsWith('data:')){const d=l.slice(5).trim();if(d&&d!=='[DONE]')onEv(JSON.parse(d))}};
+    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){line(buf.slice(0,i).replace(/\r$/,''));buf=buf.slice(i+1)}}
+    line(buf.replace(/\r$/,''));
+  }else{
+    const j=await r.json();const u=j.usage||{};inTok=(u.input_tokens||0)+(u.cache_creation_input_tokens||0)+(u.cache_read_input_tokens||0);outTok=u.output_tokens||0;stop=j.stop_reason;model=j.model||model;
+    text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  }
+  if(stop==='refusal')throw new Error('Claude가 안전 정책으로 이 요청을 처리하지 않았습니다. 내용을 나눠 다시 시도하거나 모델을 바꿔 보세요.');
+  if(stop==='max_tokens')throw new Error('응답이 너무 길어 잘렸습니다. 원본을 나눠서 실행하거나 모델을 바꿔 보세요.');
+  const usd=Math.round((inTok*info.inUsd+outTok*info.outUsd)/1e6*1000)/1000;
+  return{data:spec.text?{text:text.trim()}:dParse(text),usage:{input:inTok,output:outTok,usd,model}};
+}
 async function api(path,body,onProgress,signal){
+  if(CL.mode==='direct')return directApi(path,{...body},onProgress,signal);
   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,model:CL.model,effort:CL.effort}),signal});
   const ct=r.headers.get('content-type')||'';
   if(ct.includes('ndjson')){
@@ -998,7 +1110,7 @@ async function runClaude(){
     const r=await api('/api/analyze',{utts:lite(STATE.utts),meta:STATE.meta,glossary:$('#dict').value},progressText);
     applyAI(r.data,r.usage);showUsage(r.usage);
     return true;
-  }catch(e){toast('Claude 오류: '+e.message,7000);$('#aiUsage').textContent='실패: '+e.message;return false}
+  }catch(e){CL.lastErr=e.message;$('#aiUsage').textContent='실패: '+e.message;return false}
   finally{setBusy(false)}
 }
 function applyAI(ai,usage){
@@ -1045,7 +1157,7 @@ function verifyTargets(){
 function clearVer(){editor.querySelectorAll('[data-vid]').forEach(x=>{x.removeAttribute('data-vid');x.removeAttribute('title');x.classList.remove('v-ok','v-warn','v-bad')});VER=[];}
 async function verifyDoc(){
   if(CL.busy)return;
-  if(!CL.server){toast('맥 로컬 서버에서만 사용할 수 있습니다.');return}
+  if(CL.keySource==='none'){toast('먼저 ‘키 설정’에서 API 키를 입력하세요.');return}
   const els=verifyTargets();if(!els.length){toast('대조할 문장이 없습니다. 먼저 문서를 생성하세요.');return}
   clearVer();els.forEach((el,i)=>el.dataset.vid=i);
   setBusy(true,'원본과 대조 중…');
@@ -1120,7 +1232,7 @@ $('#aiApply').addEventListener('click',()=>{
 /* ---- Claude 초안 ---- */
 async function aiDraft(kind){
   if(CL.busy)return;
-  if(!CL.server){toast('맥 로컬 서버에서만 사용할 수 있습니다.');return}
+  if(CL.keySource==='none'){toast('먼저 ‘키 설정’에서 API 키를 입력하세요.');return}
   setBusy(true,'Claude가 초안 작성 중…');
   try{
     const m=STATE?STATE.meta:meta();
