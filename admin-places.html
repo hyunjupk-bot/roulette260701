@@ -162,6 +162,7 @@ function findHeader(rows){
 /* ---------- 값 정리 ---------- */
 function cleanText(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim(); }
 function fmtPhone(d){
+  if (d.length===12 && d.startsWith('050')) return d.replace(/(\d{4})(\d{4})(\d{4})/,'$1-$2-$3');   // 0507 등 안심번호
   if (d.length===11) return d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');
   if (d.length===10) return d.startsWith('02') ? d.replace(/(\d{2})(\d{4})(\d{4})/,'$1-$2-$3') : d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3');
   if (d.length===9 && d.startsWith('02')) return d.replace(/(\d{2})(\d{3})(\d{4})/,'$1-$2-$3');
@@ -170,7 +171,7 @@ function fmtPhone(d){
 function parsePhone(raw){
   const s = String(raw==null?'':raw);
   const tokens = s.split(/[\/,;\n]+|\s{2,}|\s*,\s*/).map(t=>t.replace(/\D/g,'')).filter(Boolean);
-  const nums = tokens.map(d => (d.length===10 && d.startsWith('10')) ? '0'+d : d).filter(d=>d.length>=7 && d.length<=11);
+  const nums = tokens.map(d => (d.length===10 && d.startsWith('10')) ? '0'+d : d).filter(d=>(d.length>=7 && d.length<=11) || (d.length===12 && d.startsWith('050')));
   const none = !s.trim() || /^[\s\-–—.]*$/.test(s) || /미등록|없음|미상|해당\s*없|확인\s*필요/.test(s);
   if (!nums.length) return {phone:null, warn: none ? '연락처 없음' : '연락처 형식을 알 수 없음'};
   return {phone: fmtPhone(nums[0]), warn: nums.length>1 ? '번호가 여러 개: 첫 번째만 사용' : ''};
