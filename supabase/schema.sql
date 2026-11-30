@@ -177,30 +177,67 @@ end $$;
 ------------------------------------------------------------------
 -- 7. 비로그인(직접 주문)용 안전한 창구
 --    anon 은 테이블을 직접 읽거나 쓸 수 없고, 아래 함수만 호출할 수 있음
+--    - 일반 주소: 장소 선택 + 등록된 연락처 일치
+--    - 전용 링크: 장소별 order_token (링크를 아는 사람만 접수, 관리자가 재발급 가능)
 ------------------------------------------------------------------
--- 장소 목록(연락처 제외)
+-- 장소별 전용 링크 코드 (이미 만들어진 DB 도 안전하게 보완)
+alter table places add column if not exists order_token text;
+update places set order_token = replace(gen_random_uuid()::text, '-', '') where order_token is null;
+alter table places alter column order_token set default replace(gen_random_uuid()::text, '-', '');
+alter table places alter column order_token set not null;
+create unique index if not exists places_order_token_key on places(order_token);
+
+-- 관리자 연락처 안내(선택): insert into settings values ('contact_phone','054-000-0000') on conflict (key) do update set value=excluded.value;
+insert into settings(key, value) values ('contact_phone', '') on conflict (key) do nothing;
+
+-- 장소 목록(연락처 번호는 제외, 등록 여부만 표시)
+drop function if exists public_places();
 create or replace function public_places()
-returns table(id uuid, type text, name text)
+returns table(id uuid, type text, name text, has_phone boolean)
 language sql stable security definer set search_path = public as $$
-  select id, type, name from places where active order by type, sort_order, name;
+  select id, type, name, digits(phone) <> '' from places where active order by type, sort_order, name;
 $$;
 
--- 주문 접수: 연락처가 등록된 번호와 일치해야 함
-create or replace function submit_order(
-  p_place uuid, p_phone text, p_qty int, p_mode text,
-  p_date date default null, p_dow int default null, p_cycle text default null,
-  p_start date default null, p_memo text default null
+-- 화면에 필요한 공개 설정(단가, 관리자 연락처)
+create or replace function public_info()
+returns table(unit_price int, contact_phone text)
+language sql stable security definer set search_path = public as $$
+  select (select value::int from settings where key = 'unit_price'),
+         (select nullif(value, '') from settings where key = 'contact_phone');
+$$;
+
+-- 전용 링크 코드로 장소 찾기
+create or replace function place_by_token(p_token text)
+returns table(id uuid, type text, name text)
+language sql stable security definer set search_path = public as $$
+  select id, type, name from places where order_token = p_token and active;
+$$;
+
+-- (내부용) 주문 저장: 입력 검토와 하루 접수 제한 포함. 외부에서 직접 호출할 수 없음
+create or replace function _insert_order(
+  p_place uuid, p_contact_phone text, p_qty int, p_mode text,
+  p_date date, p_dow int, p_cycle text, p_start date, p_memo text
 ) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare pl places%rowtype; new_id uuid;
 begin
   select * into pl from places where id = p_place and active;
   if not found then raise exception '장소를 찾을 수 없습니다'; end if;
-  if digits(pl.phone) = '' or digits(pl.phone) <> digits(p_phone) then
-    raise exception '등록된 연락처와 일치하지 않습니다. 관리자에게 전화로 문의해 주세요.';
+  if p_qty is null or p_qty < 1 or p_qty > 200 then
+    raise exception '수량은 1~200모 사이로 입력해 주세요';
   end if;
-  if p_mode = 'once' and (p_date is null or p_date <= current_date) then
-    raise exception '희망 배달일은 내일 이후여야 합니다';
+  if p_mode = 'once' then
+    if p_date is null or p_date <= current_date then
+      raise exception '희망 배달일은 내일 이후여야 합니다';
+    end if;
+  elsif p_mode = 'repeat' then
+    if p_dow is null or p_dow not between 1 and 5
+       or p_cycle is null or p_cycle not in ('매주','격주','매월 첫째 주')
+       or p_start is null or p_start <= current_date then
+      raise exception '정기 배달은 요일, 주기, 시작일(내일 이후)을 모두 입력해 주세요';
+    end if;
+  else
+    raise exception '배달 방식이 올바르지 않습니다';
   end if;
   if (select count(*) from orders where place_id = p_place
         and status = '접수대기' and created_at > now() - interval '1 day') >= 5 then
@@ -209,13 +246,66 @@ begin
 
   insert into orders(place_id, qty, mode, delivery_date, repeat_dow, repeat_cycle, repeat_start,
                      contact_phone, contact_name, memo, source)
-  values (p_place, p_qty, p_mode, p_date, p_dow, p_cycle, p_start,
-          p_phone, pl.contact_name, left(p_memo, 200), '직접')
+  values (p_place, p_qty, p_mode,
+          case when p_mode = 'once' then p_date end,
+          case when p_mode = 'repeat' then p_dow end,
+          case when p_mode = 'repeat' then p_cycle end,
+          case when p_mode = 'repeat' then p_start end,
+          nullif(left(p_contact_phone, 20), ''), pl.contact_name, nullif(left(p_memo, 200), ''), '직접')
   returning id into new_id;
   return new_id;
 end $$;
 
--- 내 주문 확인: 장소 + 연락처가 맞으면 최근 주문과 배달 상태 반환
+-- 주문 접수 (일반 주소): 연락처가 등록된 번호와 일치해야 함
+create or replace function submit_order(
+  p_place uuid, p_phone text, p_qty int, p_mode text,
+  p_date date default null, p_dow int default null, p_cycle text default null,
+  p_start date default null, p_memo text default null
+) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare pl places%rowtype;
+begin
+  select * into pl from places where id = p_place and active;
+  if not found then raise exception '장소를 찾을 수 없습니다'; end if;
+  if digits(pl.phone) = '' then
+    raise exception '이 장소는 연락처가 등록되어 있지 않습니다. 관리자에게 전화로 문의해 주세요.';
+  end if;
+  if digits(pl.phone) <> digits(p_phone) then
+    raise exception '등록된 연락처와 일치하지 않습니다. 관리자에게 전화로 문의해 주세요.';
+  end if;
+  return _insert_order(p_place, p_phone, p_qty, p_mode, p_date, p_dow, p_cycle, p_start, p_memo);
+end $$;
+
+-- 주문 접수 (전용 링크): 링크 코드가 맞으면 접수, 연락처 입력은 선택
+create or replace function submit_order_by_token(
+  p_token text, p_qty int, p_mode text,
+  p_date date default null, p_dow int default null, p_cycle text default null,
+  p_start date default null, p_memo text default null, p_phone text default null
+) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare pid uuid;
+begin
+  select id into pid from places where order_token = p_token and active;
+  if pid is null then
+    raise exception '이 링크는 더 이상 사용할 수 없습니다. 관리자에게 전화로 문의해 주세요.';
+  end if;
+  return _insert_order(pid, p_phone, p_qty, p_mode, p_date, p_dow, p_cycle, p_start, p_memo);
+end $$;
+
+-- (내부용) 장소의 최근 주문과 배달 상태
+create or replace function _orders_of(p_place uuid)
+returns table(order_id uuid, created_at timestamptz, qty int, mode text,
+              status text, delivery_date date, delivery_status text)
+language sql stable security definer set search_path = public as $$
+  select o.id, o.created_at, o.qty, o.mode, o.status, d.delivery_date, d.status
+  from orders o
+  left join deliveries d on d.order_id = o.id and d.delivery_date >= current_date - 30
+  where o.place_id = p_place and o.created_at > now() - interval '120 days'
+  order by o.created_at desc, d.delivery_date
+  limit 40;
+$$;
+
+-- 내 주문 확인 (일반 주소): 장소 + 연락처가 맞을 때만
 create or replace function lookup_orders(p_place uuid, p_phone text)
 returns table(order_id uuid, created_at timestamptz, qty int, mode text,
               status text, delivery_date date, delivery_status text)
@@ -225,14 +315,34 @@ begin
                  and digits(phone) <> '' and digits(phone) = digits(p_phone)) then
     raise exception '등록된 연락처와 일치하지 않습니다';
   end if;
-  return query
-    select o.id, o.created_at, o.qty, o.mode, o.status, d.delivery_date, d.status
-    from orders o
-    left join deliveries d on d.order_id = o.id and d.delivery_date >= current_date - 30
-    where o.place_id = p_place and o.created_at > now() - interval '120 days'
-    order by o.created_at desc, d.delivery_date
-    limit 40;
+  return query select * from _orders_of(p_place);
 end $$;
+
+-- 내 주문 확인 (전용 링크)
+create or replace function lookup_orders_by_token(p_token text)
+returns table(order_id uuid, created_at timestamptz, qty int, mode text,
+              status text, delivery_date date, delivery_status text)
+language plpgsql stable security definer set search_path = public as $$
+declare pid uuid;
+begin
+  select id into pid from places where order_token = p_token and active;
+  if pid is null then raise exception '이 링크는 더 이상 사용할 수 없습니다'; end if;
+  return query select * from _orders_of(pid);
+end $$;
+
+-- 전용 링크 재발급 (관리자 전용): 이전 링크는 즉시 무효
+create or replace function regenerate_order_token(p_place uuid)
+returns text
+language plpgsql security definer set search_path = public as $$
+declare t text;
+begin
+  if not is_admin() then raise exception '관리자만 사용할 수 있습니다'; end if;
+  update places set order_token = replace(gen_random_uuid()::text, '-', '')
+   where id = p_place returning order_token into t;
+  if t is null then raise exception '장소를 찾을 수 없습니다'; end if;
+  return t;
+end $$;
+
 
 ------------------------------------------------------------------
 -- 8. 권한 (RLS)
@@ -257,6 +367,11 @@ end $$;
 revoke all on all tables in schema public from anon;
 revoke all on all functions in schema public from public, anon;
 grant execute on function public_places()                          to anon, authenticated;
+grant execute on function public_info()                            to anon, authenticated;
+grant execute on function place_by_token(text)                     to anon, authenticated;
+grant execute on function submit_order_by_token(text,int,text,date,int,text,date,text,text) to anon, authenticated;
+grant execute on function lookup_orders_by_token(text)             to anon, authenticated;
+grant execute on function regenerate_order_token(uuid)             to authenticated;
 grant execute on function submit_order(uuid,text,int,text,date,int,text,date,text) to anon, authenticated;
 grant execute on function lookup_orders(uuid,text)                 to anon, authenticated;
 grant execute on function confirm_order(uuid,int)                  to authenticated;

@@ -43,7 +43,15 @@
   .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
   .tools button{padding:8px 13px;border:2px solid var(--line);border-radius:18px;background:#fff;font-size:.88rem;cursor:pointer}
   .tools button.on{border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--dark)}
-  .pl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .pl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .acts{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}
+  .acts button{padding:7px 11px;font-size:.82rem;border:1px solid var(--main);background:#fff;color:var(--dark);border-radius:8px;cursor:pointer;font-weight:700}
+  .acts button.g{border-color:var(--line);color:var(--muted);font-weight:400}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 20px;border-radius:26px;font-weight:700;box-shadow:0 4px 14px #0004;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center;z-index:9}
+  .toast.show{opacity:1}
+  .set{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .set label{font-size:.85rem;color:var(--muted)}
+  .set input{width:100%;padding:11px;font-size:1rem;border:2px solid var(--line);border-radius:10px;margin-top:3px}
   .pl:last-child{border:none}
   .pl small{color:var(--muted);display:block;font-size:.8rem}
   .pl.off{opacity:.5}
@@ -70,6 +78,7 @@
 </nav>
 
 <main>
+  <div class="msg err hide" id="tokenWarn">DB에 <b>전용 링크</b> 기능이 아직 적용되지 않았습니다. Supabase SQL Editor에 <code>supabase/schema.sql</code> 전체를 붙여넣고 Run 한 뒤 이 화면을 새로고침해 주세요.</div>
   <div class="msg err hide" id="noteWarn">DB에 <b>비고</b> 열이 아직 없어 비고는 저장되지 않습니다. Supabase SQL Editor에서 <code>alter table places add column if not exists note text;</code> 를 실행한 뒤 이 화면을 새로고침해 주세요.</div>
   <section class="card">
     <h2>① 엑셀로 한꺼번에 등록</h2>
@@ -102,18 +111,31 @@
   </section>
 
   <section class="card">
-    <h2>③ 등록된 장소</h2>
+    <h2>등록된 장소</h2>
+    <p class="d">경로당·캠핑장마다 <b>전용 주문 링크</b>가 있습니다. 링크를 복사하거나 공유해서 카카오톡으로 보내면, 받은 분이 누르는 즉시 그 장소의 주문서가 열립니다. 링크가 새어 나갔다면 <b>재발급</b>으로 이전 링크를 무효로 만들 수 있습니다.</p>
     <div class="chips" id="counts"></div>
     <input class="search" id="q" type="search" placeholder="이름·마을·담당자 검색">
     <div class="tools" id="tools">
       <button data-t="all" class="on">전체</button>
       <button data-t="경로당">경로당</button>
       <button data-t="캠핑장">캠핑장</button>
+      <button data-t="nophone">연락처 없음</button>
       <button data-t="off">사용 중지</button>
     </div>
     <div id="list"></div>
   </section>
+  <section class="card">
+    <h2>주문 화면 설정</h2>
+    <p class="d">주문 화면에 표시되는 단가와 "전화로 문의해 주세요" 안내의 연락처입니다.</p>
+    <div class="set">
+      <div><label for="setPrice">콩두부 750g 단가 (원/모)</label><input id="setPrice" type="text" inputmode="numeric"></div>
+      <div><label for="setPhone">관리자 연락처 (안내용)</label><input id="setPhone" type="tel" placeholder="054-000-0000"></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="setSave" type="button">설정 저장</button></div>
+    <div class="msg hide" id="setMsg"></div>
+  </section>
 </main>
+<div class="toast" id="toast"></div>
 
 <script>
 (async function(){
@@ -224,14 +246,21 @@ let places = [];
 let parsed = null;
 let filterT = 'all';
 let noteCol = true;   // DB 에 note(비고) 열이 있는지
+let tokenCol = true;  // DB 에 order_token(전용 링크) 열이 있는지
+let adminPhone = '';
 
 async function loadPlaces(){
   const cols = 'id,type,name,village,address,contact_name,phone,active,sort_order';
-  let { data, error } = await sb.from('places').select(cols+',note').order('type').order('sort_order').order('name').limit(2000);
-  if (error && /note/.test(error.message)){ noteCol = false;
-    ({ data, error } = await sb.from('places').select(cols).order('type').order('sort_order').order('name').limit(2000)); }
-  else if (!error) noteCol = true;
+  const tries = [[true,true],[false,true],[true,false],[false,false]];   // [비고, 링크]
+  let data=null, error=null;
+  for (const [n,t] of tries){
+    const sel = cols + (n?',note':'') + (t?',order_token':'');
+    ({ data, error } = await sb.from('places').select(sel).order('type').order('sort_order').order('name').limit(2000));
+    if (!error){ noteCol=n; tokenCol=t; break; }
+    if (!/note|order_token/.test(error.message)) break;
+  }
   $('noteWarn').classList.toggle('hide', noteCol);
+  $('tokenWarn').classList.toggle('hide', tokenCol);
   if (error){ $('list').textContent = '목록을 불러오지 못했습니다: '+error.message; return; }
   places = data; existing = new Map(data.map(p=>[p.type+'|'+p.name, p]));
   renderList();
@@ -335,6 +364,44 @@ $('tpl').onclick = () => {
   XLSX.writeFile(wb, '장소등록_양식.xlsx');
 };
 
+/* ---------- 전용 링크 · 카카오톡 안내 ---------- */
+function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('show'),2400); }
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const a=el('textarea'); a.value=t; a.style.cssText='position:fixed;opacity:0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+}
+const linkOf = p => location.origin + location.pathname.replace(/[^/]*$/,'') + 'index.html?k=' + p.order_token;
+function messageOf(p){
+  return ['[산내면 콩두부 주문 안내]', p.name+' 담당자님, 안녕하세요.',
+    '콩두부(750g) 주문은 아래 링크를 눌러 수량과 받으실 날짜만 선택하시면 됩니다.', linkOf(p),
+    '※ 이 링크는 '+p.name+' 전용입니다. 다른 분께는 전달하지 말아 주세요.'
+    + (adminPhone ? '\n문의: '+adminPhone : '')].join('\n');
+}
+async function shareMsg(p){
+  const text = messageOf(p);
+  if (navigator.share){
+    try{ await navigator.share({title:'산내면 콩두부 주문', text}); return; }
+    catch(e){ if (e && e.name==='AbortError') return; }
+  }
+  await copyText(text); toast('안내문을 복사했습니다. 카카오톡에 붙여넣어 보내세요.');
+}
+
+/* ---------- 주문 화면 설정 (단가·연락처) ---------- */
+async function loadSettings(){
+  const { data } = await sb.from('settings').select('key,value').in('key',['unit_price','contact_phone']);
+  const m = Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
+  $('setPrice').value = m.unit_price || ''; $('setPhone').value = m.contact_phone || ''; adminPhone = m.contact_phone || '';
+}
+$('setSave').onclick = async () => {
+  const price = parseInt($('setPrice').value.replace(/\D/g,''),10), msg=$('setMsg');
+  if (!(price>=100 && price<=1000000)){ msg.className='msg err'; msg.textContent='단가는 100원 이상의 숫자로 입력해 주세요.'; return; }
+  const phone = $('setPhone').value.trim().slice(0,30);
+  const { error } = await sb.from('settings').upsert([{key:'unit_price',value:String(price)},{key:'contact_phone',value:phone}], {onConflict:'key'});
+  if (error){ msg.className='msg err'; msg.textContent='저장하지 못했습니다: '+error.message; return; }
+  adminPhone = phone; $('setPrice').value = String(price);
+  msg.className='msg ok'; msg.textContent='저장했습니다. 주문 화면에 바로 반영됩니다.';
+};
+
 /* ---------- 등록된 장소 목록 ---------- */
 function renderList(){
   const act = places.filter(p=>p.active);
@@ -342,9 +409,9 @@ function renderList(){
   c.appendChild(el('span',{className:'chip ok'},`경로당 ${act.filter(p=>p.type==='경로당').length}곳`));
   c.appendChild(el('span',{className:'chip ok'},`캠핑장 ${act.filter(p=>p.type==='캠핑장').length}곳`));
   const noPhone = act.filter(p=>!p.phone).length;
-  if (noPhone) c.appendChild(el('span',{className:'chip warn'},`연락처 없음 ${noPhone}곳 (직접 주문 불가)`));
+  if (noPhone) c.appendChild(el('span',{className:'chip warn'},`연락처 없음 ${noPhone}곳 (전용 링크로만 직접 주문 가능)`));
   const k = $('q').value.trim();
-  let rows = places.filter(p => filterT==='off' ? !p.active : (p.active && (filterT==='all' || p.type===filterT)));
+  let rows = places.filter(p => filterT==='off' ? !p.active : filterT==='nophone' ? (p.active && !p.phone) : (p.active && (filterT==='all' || p.type===filterT)));
   if (k) rows = rows.filter(p => [p.name,p.village,p.address,p.contact_name,p.note].some(v=>v && v.includes(k)));
   const list = $('list'); list.innerHTML='';
   if (!rows.length){ list.appendChild(el('div',{className:'note'},'표시할 장소가 없습니다. 위에서 엑셀을 올려 등록해 주세요.')); return; }
@@ -355,7 +422,22 @@ function renderList(){
     if (p.note) info.appendChild(el('small',null,'비고: '+p.note));
     const b = el('button',{className:'sw',type:'button'},p.active?'사용 중지':'다시 사용');
     b.onclick = async()=>{ b.disabled=true; const {error}=await sb.from('places').update({active:!p.active}).eq('id',p.id); if(error){alert('변경하지 못했습니다: '+error.message);} await loadPlaces(); };
-    d.appendChild(info); d.appendChild(b); list.appendChild(d);
+    d.appendChild(info); d.appendChild(b);
+    if (p.active && tokenCol && p.order_token){
+      const acts = el('div',{className:'acts'});
+      const add = (label, cls, fn) => { const x = el('button',{type:'button',className:cls||''},label); x.onclick = fn; acts.appendChild(x); };
+      add('링크 복사','', async()=>{ await copyText(linkOf(p)); toast('주문 링크를 복사했습니다'); });
+      add('공유 (카카오톡)','', async()=>shareMsg(p));
+      add('안내문 복사','g', async()=>{ await copyText(messageOf(p)); toast('안내문을 복사했습니다'); });
+      add('재발급','g', async()=>{
+        if (!confirm(p.name+'의 주문 링크를 재발급할까요?\n이전에 보낸 링크는 즉시 사용할 수 없게 됩니다.')) return;
+        const { data, error } = await sb.rpc('regenerate_order_token',{p_place:p.id});
+        if (error){ alert('재발급하지 못했습니다: '+error.message); return; }
+        p.order_token = data; toast('새 링크로 바꿨습니다. 새 링크를 다시 보내 주세요.'); renderList();
+      });
+      d.appendChild(acts);
+    }
+    list.appendChild(d);
   });
 }
 $('q').oninput = renderList;
@@ -364,6 +446,7 @@ document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>{
   b.classList.add('on'); filterT=b.dataset.t; renderList();
 });
 
+await loadSettings();
 await loadPlaces();
 })();
 </script>

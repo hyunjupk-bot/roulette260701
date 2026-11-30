@@ -7,7 +7,7 @@
 <style>
   :root{
     --bg:#faf6ee; --card:#fff; --ink:#2b2a26; --muted:#6b675d;
-    --main:#b5651d; --main-dark:#8a4a12; --line:#e3dccb; --ok:#2e7d4f;
+    --main:#b5651d; --main-dark:#8a4a12; --line:#e3dccb; --ok:#2e7d4f; --warn:#b3261e; --amber:#8a5a00; --amberbg:#fff4d6;
     font-size:18px;
   }
   *{box-sizing:border-box}
@@ -36,177 +36,311 @@
   .days{display:flex;gap:6px;flex-wrap:wrap}
   .days label{flex:1;min-width:2.6em;text-align:center;padding:12px 0;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
   .days input{display:none}
-  .days input:checked+span{font-weight:700;color:var(--main-dark)}
-  .days label:has(input:checked){border-color:var(--main);background:#fff3e3}
+  .days label:has(input:checked){border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--main-dark)}
   .submit{width:100%;padding:18px;font-size:1.2rem;font-weight:700;background:var(--main-dark);color:#fff;border:none;border-radius:12px;cursor:pointer}
   .submit:disabled{background:#c9c2b0;cursor:not-allowed}
-  .hide{display:none}
+  .btn2{padding:12px 16px;font-size:1rem;font-weight:700;border:2px solid var(--main);background:#fff;color:var(--main-dark);border-radius:10px;cursor:pointer;width:100%}
+  .btn2:disabled{opacity:.5;cursor:not-allowed}
+  .hide{display:none!important}
   .done{text-align:center}
   .done .mark{font-size:3rem;color:var(--ok)}
   .done dl{text-align:left;margin:12px 0}
   .done dt{color:var(--muted);font-size:.85rem;margin-top:8px}
   .done dd{margin:0;font-weight:700}
   .note{font-size:.8rem;color:var(--muted);text-align:center;margin-top:10px}
-  .badge{background:#fff3e3;color:var(--main-dark);border-radius:6px;padding:2px 8px;font-size:.75rem;vertical-align:middle}
+  .place{background:#fff3e3;border:2px solid var(--main);border-radius:12px;padding:14px;text-align:center}
+  .place b{display:block;font-size:1.4rem;color:var(--main-dark)}
+  .place small{color:var(--muted)}
+  .box{padding:12px 14px;border-radius:10px;font-size:.95rem;margin-top:10px}
+  .box.amber{background:var(--amberbg);color:var(--amber)}
+  .box.err{background:#fdecea;color:var(--warn)}
+  .ord{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+  .ord .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+  .ord small{color:var(--muted);display:block}
+  .st{font-size:.78rem;padding:2px 8px;border-radius:6px;background:#eee;font-weight:700;white-space:nowrap}
+  .st.w{background:var(--amberbg);color:var(--amber)} .st.o{background:#e6f4ec;color:var(--ok)} .st.x{background:#fdecea;color:var(--warn)}
+  .opt{color:var(--muted);font-size:.8rem;font-weight:400}
 </style>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="js/auth.js" data-public></script>
 </head>
 <body>
 <header>
   <h1>🫘 산내면 콩두부 주문</h1>
-  <p>경로당 · 캠핑장 전용 주문서 <span class="badge" style="color:#8a4a12">화면 시안</span></p>
+  <p>경로당 · 캠핑장 전용 주문서</p>
 </header>
 <nav>
   <a class="on" href="index.html">주문하기</a>
-  <a href="#" onclick="alert('2단계 이후 제작 예정입니다');return false">내 주문 확인</a>
+  <a href="#mine" id="navMine">내 주문 확인</a>
   <a href="admin-order.html">관리자</a>
 </nav>
 
 <main>
-<form id="form" class="">
-  <section class="card">
-    <h2><span class="step">1</span>어디로 보내드릴까요?</h2>
-    <div class="seg" id="typeSeg">
-      <button type="button" data-type="경로당" class="on">경로당 (39곳)</button>
-      <button type="button" data-type="캠핑장">캠핑장 (30곳)</button>
-    </div>
-    <label class="f" for="place">장소 선택</label>
-    <select id="place" required></select>
-    <label class="f" for="tel">연락처 (본인 확인용)</label>
-    <input id="tel" type="tel" inputmode="numeric" placeholder="010-0000-0000" required>
-  </section>
+  <div id="boot" class="card note">불러오는 중입니다…</div>
+  <div id="fatal" class="box err hide"></div>
 
-  <section class="card">
-    <h2><span class="step">2</span>몇 모 필요하세요?</h2>
-    <div class="qty">
-      <button type="button" id="minus" aria-label="줄이기">−</button>
-      <output id="qty">0<small> 모</small></output>
-      <button type="button" id="plus" aria-label="늘리기">+</button>
-    </div>
-    <div class="sum"><span>콩두부 단가</span><span id="unit"></span></div>
-    <div class="sum total"><span>합계</span><span id="total">0원</span></div>
-  </section>
+  <form id="form" class="hide" novalidate>
+    <!-- 1. 장소: 전용 링크로 열리면 고정, 일반 주소면 선택 -->
+    <section class="card">
+      <h2><span class="step">1</span><span id="h1">어디로 보내드릴까요?</span></h2>
 
-  <section class="card">
-    <h2><span class="step">3</span>언제 받으실래요?</h2>
-    <div class="seg" id="modeSeg">
-      <button type="button" data-mode="once" class="on">희망일 1회</button>
-      <button type="button" data-mode="repeat">정기 배달</button>
-    </div>
-
-    <div id="onceBox">
-      <label class="f" for="date">희망 배달일</label>
-      <input id="date" type="date">
-    </div>
-
-    <div id="repeatBox" class="hide">
-      <label class="f">배달 요일</label>
-      <div class="days" id="days">
-        <label><input type="radio" name="dow" value="월"><span>월</span></label>
-        <label><input type="radio" name="dow" value="화"><span>화</span></label>
-        <label><input type="radio" name="dow" value="수"><span>수</span></label>
-        <label><input type="radio" name="dow" value="목"><span>목</span></label>
-        <label><input type="radio" name="dow" value="금"><span>금</span></label>
+      <div id="lockedBox" class="hide">
+        <div class="place"><small>전용 주문서</small><b id="lockedName"></b></div>
       </div>
-      <label class="f" for="cycle">반복 주기</label>
-      <select id="cycle">
-        <option value="매주">매주</option>
-        <option value="격주">2주마다</option>
-        <option value="매월">매월 첫째 주</option>
-      </select>
-      <label class="f" for="startDate">시작일</label>
-      <input id="startDate" type="date">
+
+      <div id="pickBox" class="hide">
+        <div class="seg" id="typeSeg">
+          <button type="button" data-type="경로당" class="on">경로당</button>
+          <button type="button" data-type="캠핑장">캠핑장</button>
+        </div>
+        <label class="f" for="place">장소 선택</label>
+        <select id="place"></select>
+        <div id="noPhone" class="box amber hide"></div>
+        <div id="telWrap">
+          <label class="f" for="tel">등록된 연락처 (본인 확인용)</label>
+          <input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000">
+        </div>
+      </div>
+
+      <div id="contactBox" class="hide">
+        <label class="f" for="tel2">연락받을 번호 <span class="opt">(선택)</span></label>
+        <input id="tel2" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000">
+      </div>
+    </section>
+
+    <div id="rest">
+      <section class="card">
+        <h2><span class="step">2</span>몇 모 필요하세요?</h2>
+        <div class="qty">
+          <button type="button" id="minus" aria-label="줄이기">−</button>
+          <output id="qty">0<small> 모</small></output>
+          <button type="button" id="plus" aria-label="늘리기">+</button>
+        </div>
+        <div class="sum"><span>콩두부(750g) 단가</span><span id="unit"></span></div>
+        <div class="sum total"><span>합계</span><span id="total">0원</span></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">3</span>언제 받으실래요?</h2>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="once" class="on">희망일 1회</button>
+          <button type="button" data-mode="repeat">정기 배달</button>
+        </div>
+        <div id="onceBox">
+          <label class="f" for="date">희망 배달일</label>
+          <input id="date" type="date">
+        </div>
+        <div id="repeatBox" class="hide">
+          <label class="f">배달 요일</label>
+          <div class="days">
+            <label><input type="radio" name="dow" value="1"><span>월</span></label>
+            <label><input type="radio" name="dow" value="2"><span>화</span></label>
+            <label><input type="radio" name="dow" value="3"><span>수</span></label>
+            <label><input type="radio" name="dow" value="4"><span>목</span></label>
+            <label><input type="radio" name="dow" value="5"><span>금</span></label>
+          </div>
+          <label class="f" for="cycle">반복 주기</label>
+          <select id="cycle">
+            <option value="매주">매주</option>
+            <option value="격주">2주마다</option>
+            <option value="매월 첫째 주">매월 첫째 주</option>
+          </select>
+          <label class="f" for="startDate">시작일</label>
+          <input id="startDate" type="date">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">4</span>요청사항 <span class="opt">(선택)</span></h2>
+        <input id="memo" type="text" maxlength="200" placeholder="예) 회관 뒷문 앞에 놓아주세요">
+      </section>
+
+      <div id="errBox" class="box err hide" role="alert"></div>
+      <button class="submit" id="submit" type="submit" disabled>주문하기</button>
+      <p class="note">접수 후 관리자가 확인하면 배달 일정이 확정됩니다.</p>
     </div>
+  </form>
+
+  <section id="result" class="card done hide">
+    <div class="mark">✔</div>
+    <h2>주문이 접수되었습니다</h2>
+    <dl id="resultList"></dl>
+    <div class="box amber" style="text-align:left">관리자가 확인하면 배달 일정이 확정됩니다. 확정되면 아래 <b>내 주문 확인</b>에서 볼 수 있습니다.</div>
+    <button class="submit" type="button" id="again" style="margin-top:12px">새 주문하기</button>
   </section>
 
-  <section class="card">
-    <h2><span class="step">4</span>요청사항 (선택)</h2>
-    <input id="memo" type="text" placeholder="예) 회관 뒷문 앞에 놓아주세요">
+  <section id="mine" class="card hide">
+    <h2>내 주문 확인</h2>
+    <div id="mineHint" class="note" style="margin:0 0 8px;text-align:left"></div>
+    <button type="button" class="btn2" id="mineBtn">최근 주문 불러오기</button>
+    <div id="mineErr" class="box err hide"></div>
+    <div id="mineList"></div>
   </section>
-
-  <button class="submit" id="submit" type="submit" disabled>주문하기</button>
-  <p class="note">전화 주문은 관리자가 대신 입력해 드립니다.</p>
-</form>
-
-<section id="result" class="card done hide">
-  <div class="mark">✔</div>
-  <h2>주문이 접수되었습니다</h2>
-  <dl id="resultList"></dl>
-  <button class="submit" type="button" id="again">새 주문하기</button>
-  <p class="note">※ 시안 화면입니다. 아직 서버에 저장되지 않습니다.</p>
-</section>
 </main>
 
 <script>
-// ===== 설정: 단가는 여기 한 곳만 고치면 됩니다  =====
-const UNIT_PRICE = 5000;
+(async function () {
+  const sb = Auth.client;
+  const $ = id => document.getElementById(id);
+  const el = (t, props, text) => { const e = document.createElement(t); if (props) Object.assign(e, props); if (text != null) e.textContent = text; return e; };
+  const won = n => n.toLocaleString("ko-KR") + "원";
+  const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const msg = e => (e && e.message) ? e.message.replace(/^.*?:\s*(?=[가-힣])/, "") : "오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
 
-// ===== 장소 임시 데이터 (엑셀 목록 받으면 교체) =====
-const PLACES = {
-  "경로당": Array.from({length:39}, (_,i)=>`경로당 ${String(i+1).padStart(2,"0")} (임시)`),
-  "캠핑장": Array.from({length:30}, (_,i)=>`캠핑장 ${String(i+1).padStart(2,"0")} (임시)`)
-};
+  let unitPrice = 5000, adminPhone = null;
+  let token = null, lockedPlace = null;      // 전용 링크 모드
+  let places = [], type = "경로당", mode = "once", qty = 0, busy = false;
 
-const $ = id => document.getElementById(id);
-const won = n => n.toLocaleString("ko-KR") + "원";
-let type = "경로당", mode = "once", qty = 0;
+  /* ---------- 공개 설정 ---------- */
+  try {
+    const r = await sb.rpc("public_info");
+    const row = r.data && r.data[0];
+    if (row) { if (row.unit_price) unitPrice = row.unit_price; adminPhone = row.contact_phone || null; }
+  } catch (e) { /* 기본값 사용 */ }
+  $("unit").textContent = won(unitPrice) + " / 모";
+  const callText = () => "관리자에게 전화로 문의해 주세요." + (adminPhone ? " (" + adminPhone + ")" : "");
 
-function fillPlaces(){
-  $("place").innerHTML = '<option value="">장소를 선택하세요</option>' +
-    PLACES[type].map(p=>`<option>${p}</option>`).join("");
-}
-function ymd(d){return d.toISOString().slice(0,10)}
-function check(){
-  const dateOk = mode==="once" ? !!$("date").value
-    : !!document.querySelector('input[name=dow]:checked') && !!$("startDate").value;
-  $("submit").disabled = !($("place").value && $("tel").value.trim().length>=9 && qty>0 && dateOk);
-}
-function render(){
-  $("qty").innerHTML = `${qty}<small> 모</small>`;
-  $("total").textContent = won(qty*UNIT_PRICE);
-  check();
-}
+  /* ---------- 진입 방식 결정 ---------- */
+  const k = new URLSearchParams(location.search).get("k");
+  let linkProblem = null;
+  if (k) {
+    if (/^[0-9a-f]{32}$/.test(k)) {
+      const r = await sb.rpc("place_by_token", { p_token: k });
+      if (r.error) linkProblem = "서버와 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      else if (r.data && r.data[0]) { token = k; lockedPlace = r.data[0]; }
+      else linkProblem = "이 주문 링크는 더 이상 사용할 수 없습니다. " + callText();
+    } else linkProblem = "주문 링크가 올바르지 않습니다. " + callText();
+  }
 
-$("unit").textContent = won(UNIT_PRICE) + " / 모";
-const tomorrow = new Date(Date.now()+86400000);
-$("date").min = $("startDate").min = ymd(tomorrow);
+  if (token) {
+    $("lockedBox").classList.remove("hide"); $("contactBox").classList.remove("hide");
+    $("lockedName").textContent = lockedPlace.name;
+    $("h1").textContent = "주문 장소";
+    $("mineHint").textContent = lockedPlace.name + "의 최근 주문과 배달 상태를 볼 수 있습니다.";
+  } else {
+    const r = await sb.rpc("public_places");
+    if (r.error) { $("boot").classList.add("hide"); const f = $("fatal"); f.textContent = "장소 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."; f.classList.remove("hide"); return; }
+    places = r.data || [];
+    $("pickBox").classList.remove("hide");
+    $("mineHint").textContent = "위 1번에서 장소를 고르고 등록된 연락처를 입력한 뒤 불러오세요.";
+  }
+  $("boot").classList.add("hide"); $("form").classList.remove("hide"); $("mine").classList.remove("hide");
+  if (linkProblem) { const b = el("div", { className: "box amber" }, linkProblem); $("form").insertBefore(b, $("form").firstChild); }
 
-document.querySelectorAll("#typeSeg button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#typeSeg button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on"); type=b.dataset.type; fillPlaces(); check();
-});
-document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on"); mode=b.dataset.mode;
-  $("onceBox").classList.toggle("hide", mode!=="once");
-  $("repeatBox").classList.toggle("hide", mode!=="repeat");
-  check();
-});
-$("plus").onclick = ()=>{ qty=Math.min(qty+1,200); render(); };
-$("minus").onclick = ()=>{ qty=Math.max(qty-1,0); render(); };
-["place","tel","date","startDate"].forEach(id=>$(id).addEventListener("input",check));
-document.querySelectorAll("input[name=dow]").forEach(r=>r.addEventListener("change",check));
+  /* ---------- 장소 선택(일반 주소) ---------- */
+  const sel = () => places.find(p => p.id === $("place").value) || null;
+  function fillPlaces() {
+    const list = places.filter(p => p.type === type);
+    const s = $("place"); s.innerHTML = "";
+    const o0 = el("option", { value: "" }, list.length ? "장소를 선택하세요" : "등록된 장소가 없습니다"); s.appendChild(o0);
+    list.forEach(p => s.appendChild(el("option", { value: p.id }, p.name)));
+    refresh();
+  }
+  function noPhoneBlocked() { const p = sel(); return !!(p && !p.has_phone); }
+  function refresh() {
+    const blocked = noPhoneBlocked();
+    const nb = $("noPhone");
+    if (blocked) { nb.textContent = "이 장소는 등록된 연락처가 없어 이 화면에서 주문할 수 없습니다. " + callText(); nb.classList.remove("hide"); }
+    else nb.classList.add("hide");
+    $("telWrap").classList.toggle("hide", blocked);
+    $("rest").classList.toggle("hide", blocked);
+    check();
+  }
 
-$("form").onsubmit = e=>{
-  e.preventDefault();
-  const when = mode==="once"
-    ? `${$("date").value} (1회)`
-    : `${$("cycle").value} ${document.querySelector('input[name=dow]:checked').value}요일 · ${$("startDate").value}부터`;
-  const rows = [
-    ["배달 장소", $("place").value],
-    ["연락처", $("tel").value],
-    ["수량", `${qty}모`],
-    ["합계 금액", won(qty*UNIT_PRICE)],
-    ["배달", when]
-  ];
-  if($("memo").value.trim()) rows.push(["요청사항", $("memo").value.trim()]);
-  $("resultList").innerHTML = rows.map(([k,v])=>`<dt>${k}</dt><dd></dd>`).join("");
-  document.querySelectorAll("#resultList dd").forEach((dd,i)=>dd.textContent=rows[i][1]);
-  $("form").classList.add("hide"); $("result").classList.remove("hide");
-  window.scrollTo(0,0);
-};
-$("again").onclick = ()=>location.reload();
+  function dateOk() {
+    if (mode === "once") return !!$("date").value;
+    return !!document.querySelector("input[name=dow]:checked") && !!$("startDate").value;
+  }
+  function check() {
+    let who;
+    if (token) who = true;
+    else who = !!sel() && !noPhoneBlocked() && $("tel").value.replace(/\D/g, "").length >= 9;
+    $("submit").disabled = busy || !(who && qty > 0 && dateOk());
+    const canMine = token || (!!sel() && !noPhoneBlocked() && $("tel").value.replace(/\D/g, "").length >= 9);
+    $("mineBtn").disabled = !canMine;
+  }
+  function render() { $("qty").innerHTML = qty + "<small> 모</small>"; $("total").textContent = won(qty * unitPrice); check(); }
 
-fillPlaces(); render();
+  const tomorrow = ymd(new Date(Date.now() + 864e5));
+  $("date").min = $("startDate").min = tomorrow;
+
+  document.querySelectorAll("#typeSeg button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#typeSeg button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on"); type = b.dataset.type; fillPlaces();
+  });
+  document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#modeSeg button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on"); mode = b.dataset.mode;
+    $("onceBox").classList.toggle("hide", mode !== "once");
+    $("repeatBox").classList.toggle("hide", mode !== "repeat");
+    check();
+  });
+  $("plus").onclick = () => { qty = Math.min(qty + 1, 200); render(); };
+  $("minus").onclick = () => { qty = Math.max(qty - 1, 0); render(); };
+  ["place", "tel", "date", "startDate"].forEach(id => $(id).addEventListener("input", () => { if (id === "place") refresh(); else check(); }));
+  document.querySelectorAll("input[name=dow]").forEach(r => r.addEventListener("change", check));
+  if (!token) fillPlaces();
+  render();
+
+  /* ---------- 주문 접수 ---------- */
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    if ($("submit").disabled) return;
+    busy = true; check(); $("errBox").classList.add("hide"); $("submit").textContent = "접수 중…";
+    const common = {
+      p_qty: qty, p_mode: mode,
+      p_date: mode === "once" ? $("date").value : null,
+      p_dow: mode === "repeat" ? Number(document.querySelector("input[name=dow]:checked").value) : null,
+      p_cycle: mode === "repeat" ? $("cycle").value : null,
+      p_start: mode === "repeat" ? $("startDate").value : null,
+      p_memo: $("memo").value.trim() || null
+    };
+    let r, placeName;
+    if (token) { placeName = lockedPlace.name; r = await sb.rpc("submit_order_by_token", Object.assign({ p_token: token, p_phone: $("tel2").value.trim() || null }, common)); }
+    else { const p = sel(); placeName = p.name; r = await sb.rpc("submit_order", Object.assign({ p_place: p.id, p_phone: $("tel").value.trim() }, common)); }
+    busy = false; $("submit").textContent = "주문하기";
+    if (r.error) { const b = $("errBox"); b.textContent = msg(r.error); b.classList.remove("hide"); b.scrollIntoView({ behavior: "smooth", block: "center" }); check(); return; }
+
+    const dow = ["", "월", "화", "수", "목", "금"];
+    const when = mode === "once" ? common.p_date + " (1회)" : `${$("cycle").selectedOptions[0].textContent} ${dow[common.p_dow]}요일 · ${common.p_start}부터`;
+    const rows = [["배달 장소", placeName], ["수량", qty + "모"], ["합계 금액", won(qty * unitPrice)], ["배달", when]];
+    if (common.p_memo) rows.push(["요청사항", common.p_memo]);
+    const dl = $("resultList"); dl.innerHTML = "";
+    rows.forEach(([a, b]) => { dl.appendChild(el("dt", null, a)); dl.appendChild(el("dd", null, b)); });
+    $("form").classList.add("hide"); $("result").classList.remove("hide"); window.scrollTo(0, 0);
+  };
+  $("again").onclick = () => location.reload();
+
+  /* ---------- 내 주문 확인 ---------- */
+  const ST = { "접수대기": ["접수됨 · 확인 중", "w"], "확정": ["확정", "o"], "반려": ["반려 · 관리자 문의", "x"], "종료": ["종료", ""] };
+  const DS = { "예정": "배달 예정", "완료": "배달 완료", "취소": "배달 취소" };
+  const md = s => { const d = new Date(s + "T00:00:00"); return (d.getMonth() + 1) + "/" + d.getDate(); };
+  $("navMine").onclick = e => { e.preventDefault(); $("mine").scrollIntoView({ behavior: "smooth" }); };
+  $("mineBtn").onclick = async () => {
+    const eb = $("mineErr"); eb.classList.add("hide"); $("mineBtn").disabled = true;
+    const r = token ? await sb.rpc("lookup_orders_by_token", { p_token: token })
+                    : await sb.rpc("lookup_orders", { p_place: sel() && sel().id, p_phone: $("tel").value.trim() });
+    check();
+    const list = $("mineList"); list.innerHTML = "";
+    if (r.error) { eb.textContent = msg(r.error); eb.classList.remove("hide"); return; }
+    if (!r.data || !r.data.length) { list.appendChild(el("div", { className: "note" }, "최근 4개월 안의 주문이 없습니다.")); return; }
+    const by = new Map();
+    r.data.forEach(x => { if (!by.has(x.order_id)) by.set(x.order_id, { o: x, d: [] }); if (x.delivery_date) by.get(x.order_id).d.push(x); });
+    by.forEach(({ o, d }) => {
+      const box = el("div", { className: "ord" });
+      const t = el("div", { className: "t" });
+      const st = ST[o.status] || [o.status, ""];
+      t.appendChild(el("span", null, `${o.qty}모 · ${o.mode === "repeat" ? "정기" : "1회"}`));
+      t.appendChild(el("span", { className: "st " + st[1] }, st[0]));
+      box.appendChild(t);
+      box.appendChild(el("small", null, "접수 " + md(ymd(new Date(o.created_at)))));
+      d.slice(0, 6).forEach(x => box.appendChild(el("small", null, `${DS[x.delivery_status] || x.delivery_status} ${md(x.delivery_date)}`)));
+      if (d.length > 6) box.appendChild(el("small", null, `… 외 ${d.length - 6}건`));
+      list.appendChild(box);
+    });
+  };
+})();
 </script>
 </body>
 </html>
