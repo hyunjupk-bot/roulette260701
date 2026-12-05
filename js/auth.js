@@ -37,17 +37,30 @@
   function addUserBar(email) {
     var bar = document.createElement("div");
     bar.style.cssText = "display:flex;justify-content:flex-end;gap:10px;align-items:center;padding:6px 14px;background:#e8efe3;font:13px system-ui,sans-serif;color:#5f6b5c;flex-wrap:wrap";
-    var guide = document.createElement("a");
-    guide.href = "admin-guide.html"; guide.textContent = "📖 사용 설명서";
-    guide.style.cssText = "margin-right:auto;color:#1f4d2a;font-weight:700;text-decoration:none";
     var who = document.createElement("span");
     who.textContent = email;
     var out = document.createElement("button");
     out.textContent = "로그아웃";
     out.style.cssText = "border:1px solid #b9c9b0;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px";
     out.onclick = function () { Auth.logout(); };
-    bar.appendChild(guide); bar.appendChild(who); bar.appendChild(out);
+    bar.appendChild(who); bar.appendChild(out);
     document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  // 메뉴 맨 아래에 '사용 설명서' 큰 버튼 추가 (모든 관리자 화면 공통)
+  function addGuideButton() {
+    var nav = document.querySelector("nav.mainnav");
+    if (!nav || nav.querySelector("a.guide")) return;
+    var a = document.createElement("a");
+    var here = /admin-guide\.html$/.test(location.pathname);
+    a.className = "guide" + (here ? " on" : "");
+    a.href = "admin-guide.html";
+    if (here) a.setAttribute("aria-current", "page");
+    var ic = document.createElement("span"); ic.className = "ic"; ic.textContent = "📖";
+    var t = document.createElement("span"); t.textContent = "사용 설명서";
+    var s = document.createElement("small"); s.textContent = "처음이라면 여기부터 · 되돌리는 방법 · 점검표";
+    a.appendChild(ic); a.appendChild(t); a.appendChild(s);
+    nav.appendChild(a);
   }
 
   var Auth = {
@@ -73,6 +86,7 @@
         return forever();
       }
       addUserBar(session.user.email);
+      addGuideButton();
       if (window.UI && UI.navBadge) { try { UI.navBadge(sb); } catch (e) {} }
       if (window.UI && UI.autoExtend) { try { UI.autoExtend(sb); } catch (e) {} }
       document.documentElement.classList.remove("auth-pending");

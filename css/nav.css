@@ -24,6 +24,20 @@ nav.mainnav .badge{
   background:#d93025;color:#fff;font-size:.78rem;font-weight:700;display:grid;place-items:center;
   border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)
 }
+/* 사용 설명서: 메뉴 아래 가로로 넓은 노란 버튼 */
+nav.mainnav a.guide{
+  grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:4px 10px;min-height:54px;padding:8px 12px;
+  color:#3d3000;background:linear-gradient(#fff8d6,#f3d46b);
+  border:1px solid #dcbc4a;border-bottom:4px solid #c2a02e;
+  box-shadow:0 3px 5px rgba(120,95,0,.2),inset 0 1px 0 #fffbe8;
+}
+nav.mainnav a.guide small{font-weight:500;font-size:.78rem;opacity:.85}
+nav.mainnav a.guide:hover{box-shadow:0 5px 9px rgba(120,95,0,.28),inset 0 1px 0 #fffbe8}
+nav.mainnav a.guide.on{
+  color:#3d3000;background:linear-gradient(#f6dc78,#d9b73a);
+  border-color:#b99a2a;border-bottom-color:#8f7618;
+  box-shadow:0 4px 8px rgba(120,95,0,.35),inset 0 1px 0 rgba(255,255,255,.4);
+}
 @media (min-width:640px){
   nav.mainnav{grid-template-columns:repeat(6,1fr)}
   nav.mainnav.pub{grid-template-columns:repeat(3,1fr)}
