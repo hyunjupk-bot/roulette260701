@@ -164,14 +164,58 @@ group by 1, 2;
 ------------------------------------------------------------------
 -- 6. 주문 확정 → 배달 일정 생성 (관리자 전용)
 ------------------------------------------------------------------
+-- 정기 배달 일정은 "앞으로 N일까지" 항상 만들어 둡니다 (기본 90일, settings.repeat_horizon_days 로 변경 가능)
+insert into settings(key, value) values ('repeat_horizon_days', '90') on conflict (key) do nothing;
+
+create or replace function _repeat_horizon() returns int
+language sql stable security definer set search_path = public as $$
+  select coalesce((select nullif(value, '')::int from settings where key = 'repeat_horizon_days'), 90);
+$$;
+
+-- (내부용) 정기 배달 규칙에 맞는 날짜 계산. 시작일부터 세기 때문에 언제 호출해도 같은 날짜가 나옴
+create or replace function _repeat_dates(o orders, p_from date, p_until date)
+returns setof date
+language plpgsql immutable as $$
+declare d date; d2 date; step int;
+begin
+  if o.repeat_cycle = '매월 첫째 주' then
+    d := date_trunc('month', o.repeat_start)::date;
+    loop
+      d2 := d + (((o.repeat_dow - extract(isodow from d)::int) + 7) % 7);   -- 그 달의 첫 지정 요일
+      exit when d2 > p_until;
+      if d2 >= o.repeat_start and d2 >= p_from then return next d2; end if;
+      d := (d + interval '1 month')::date;
+    end loop;
+  else
+    step := case o.repeat_cycle when '격주' then 14 else 7 end;
+    d := o.repeat_start + (((o.repeat_dow - extract(isodow from o.repeat_start)::int) + 7) % 7);
+    while d <= p_until loop
+      if d >= p_from then return next d; end if;
+      d := d + step;
+    end loop;
+  end if;
+end $$;
+
+-- (내부용) 기간 안의 정기 배달을 만들기. 이미 있는 날짜(취소한 날짜 포함)는 건드리지 않음
+create or replace function _extend_order(o orders, p_from date, p_until date)
+returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  insert into deliveries(order_id, place_id, delivery_date, qty)
+  select o.id, o.place_id, d, o.qty from _repeat_dates(o, p_from, p_until) as d
+  on conflict (order_id, delivery_date) do nothing;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- 주문 확정 (p_occurrences 는 이전 버전과의 호환용이며 사용하지 않음)
 create or replace function confirm_order(p_order uuid, p_occurrences int default 12)
 returns int
 language plpgsql security definer set search_path = public as $$
 declare
   o orders%rowtype;
-  d date;
   n int := 0;
-  step int;
 begin
   if not is_admin() then raise exception '관리자만 사용할 수 있습니다'; end if;
   select * into o from orders where id = p_order for update;
@@ -184,31 +228,28 @@ begin
     on conflict do nothing;
     n := 1;
   else
-    -- 시작일 이후 첫 지정 요일
-    d := o.repeat_start + (((o.repeat_dow - extract(isodow from o.repeat_start)::int) + 7) % 7);
-    step := case o.repeat_cycle when '격주' then 14 else 7 end;
-    while n < least(greatest(p_occurrences,1), 52) loop
-      if o.repeat_cycle = '매월 첫째 주' then
-        -- 해당 월의 첫 번째 지정 요일 (시작일 이전이면 다음 달로)
-        d := date_trunc('month', d)::date
-             + (((o.repeat_dow - extract(isodow from date_trunc('month', d))::int) + 7) % 7);
-        if d >= o.repeat_start then
-          insert into deliveries(order_id, place_id, delivery_date, qty)
-          values (o.id, o.place_id, d, o.qty) on conflict do nothing;
-          n := n + 1;
-        end if;
-        d := (date_trunc('month', d) + interval '1 month')::date;
-      else
-        insert into deliveries(order_id, place_id, delivery_date, qty)
-        values (o.id, o.place_id, d, o.qty) on conflict do nothing;
-        n := n + 1;
-        d := d + step;
-      end if;
-    end loop;
+    n := _extend_order(o, o.repeat_start, greatest(o.repeat_start, current_date) + _repeat_horizon());
   end if;
 
   update orders set status = '확정' where id = o.id;
   return n;
+end $$;
+
+-- 정기 배달 연장 (관리자 전용): 확정된 정기 주문의 일정을 기준일까지 채움
+--   p_order 를 비우면 모든 정기 주문, p_until 을 비우면 오늘 + 기본 기간(90일)
+create or replace function extend_repeat_orders(p_order uuid default null, p_until date default null)
+returns int
+language plpgsql security definer set search_path = public as $$
+declare o orders%rowtype; total int := 0; u date;
+begin
+  if not is_admin() then raise exception '관리자만 사용할 수 있습니다'; end if;
+  u := coalesce(p_until, current_date + _repeat_horizon());
+  if u > current_date + 730 then raise exception '연장은 오늘부터 최대 2년까지만 할 수 있습니다'; end if;
+  if u < current_date then return 0; end if;
+  for o in select * from orders where mode = 'repeat' and status = '확정' and (p_order is null or id = p_order) loop
+    total := total + _extend_order(o, greatest(o.repeat_start, current_date), u);
+  end loop;
+  return total;
 end $$;
 
 ------------------------------------------------------------------
@@ -412,6 +453,7 @@ grant execute on function regenerate_order_token(uuid)             to authentica
 grant execute on function submit_order(uuid,text,int,text,date,int,text,date,text) to anon, authenticated;
 grant execute on function lookup_orders(uuid,text)                 to anon, authenticated;
 grant execute on function confirm_order(uuid,int)                  to authenticated;
+grant execute on function extend_repeat_orders(uuid,date)           to authenticated;
 grant execute on function is_admin()                               to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 

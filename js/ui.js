@@ -37,7 +37,13 @@
     clearTimeout(timer); timer = setTimeout(function () { e.style.opacity = 0; }, bad ? 4200 : 2400);
   }
   // 서버 오류 문구를 사용자가 읽을 수 있게 정리
-  function errText(e) { return (e && e.message) ? e.message : "오류가 발생했습니다. 잠시 후 다시 시도해 주세요."; }
+  function errText(e) {
+    var m = e && e.message;
+    if (!m) return "오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+    // DB 가 아직 최신이 아닐 때 나오는 영어 오류는 해야 할 일을 안내
+    if (/does not exist|schema cache|Could not find/i.test(m)) return "DB 업데이트가 필요합니다. Supabase SQL Editor에서 schema.sql 전체를 다시 실행해 주세요.";
+    return m;
+  }
 
   // 메뉴의 '주문 확정' 옆에 접수대기 건수 표시
   function navBadge(sb) {
@@ -49,5 +55,16 @@
     });
   }
 
-  window.UI = { navBadge: navBadge, $: function (id) { return document.getElementById(id); }, el: el, iso: iso, md: md, won: won, ago: ago, schedule: schedule, toast: toast, errText: errText, DOW: DOW, WD: WD };
+  // 관리자가 접속하면 정기 배달 일정을 앞으로 90일까지 자동으로 채움 (세션당 하루 1번, 이미 있는 일정은 건드리지 않음)
+  function autoExtend(sb) {
+    var key = "ext_" + iso(new Date());
+    try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+    return sb.rpc("extend_repeat_orders").then(function (r) {
+      if (r.error) return;   // 아직 DB 가 갱신되지 않았거나 일시 오류: 조용히 넘어가고 다음 접속 때 다시 시도
+      try { sessionStorage.setItem(key, "1"); } catch (e) {}
+      if (r.data > 0) toast("정기 배달 일정 " + r.data + "건을 자동으로 추가했습니다");
+    });
+  }
+
+  window.UI = { navBadge: navBadge, autoExtend: autoExtend, $: function (id) { return document.getElementById(id); }, el: el, iso: iso, md: md, won: won, ago: ago, schedule: schedule, toast: toast, errText: errText, DOW: DOW, WD: WD };
 })();

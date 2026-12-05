@@ -42,6 +42,12 @@
   .empty{text-align:center;color:var(--muted);padding:40px 0;background:#fff;border-radius:12px;border:1px dashed var(--line)}
   .err{padding:12px;border-radius:10px;background:var(--warnbg);color:var(--warn);margin-bottom:10px}
   a.tel{color:var(--dark)}
+  .ext{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:#f8fbf5}
+  .ext p{margin:0 0 8px;font-size:.82rem;color:var(--muted)}
+  .ext .r{display:flex;gap:8px}
+  .ext select{flex:1;padding:10px;font-size:.95rem;border:2px solid var(--line);border-radius:9px;background:#fff}
+  .ext button{flex:none;padding:10px 16px;font-size:.95rem;font-weight:700;border:2px solid var(--main);background:#fff;color:var(--dark);border-radius:9px;cursor:pointer}
+  .ext button:disabled{opacity:.5;cursor:wait}
 </style>
 <link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
@@ -199,10 +205,30 @@ function confirmedInfo(box, o) {
   const add = (k, v) => { const d = el("div"); d.appendChild(el("span", null, k + " ")); d.appendChild(el("b", null, v)); w.appendChild(d); };
   add("배달", `예정 ${n("예정")} · 완료 ${n("완료")}` + (n("취소") ? ` · 취소 ${n("취소")}` : ""));
   if (upcoming.length) add("다음 배달", md(upcoming[0]));
-  if (o.mode === "repeat" && upcoming.length && upcoming.length <= 2) {
-    const wn = el("div", { className: "warn" }, "정기 배달 예정이 얼마 남지 않았습니다. 이후 일정은 아직 자동으로 만들어지지 않습니다.");
-    box.appendChild(w); box.appendChild(wn);
-  } else box.appendChild(w);
+  const all = ds.map(x => x.delivery_date).sort(), last = all[all.length - 1];
+  if (o.mode === "repeat" && last) add("일정 생성", md(last) + "까지");
+  box.appendChild(w);
+
+  // 정기 배달: 접속할 때마다 자동으로 채워지고, 필요하면 더 멀리까지 직접 연장
+  if (o.mode === "repeat") {
+    const ex = el("div", { className: "ext" });
+    ex.appendChild(el("p", null, "관리자가 접속할 때마다 앞으로 90일 분량이 자동으로 채워집니다. 더 먼 날짜까지 미리 만들어 두려면 아래에서 연장하세요. 이미 취소한 날짜는 되살아나지 않습니다."));
+    const r = el("div", { className: "r" });
+    const sel = el("select");
+    [[3, "앞으로 3개월까지"], [6, "앞으로 6개월까지"], [12, "앞으로 1년까지"]].forEach(([m, t]) => sel.appendChild(el("option", { value: m }, t)));
+    const bt = el("button", { type: "button" }, "일정 연장");
+    bt.onclick = async () => {
+      const d = new Date(); d.setMonth(d.getMonth() + Number(sel.value));
+      const until = iso(d);
+      bt.disabled = true;
+      const res = await sb.rpc("extend_repeat_orders", { p_order: o.id, p_until: until });
+      if (res.error) { toast(errText(res.error), true); bt.disabled = false; return; }
+      toast(res.data > 0 ? `일정 ${res.data}건을 추가했습니다 (${md(until)}까지)` : `이미 ${md(until)}까지 일정이 만들어져 있습니다`);
+      load();
+    };
+    r.appendChild(sel); r.appendChild(bt); ex.appendChild(r); box.appendChild(ex);
+  }
+
   if (upcoming.length) {
     const a = el("div", { className: "acts" });
     const b = el("button", { className: "n", type: "button", style: "flex:1" }, o.mode === "repeat" ? "정기 배달 종료" : "배달 취소");

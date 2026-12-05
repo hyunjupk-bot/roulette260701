@@ -71,6 +71,7 @@
       }
       addUserBar(session.user.email);
       if (window.UI && UI.navBadge) { try { UI.navBadge(sb); } catch (e) {} }
+      if (window.UI && UI.autoExtend) { try { UI.autoExtend(sb); } catch (e) {} }
       document.documentElement.classList.remove("auth-pending");
       return session;
     },
