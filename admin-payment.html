@@ -48,13 +48,22 @@
   .detail{margin-top:8px;font-size:.82rem;color:var(--muted)}
   .empty{text-align:center;color:var(--muted);padding:40px 0;background:#fff;border-radius:12px;border:1px dashed var(--line)}
   .note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
+  .latebar{display:block;margin-bottom:12px;padding:11px 14px;border-radius:12px;background:#fff4d6;color:#8a5a00;text-decoration:none;font-weight:700;font-size:.9rem}
+  .errbox{padding:12px;border-radius:10px;background:#fdecea;color:#b3261e;margin-bottom:10px}
+  .bottom{flex-wrap:wrap}
+  .bottom select,.bottom input[type=date]{flex:1 1 38%}
+  .bottom input[type=text]{flex:1 1 55%}
+  .head{display:flex;gap:8px;margin-bottom:12px}
+  .head input[type=search]{margin-bottom:0;flex:1}
+  .csv{flex:none;padding:0 14px;border:2px solid var(--main);background:#fff;color:var(--dark);border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer}
 </style>
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
 </head>
 <body>
-<header><h1>💰 입금 관리 <span style="font-size:.7rem;opacity:.8">(화면 시안)</span></h1></header>
+<header><h1>💰 입금 관리</h1></header>
 <nav>
   <a href="admin-orders.html">주문 확정</a>
   <a href="admin-order.html">대리 주문</a>
@@ -65,6 +74,8 @@
 </nav>
 
 <main>
+  <a class="latebar" id="lateBar" href="admin-delivery.html" style="display:none"></a>
+  <div id="errbox" class="errbox" style="display:none"></div>
   <div class="monthbar">
     <button id="prev" aria-label="이전 달">‹</button>
     <div class="m" id="month"></div>
@@ -78,7 +89,7 @@
   </div>
   <div class="bar"><i id="progress" style="width:0"></i></div>
 
-  <input type="search" id="q" placeholder="장소 이름 검색">
+  <div class="head"><input type="search" id="q" placeholder="장소 이름 검색"><button class="csv" id="csv" type="button">CSV 저장</button></div>
   <div class="tools" id="tools">
     <button data-f="all" class="on">전체</button>
     <button data-f="unpaid">미입금</button>
@@ -88,91 +99,87 @@
   </div>
 
   <div id="list"></div>
-  <p class="note">장소별로 해당 월 배달 건을 합산한 금액입니다. 시안 단계라 새로고침하면 초기화됩니다.</p>
+  <p class="note">장소별로 해당 월 <b>배달완료</b>로 체크한 건을 합산한 금액입니다(완료 처리한 날의 단가 기준). 입금을 확인하면 그 달 청구가 입금완료로 바뀝니다.</p>
 </main>
 
 <script>
 (async function(){
 await Auth.guard();
-const UNIT_PRICE = 5000; // 단가(원/모, 750g)
-const $ = id => document.getElementById(id);
-const won = n => n.toLocaleString("ko-KR")+"원";
-const today = new Date();
-const ymKey = (y,m) => `${y}-${String(m+1).padStart(2,"0")}`;
-let y = today.getFullYear(), m = today.getMonth();
-let fStatus = "all", fType = "all";
+const sb = Auth.client, { $, el, won, iso, toast, errText } = UI;
+const now = new Date();
+let y = now.getFullYear(), m = now.getMonth();
+let fStatus = "all", fType = "all", bills = [];
+const pad = n => String(n).padStart(2,"0");
+const keyOf = (yy,mm) => { const d=new Date(yy,mm,1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-01`; };
+const mkey = () => keyOf(y,m), nextKey = () => keyOf(y,m+1);
+function setErr(t){ const e=$("errbox"); e.textContent=t||""; e.style.display=t?"block":"none"; }
 
-// ===== 샘플 데이터: 월/장소별 청구 (이후 주문 데이터 합산으로 교체) =====
-const thisM = ymKey(y,m);
-const prevD = new Date(y,m-1,1), prevM = ymKey(prevD.getFullYear(),prevD.getMonth());
-const mk = (id,type,place,qty,drops,month,paid,method="",date="",memo="") =>
-  ({id,type,place,qty,drops,month,paid,method,date,memo});
-const BILLS = [
-  mk(1,"경로당","경로당 01 (임시)",20,4,thisM,true,"계좌이체",`${thisM}-02`),
-  mk(2,"경로당","경로당 07 (임시)",12,4,thisM,false),
-  mk(3,"캠핑장","캠핑장 02 (임시)",48,4,thisM,false,"","","카드 결제 예정"),
-  mk(4,"캠핑장","캠핑장 11 (임시)",32,4,thisM,true,"현금",`${thisM}-03`),
-  mk(5,"경로당","경로당 15 (임시)",8,2,thisM,false),
-  mk(6,"경로당","경로당 21 (임시)",6,1,thisM,true,"계좌이체",`${thisM}-01`),
-  mk(7,"캠핑장","캠핑장 05 (임시)",10,1,thisM,false),
-  mk(8,"경로당","경로당 03 (임시)",16,4,prevM,true,"계좌이체",`${prevM}-28`),
-  mk(9,"캠핑장","캠핑장 02 (임시)",40,4,prevM,false,"","","독촉 필요"),
-];
+async function load(){
+  $("month").textContent = `${y}년 ${m+1}월`;
+  $("list").innerHTML = ""; $("list").appendChild(el("div",{className:"empty"},"불러오는 중…"));
+  const [b, late] = await Promise.all([
+    sb.from("monthly_bills").select("place_id,type,name,month,qty,drops,amount,paid,method,paid_at,memo").eq("month", mkey()).order("name"),
+    sb.from("deliveries").select("id",{count:"exact",head:true}).eq("status","예정").gte("delivery_date", mkey()).lt("delivery_date", nextKey()).lt("delivery_date", iso(now))
+  ]);
+  if (b.error){ setErr("청구 내역을 불러오지 못했습니다: "+errText(b.error)); bills=[]; render(); return; }
+  setErr(""); bills = b.data || [];
+  const lb = $("lateBar"), n = late.count || 0;
+  lb.style.display = n>0 ? "block" : "none";
+  lb.textContent = `⚠ 이 달에 배달완료 체크가 안 된 지난 배달이 ${n}건 있습니다. 체크하지 않으면 청구에 포함되지 않습니다 → 배달 목록`;
+  render();
+}
 
 function render(){
-  $("month").textContent = `${y}년 ${m+1}월`;
-  const key = ymKey(y,m);
-  const all = BILLS.filter(b=>b.month===key);
-  const bill = all.reduce((a,b)=>a+b.qty*UNIT_PRICE,0);
-  const paid = all.filter(b=>b.paid).reduce((a,b)=>a+b.qty*UNIT_PRICE,0);
-  $("sBill").textContent=won(bill); $("sPaid").textContent=won(paid); $("sDue").textContent=won(bill-paid);
+  const bill = bills.reduce((a,b)=>a+b.amount,0);
+  const paid = bills.filter(b=>b.paid).reduce((a,b)=>a+b.amount,0);
+  $("sBill").textContent = won(bill); $("sPaid").textContent = won(paid); $("sDue").textContent = won(bill-paid);
   $("progress").style.width = bill ? (paid/bill*100)+"%" : "0";
 
-  const k = $("q").value.trim();
-  const rows = all.filter(b =>
+  const k = $("q").value.trim().replace(/\s+/g,"");
+  const rows = bills.filter(b =>
     (fStatus==="all" || (fStatus==="paid")===b.paid) &&
-    (fType==="all" || b.type===fType) && (!k || b.place.includes(k)));
+    (fType==="all" || b.type===fType) && (!k || b.name.replace(/\s+/g,"").includes(k)));
+  rows.sort((a,b)=> (a.paid-b.paid) || b.amount-a.amount || a.name.localeCompare(b.name));
   const list=$("list"); list.innerHTML="";
-  if(!rows.length){ list.innerHTML='<div class="empty">표시할 내역이 없습니다</div>'; return; }
-
-  rows.sort((a,b)=>a.paid-b.paid); // 미입금 먼저
+  if(!rows.length){ list.appendChild(el("div",{className:"empty"}, bills.length ? "조건에 맞는 내역이 없습니다" : "이 달에 청구할 내역이 없습니다 (배달완료로 체크된 배달이 없습니다)")); return; }
   rows.forEach(b=>{
-    const el=document.createElement("div");
-    el.className="item "+(b.paid?"paid":"unpaid");
-    el.innerHTML=`<div class="top">
-        <div><b></b><small></small></div>
-        <div class="amt"><span></span><small></small></div>
-      </div>
-      <div class="detail"></div>
-      <div class="bottom">
-        <select><option>계좌이체</option><option>현금</option><option>카드</option></select>
-        <input type="text" placeholder="메모 (선택)">
-        <button class="btn"></button>
-      </div>`;
-    const name=el.querySelector("b");
-    name.textContent=b.place;
-    const st=document.createElement("span");
-    st.className="status "+(b.paid?"p":"u"); st.textContent=b.paid?"입금완료":"미입금";
-    name.append(st);
-    el.querySelector(".top small").textContent=b.type;
-    el.querySelector(".amt span").textContent=won(b.qty*UNIT_PRICE);
-    el.querySelector(".amt small").textContent=`${b.qty}모 · 배달 ${b.drops}회`;
-    el.querySelector(".detail").textContent = b.paid ? `${b.date} ${b.method} 입금 확인` : "입금 대기 중";
-    const sel=el.querySelector("select"), memo=el.querySelector("input"), btn=el.querySelector(".btn");
-    if(b.method) sel.value=b.method; memo.value=b.memo;
-    sel.disabled=b.paid;
-    memo.onchange=()=>b.memo=memo.value;
-    btn.textContent=b.paid?"입금 취소":"입금 확인";
-    btn.onclick=()=>{
-      if(b.paid){ if(!confirm(`${b.place} 입금 확인을 취소할까요?`))return; b.paid=false; b.method=""; b.date=""; }
-      else { b.paid=true; b.method=sel.value; b.date=new Date().toISOString().slice(0,10); }
-      render();
+    const item = el("div",{className:"item "+(b.paid?"paid":"unpaid")});
+    const top = el("div",{className:"top"});
+    const l = el("div"); const name = el("b",null,b.name);
+    name.appendChild(el("span",{className:"status "+(b.paid?"p":"u")}, b.paid?"입금완료":"미입금"));
+    l.appendChild(name); l.appendChild(el("small",null,b.type));
+    const r = el("div",{className:"amt"}); r.appendChild(el("span",null,won(b.amount))); r.appendChild(el("small",null,`${b.qty}모 · 배달 ${b.drops}회`));
+    top.appendChild(l); top.appendChild(r); item.appendChild(top);
+    item.appendChild(el("div",{className:"detail"}, b.paid ? `${b.paid_at||""} ${b.method||""} 입금 확인` : "입금 대기 중"));
+
+    const bottom = el("div",{className:"bottom"});
+    const sel = el("select"); ["계좌이체","현금","카드"].forEach(o=>sel.appendChild(el("option",{value:o},o)));
+    const dt = el("input",{type:"date",value:b.paid_at||iso(now)});
+    const memo = el("input",{type:"text",placeholder:"메모 (선택)",maxLength:100,value:b.memo||""});
+    const btn = el("button",{className:"btn",type:"button"}, b.paid?"입금 취소":"입금 확인");
+    if (b.method) sel.value = b.method;
+    sel.disabled = dt.disabled = memo.disabled = b.paid;
+    bottom.appendChild(sel); bottom.appendChild(dt); bottom.appendChild(memo); bottom.appendChild(btn); item.appendChild(bottom);
+
+    btn.onclick = async () => {
+      btn.disabled = true;
+      let error;
+      if (b.paid) {
+        if (!confirm(`${b.name} ${m+1}월 입금 확인을 취소할까요?`)) { btn.disabled=false; return; }
+        ({ error } = await sb.from("payments").delete().eq("place_id", b.place_id).eq("month", mkey()));
+      } else {
+        if (!dt.value) { toast("입금일을 입력해 주세요", true); btn.disabled=false; return; }
+        ({ error } = await sb.from("payments").upsert({ place_id:b.place_id, month:mkey(), method:sel.value, paid_at:dt.value, memo:memo.value.trim()||null }, { onConflict:"place_id,month" }));
+      }
+      if (error){ toast("저장하지 못했습니다: "+errText(error), true); btn.disabled=false; return; }
+      toast(b.paid ? "입금 확인을 취소했습니다" : `${b.name} 입금을 확인했습니다`);
+      await load();
     };
-    list.append(el);
+    list.appendChild(item);
   });
 }
 
-function shift(n){ const d=new Date(y,m+n,1); y=d.getFullYear(); m=d.getMonth(); render(); }
+function shift(n){ const d=new Date(y,m+n,1); y=d.getFullYear(); m=d.getMonth(); load(); }
 $("prev").onclick=()=>shift(-1); $("next").onclick=()=>shift(1);
 $("q").oninput=render;
 document.querySelectorAll("#tools button").forEach(b=>b.onclick=()=>{
@@ -180,8 +187,18 @@ document.querySelectorAll("#tools button").forEach(b=>b.onclick=()=>{
   else { const was=b.classList.contains("on"); document.querySelectorAll("#tools [data-t]").forEach(x=>x.classList.remove("on")); if(!was){b.classList.add("on");fType=b.dataset.t;} else fType="all"; }
   render();
 });
-render();
 
+// 엑셀에서 바로 열 수 있는 CSV (한글 깨짐 방지용 BOM 포함)
+$("csv").onclick = () => {
+  if (!bills.length){ toast("저장할 내역이 없습니다", true); return; }
+  const q = v => '"' + String(v==null?"":v).replace(/"/g,'""') + '"';
+  const head = ["구분","장소","수량(모)","배달횟수","금액(원)","입금여부","입금방법","입금일","메모"];
+  const lines = [head].concat(bills.slice().sort((a,b)=>a.type.localeCompare(b.type)||a.name.localeCompare(b.name))
+    .map(b=>[b.type,b.name,b.qty,b.drops,b.amount,b.paid?"입금완료":"미입금",b.method||"",b.paid_at||"",b.memo||""]));
+  const blob = new Blob(["\ufeff"+lines.map(r=>r.map(q).join(",")).join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const a = el("a",{href:URL.createObjectURL(blob),download:`청구내역_${y}-${pad(m+1)}.csv`}); document.body.appendChild(a); a.click(); a.remove();
+};
+await load();
 })();
 </script>
 </body>

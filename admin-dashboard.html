@@ -47,13 +47,16 @@
   .chips span{padding:6px 10px;background:#fff3e3;border:1px solid var(--line);border-radius:16px;font-size:.85rem}
   .empty{text-align:center;color:var(--muted);padding:12px 0;font-size:.9rem}
   .note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
+  .alert{display:block;margin-bottom:10px;padding:11px 14px;border-radius:12px;background:#fff4d6;color:#8a5a00;text-decoration:none;font-weight:700;font-size:.9rem}
+  .errbox{padding:12px;border-radius:10px;background:#fdecea;color:var(--warn);margin-bottom:10px}
 </style>
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
 </head>
 <body>
-<header><h1>📊 현황 대시보드 <span style="font-size:.7rem;opacity:.8">(화면 시안)</span></h1></header>
+<header><h1>📊 현황 대시보드</h1></header>
 <nav>
   <a href="admin-orders.html">주문 확정</a>
   <a href="admin-order.html">대리 주문</a>
@@ -64,6 +67,8 @@
 </nav>
 
 <main>
+  <a class="alert" id="pendAlert" href="admin-orders.html" style="display:none"></a>
+  <div id="errbox" class="errbox" style="display:none"></div>
   <div class="monthbar">
     <button id="prev" aria-label="이전 달">‹</button>
     <div class="m" id="month"></div>
@@ -71,14 +76,14 @@
   </div>
 
   <div class="kpis">
-    <div class="kpi"><span>총 주문 수량</span><b id="kQty">0모</b><small id="kQtySub"></small></div>
+    <div class="kpi"><span>배달 수량</span><b id="kQty">0모</b><small id="kQtySub"></small></div>
     <div class="kpi"><span>청구 금액</span><b id="kBill">0원</b><small id="kBillSub"></small></div>
     <div class="kpi warn"><span>미배달</span><b id="kTodo">0건</b><small id="kTodoSub"></small></div>
     <div class="kpi warn"><span>미수금</span><b id="kDue">0원</b><small id="kDueSub"></small></div>
   </div>
 
   <section class="card">
-    <h2>경로당 · 캠핑장 비율 <small>수량 기준</small></h2>
+    <h2>경로당 · 캠핑장 비율 <small>배달 수량 기준</small></h2>
     <div class="split"><i id="bA" style="background:var(--gold)"></i><i id="bB" style="background:var(--blue)"></i></div>
     <div class="legend">
       <span><span class="dot" style="background:var(--gold)"></span>경로당 <b id="lA"></b></span>
@@ -87,12 +92,12 @@
   </section>
 
   <section class="card">
-    <h2>최근 6개월 주문 수량 <small>모</small></h2>
+    <h2>최근 6개월 배달 수량 <small>모 (취소 제외)</small></h2>
     <div class="chart" id="chart"></div>
   </section>
 
   <section class="card">
-    <h2>미수금 상위 <small>입금 대기 순</small></h2>
+    <h2>미수금 상위 <small>금액 큰 순</small></h2>
     <div id="dueList"></div>
     <a class="link" href="admin-payment.html">입금 관리로 이동 ›</a>
   </section>
@@ -104,106 +109,96 @@
   </section>
 
   <section class="card">
-    <h2>이번 달 주문 없는 장소 <small id="noCnt"></small></h2>
+    <h2>이 달 배달이 없는 장소 <small id="noCnt"></small></h2>
     <div class="chips" id="noOrder"></div>
   </section>
 
-  <p class="note">샘플 데이터로 만든 시안입니다. 이후 실제 주문 데이터와 연결됩니다.</p>
+  <p class="note">배달 수량은 예정·완료 배달을 합친 값이고, 청구 금액과 미수금은 <b>배달완료</b>로 체크한 건만 계산합니다.</p>
 </main>
 
 <script>
 (async function(){
 await Auth.guard();
-const UNIT_PRICE = 5000;
-const $ = id => document.getElementById(id);
-const won = n => n.toLocaleString("ko-KR")+"원";
-const now = new Date();
+const sb = Auth.client, { $, el, won, iso, md, toast, errText } = UI;
+const now = new Date(), todayIso = iso(now);
 let y = now.getFullYear(), m = now.getMonth();
-const key = (yy,mm)=>{const d=new Date(yy,mm,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
+const pad = n => String(n).padStart(2,"0");
+const keyOf = (yy,mm) => { const d=new Date(yy,mm,1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-01`; };
+function setErr(t){ const e=$("errbox"); e.textContent=t||""; e.style.display=t?"block":"none"; }
 
-// ===== 샘플 데이터 (임시) =====
-const NAMES = {
-  경로당: Array.from({length:39},(_,i)=>`경로당 ${String(i+1).padStart(2,"0")} (임시)`),
-  캠핑장: Array.from({length:30},(_,i)=>`캠핑장 ${String(i+1).padStart(2,"0")} (임시)`)
-};
-// 결정적 의사난수로 월별 샘플 주문 생성
-let seed=7; const rnd=()=> (seed=(seed*9301+49297)%233280)/233280;
-const ORD=[]; // {month,type,place,qty,drops,paid,todo}
-for(let k=-5;k<=0;k++){
-  const mk=key(now.getFullYear(),now.getMonth()+k);
-  ["경로당","캠핑장"].forEach(t=>NAMES[t].forEach(n=>{
-    if(rnd()<(t==="경로당"?0.55:0.4)){
-      const q=Math.round((t==="경로당"?4:9)*(2+rnd()*3));
-      const drops=1+Math.floor(rnd()*4);
-      ORD.push({month:mk,type:t,place:n,qty:q,drops,paid:k<0?rnd()<.85:rnd()<.45,todo:k===0?Math.floor(drops*rnd()*.6):0});
-    }
-  }));
-}
-const UP=[
-  {d:"오늘",place:"경로당 01 (임시)",qty:5},{d:"오늘",place:"캠핑장 02 (임시)",qty:12},
-  {d:"내일",place:"경로당 21 (임시)",qty:6},{d:"내일",place:"캠핑장 05 (임시)",qty:10},{d:"모레",place:"경로당 33 (임시)",qty:5}
-];
+async function load(){
+  const key = keyOf(y,m), next = keyOf(y,m+1), from6 = keyOf(y,m-5), prevKey = keyOf(y,m-1);
+  $("month").textContent = `${y}년 ${m+1}월`;
+  const R = await Promise.all([
+    sb.from("monthly_stats").select("month,type,qty,drops_todo").gte("month",from6).lte("month",key),                                   // 0
+    sb.from("monthly_bills").select("place_id,type,name,qty,amount,paid").eq("month",key),                                               // 1
+    sb.from("orders").select("id",{count:"exact",head:true}).eq("status","접수대기"),                                                      // 2
+    sb.from("deliveries").select("delivery_date,qty,places(name,type)").eq("status","예정").gte("delivery_date",todayIso).order("delivery_date").limit(5), // 3
+    sb.from("deliveries").select("place_id").neq("status","취소").gte("delivery_date",key).lt("delivery_date",next).limit(1000),         // 4
+    sb.from("places").select("id,name,type").eq("active",true).order("type").order("sort_order").order("name").limit(500),               // 5
+    sb.from("deliveries").select("id",{count:"exact",head:true}).eq("status","예정").gte("delivery_date",key).lt("delivery_date",next).lt("delivery_date",todayIso) // 6
+  ]);
+  const bad = R.find(r=>r.error);
+  if (bad){ setErr("불러오지 못한 항목이 있습니다: "+errText(bad.error)); } else setErr("");
+  const [stats,bills,pend,upc,dl,pl,late] = R.map(r=>r.data||[]);
+  const monthSum = (mk,type) => stats.filter(r=>r.month===mk && (!type||r.type===type)).reduce((a,r)=>a+r.qty,0);
 
-function render(){
-  const k=key(y,m); $("month").textContent=`${y}년 ${m+1}월`;
-  const o=ORD.filter(x=>x.month===k);
-  const qty=o.reduce((a,x)=>a+x.qty,0), bill=qty*UNIT_PRICE;
-  const due=o.filter(x=>!x.paid), dueAmt=due.reduce((a,x)=>a+x.qty*UNIT_PRICE,0);
-  const todo=o.reduce((a,x)=>a+x.todo,0);
-  const pk=key(y,m-1), pq=ORD.filter(x=>x.month===pk).reduce((a,x)=>a+x.qty,0);
-  const diff=qty-pq;
+  // 접수대기 안내
+  const pn = R[2].count||0, pa=$("pendAlert"); pa.style.display = pn>0 ? "block":"none"; pa.textContent = `⚠ 확정을 기다리는 주문이 ${pn}건 있습니다 → 주문 확정으로 이동`;
 
-  $("kQty").textContent=qty+"모";
-  $("kQtySub").textContent=pq? `전월 대비 ${diff>=0?"+":""}${diff}모` : "전월 자료 없음";
-  $("kBill").textContent=won(bill); $("kBillSub").textContent=`주문 장소 ${o.length}곳 / 69곳`;
-  $("kTodo").textContent=todo+"건"; $("kTodoSub").textContent=todo? "배달 예정 건수":"모두 배달 완료";
-  $("kDue").textContent=won(dueAmt); $("kDueSub").textContent=`미입금 ${due.length}곳`;
+  // KPI
+  const qty = monthSum(key), pq = monthSum(prevKey), diff = qty-pq;
+  $("kQty").textContent = qty+"모";
+  $("kQtySub").textContent = pq ? `전월 대비 ${diff>=0?"+":""}${diff}모` : "전월 자료 없음";
+  const bill = bills.reduce((a,b)=>a+b.amount,0), dueRows = bills.filter(b=>!b.paid), dueAmt = dueRows.reduce((a,b)=>a+b.amount,0);
+  $("kBill").textContent = won(bill); $("kBillSub").textContent = `청구 장소 ${bills.length}곳 / 전체 ${pl.length}곳`;
+  const todo = stats.filter(r=>r.month===key).reduce((a,r)=>a+r.drops_todo,0), lateN = R[6].count||0;
+  $("kTodo").textContent = todo+"건"; $("kTodoSub").textContent = lateN ? `지난 미완료 ${lateN}건 포함` : (todo ? "배달 예정 건수" : "남은 배달 없음");
+  $("kDue").textContent = won(dueAmt); $("kDueSub").textContent = `미입금 ${dueRows.length}곳`;
 
-  const a=o.filter(x=>x.type==="경로당").reduce((s,x)=>s+x.qty,0), b=qty-a;
-  $("bA").style.width=qty?(a/qty*100)+"%":"0"; $("bB").style.width=qty?(b/qty*100)+"%":"0";
-  $("lA").textContent=`${a}모`; $("lB").textContent=`${b}모`;
+  // 경로당 · 캠핑장 비율
+  const a = monthSum(key,"경로당"), b = monthSum(key,"캠핑장"), t = a+b;
+  $("bA").style.width = t ? (a/t*100)+"%" : "0"; $("bB").style.width = t ? (b/t*100)+"%" : "0";
+  $("lA").textContent = a+"모"; $("lB").textContent = b+"모";
 
-  // 6개월 차트 (선택한 달 기준)
-  const months=[...Array(6)].map((_,i)=>key(y,m-5+i));
-  const data=months.map(mk=>{const l=ORD.filter(x=>x.month===mk);
-    return {mk,a:l.filter(x=>x.type==="경로당").reduce((s,x)=>s+x.qty,0),b:l.filter(x=>x.type==="캠핑장").reduce((s,x)=>s+x.qty,0)}});
-  const max=Math.max(1,...data.map(d=>d.a+d.b));
-  $("chart").innerHTML="";
+  // 최근 6개월
+  const months = [...Array(6)].map((_,i)=>keyOf(y,m-5+i));
+  const data = months.map(mk=>({mk, a:monthSum(mk,"경로당"), b:monthSum(mk,"캠핑장")}));
+  const max = Math.max(1,...data.map(d=>d.a+d.b)), ch=$("chart"); ch.innerHTML="";
   data.forEach((d,i)=>{
-    const c=document.createElement("div"); c.className="col"+(i===5?" cur":"");
-    const h=(d.a+d.b)/max*120;
-    c.innerHTML=`<div class="v">${d.a+d.b||""}</div><div class="stack" style="height:${h}px"><i style="background:var(--gold);height:${d.a+d.b?d.a/(d.a+d.b)*100:0}%"></i><i style="background:var(--blue);height:${d.a+d.b?d.b/(d.a+d.b)*100:0}%"></i></div><div class="l">${Number(d.mk.slice(5))}월</div>`;
-    $("chart").append(c);
+    const tot=d.a+d.b, col=el("div",{className:"col"+(i===5?" cur":"")});
+    col.appendChild(el("div",{className:"v"}, tot?String(tot):""));
+    const st=el("div",{className:"stack"}); st.style.height=(tot/max*120)+"px";
+    const i1=el("i"); i1.style.cssText=`background:var(--gold);height:${tot?d.a/tot*100:0}%`; const i2=el("i"); i2.style.cssText=`background:var(--blue);height:${tot?d.b/tot*100:0}%`;
+    st.appendChild(i1); st.appendChild(i2); col.appendChild(st); col.appendChild(el("div",{className:"l"}, Number(d.mk.slice(5,7))+"월")); ch.appendChild(col);
   });
 
   // 미수금 상위
-  const dl=$("dueList"); dl.innerHTML="";
-  const top=[...due].sort((p,q)=>q.qty-p.qty).slice(0,5);
-  if(!top.length) dl.innerHTML='<div class="empty">미수금이 없습니다 🎉</div>';
-  top.forEach(x=>{const r=document.createElement("div");r.className="row";
-    r.innerHTML="<div><b></b><br><small></small></div><div class='r red'></div>";
-    r.querySelector("b").textContent=x.place; r.querySelector("small").textContent=`${x.type} · ${x.qty}모`;
-    r.querySelector(".r").textContent=won(x.qty*UNIT_PRICE); dl.append(r);});
+  const dlst=$("dueList"); dlst.innerHTML="";
+  const top=[...dueRows].sort((p,q)=>q.amount-p.amount).slice(0,5);
+  if(!top.length) dlst.appendChild(el("div",{className:"empty"}, bills.length ? "미수금이 없습니다 🎉" : "이 달 청구 내역이 없습니다"));
+  top.forEach(x=>{ const r=el("div",{className:"row"}); const l=el("div"); l.appendChild(el("b",null,x.name)); l.appendChild(el("br")); l.appendChild(el("small",null,`${x.type} · ${x.qty}모`));
+    r.appendChild(l); r.appendChild(el("div",{className:"r red"},won(x.amount))); dlst.appendChild(r); });
 
-  // 예정 배달 (이번 달일 때만 의미)
+  // 예정된 배달
   const up=$("upcoming"); up.innerHTML="";
-  UP.forEach(x=>{const r=document.createElement("div");r.className="row";
-    r.innerHTML="<div><b></b><br><small></small></div><div class='r'></div>";
-    r.querySelector("b").textContent=x.place; r.querySelector("small").textContent=x.d;
-    r.querySelector(".r").textContent=x.qty+"모"; up.append(r);});
+  if(!upc.length) up.appendChild(el("div",{className:"empty"},"예정된 배달이 없습니다"));
+  const tomorrow = iso(new Date(now.getTime()+864e5));
+  upc.forEach(x=>{ const r=el("div",{className:"row"}); const l=el("div"); l.appendChild(el("b",null,(x.places&&x.places.name)||"-"));
+    l.appendChild(el("br")); l.appendChild(el("small",null, x.delivery_date===todayIso?"오늘":x.delivery_date===tomorrow?"내일":md(x.delivery_date)));
+    r.appendChild(l); r.appendChild(el("div",{className:"r"},x.qty+"모")); up.appendChild(r); });
 
-  // 주문 없는 장소
-  const ordered=new Set(o.map(x=>x.place));
-  const none=[...NAMES.경로당,...NAMES.캠핑장].filter(n=>!ordered.has(n));
-  $("noCnt").textContent=`${none.length}곳`;
-  $("noOrder").innerHTML="";
-  none.slice(0,18).forEach(n=>{const s=document.createElement("span");s.textContent=n.replace(" (임시)","");$("noOrder").append(s);});
-  if(none.length>18){const s=document.createElement("span");s.textContent=`외 ${none.length-18}곳`;$("noOrder").append(s);}
+  // 이 달 배달이 없는 장소
+  const has = new Set(dl.map(x=>x.place_id)), none = pl.filter(p=>!has.has(p.id));
+  $("noCnt").textContent = `${none.length}곳`;
+  const nb=$("noOrder"); nb.innerHTML="";
+  none.slice(0,20).forEach(p=>nb.appendChild(el("span",null,p.name)));
+  if(none.length>20) nb.appendChild(el("span",null,`외 ${none.length-20}곳`));
+  if(!none.length) nb.appendChild(el("span",null,"모든 장소에 배달이 있습니다"));
 }
-function shift(n){const d=new Date(y,m+n,1);y=d.getFullYear();m=d.getMonth();render();}
+function shift(n){const d=new Date(y,m+n,1);y=d.getFullYear();m=d.getMonth();load();}
 $("prev").onclick=()=>shift(-1); $("next").onclick=()=>shift(1);
-render();
-
+await load();
 })();
 </script>
 </body>

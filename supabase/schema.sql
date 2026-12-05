@@ -106,15 +106,39 @@ create table if not exists payments (
 );
 
 ------------------------------------------------------------------
--- 5. 월별 청구 보기 (배달 완료 건 수량 합산 × 단가)
+-- 5. 월별 청구·통계 보기
+--    청구 = 배달 완료 건 수량 × 완료 처리한 시점의 단가 (단가를 바꿔도 지난 청구액은 그대로)
 ------------------------------------------------------------------
+alter table deliveries add column if not exists unit_price int;
+
+create or replace function set_delivery_price() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = '완료' then
+    if new.unit_price is null then
+      new.unit_price := (select value::int from settings where key = 'unit_price');
+    end if;
+  else
+    new.unit_price := null;      -- 완료를 취소하면 단가 기록도 지움
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists deliveries_price on deliveries;
+create trigger deliveries_price before insert or update of status on deliveries
+  for each row execute function set_delivery_price();
+
+-- 이미 완료 처리된 배달에 현재 단가를 한 번 기록 (이후에는 위 트리거가 담당)
+update deliveries set unit_price = (select value::int from settings where key = 'unit_price')
+ where status = '완료' and unit_price is null;
+
 create or replace view monthly_bills with (security_invoker = true) as
 select
   p.id as place_id, p.type, p.name,
   date_trunc('month', d.delivery_date)::date as month,
   sum(d.qty)::int as qty,
   count(*)::int   as drops,
-  (sum(d.qty) * (select value::int from settings where key = 'unit_price'))::int as amount,
+  sum(d.qty * coalesce(d.unit_price, (select value::int from settings where key = 'unit_price')))::int as amount,
   pay.id is not null as paid,
   pay.method, pay.paid_at, pay.memo
 from deliveries d
@@ -123,6 +147,19 @@ left join payments pay
   on pay.place_id = d.place_id and pay.month = date_trunc('month', d.delivery_date)::date
 where d.status = '완료'
 group by p.id, p.type, p.name, date_trunc('month', d.delivery_date), pay.id, pay.method, pay.paid_at, pay.memo;
+
+-- 월·구분별 배달 통계 (대시보드용)
+create or replace view monthly_stats with (security_invoker = true) as
+select
+  date_trunc('month', d.delivery_date)::date as month,
+  p.type,
+  coalesce(sum(d.qty) filter (where d.status <> '취소'), 0)::int as qty,
+  coalesce(sum(d.qty) filter (where d.status = '완료'), 0)::int as qty_done,
+  (count(*) filter (where d.status <> '취소'))::int as drops,
+  (count(*) filter (where d.status = '예정'))::int as drops_todo
+from deliveries d
+join places p on p.id = d.place_id
+group by 1, 2;
 
 ------------------------------------------------------------------
 -- 6. 주문 확정 → 배달 일정 생성 (관리자 전용)
