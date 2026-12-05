@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사용 설명서 - 산내손두부</title>
+<style>
+  :root{--bg:#f3f6ee;--card:#fff;--ink:#2b2a26;--muted:#5f6b5c;--main:#2f7a3f;--dark:#1f4d2a;--line:#d9e3d1;--tint:#e9f3e4;--warn:#b3261e;--amber:#8a5a00;--amberbg:#fff4d6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.6}
+  header{background:var(--dark);color:#fff;padding:14px 16px;text-align:center}
+  header h1{margin:0;font-size:1.3rem}
+  main{max-width:760px;margin:0 auto;padding:14px 16px 50px}
+  .lead{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:.95rem}
+  .tools{display:flex;gap:8px;margin-bottom:12px}
+  .tools button{flex:1;padding:11px;font-size:.95rem;font-weight:700;border:2px solid var(--main);background:#fff;color:var(--dark);border-radius:10px;cursor:pointer}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"＋";margin-left:auto;color:var(--main);font-size:1.2rem}
+  details[open] summary::after{content:"－"}
+  details[open] summary{border-bottom:1px solid var(--line);background:#f8fbf5}
+  .ic{font-size:1.3rem}
+  .body{padding:12px 16px 16px;font-size:.95rem}
+  .body h3{margin:14px 0 4px;font-size:1rem;color:var(--dark)}
+  .body h3:first-child{margin-top:0}
+  .body p{margin:4px 0}
+  .body ul,.body ol{margin:4px 0;padding-left:1.3em}
+  .body li{margin:3px 0}
+  b.k{background:var(--tint);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-weight:700;color:var(--dark);white-space:nowrap}
+  .note{margin:8px 0;padding:9px 12px;border-radius:10px;background:var(--amberbg);color:var(--amber);font-size:.88rem}
+  .tip{margin:8px 0;padding:9px 12px;border-radius:10px;background:var(--tint);color:var(--dark);font-size:.88rem}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:6px 0}
+  th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{background:#eef4e9;white-space:nowrap}
+  pre{margin:6px 0;padding:10px 12px;background:#1d1d1d;color:#e8f3e4;border-radius:10px;overflow-x:auto;font-size:.82rem;white-space:pre-wrap;word-break:break-all}
+  .cp{display:inline-block;margin:0 0 6px;padding:5px 10px;font-size:.8rem;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}
+  .go{display:inline-block;margin:6px 6px 0 0;padding:6px 12px;border-radius:9px;background:var(--main);color:#fff;text-decoration:none;font-size:.85rem;font-weight:700}
+  /* 점검표 */
+  .grp{margin:14px 0 4px;font-weight:700;color:var(--dark);font-size:1rem}
+  .grp:first-child{margin-top:0}
+  label.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:4px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+  label.ck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--main)}
+  label.ck span small{display:block;color:var(--muted);font-size:.82rem}
+  label.ck:has(input:checked){background:var(--tint);border-color:#b7d3ae}
+  label.ck:has(input:checked) span b{text-decoration:line-through;color:var(--muted)}
+  .prog{margin:0 0 10px;font-size:.9rem;color:var(--muted)}
+  .bar{height:10px;background:#dfe8d8;border-radius:6px;overflow:hidden;margin:4px 0 10px}
+  .bar i{display:block;height:100%;width:0;background:var(--main);transition:width .2s}
+  @media print{nav,.tools,.cp,.go{display:none!important}details{border:none}details>*{display:block}details summary::after{display:none}body{background:#fff}}
+</style>
+<link rel="stylesheet" href="css/nav.css">
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+</head>
+<body>
+<header><h1>📖 관리자 사용 설명서</h1></header>
+<nav class="mainnav" aria-label="관리자 메뉴">
+  <a href="admin-orders.html"><span class="ic">✅</span>주문 확정</a>
+  <a href="admin-order.html"><span class="ic">📞</span>대리 주문</a>
+  <a href="admin-delivery.html"><span class="ic">🚚</span>배달 목록</a>
+  <a href="admin-dashboard.html"><span class="ic">📊</span>대시보드</a>
+  <a href="admin-payment.html"><span class="ic">💰</span>입금 관리</a>
+  <a href="admin-places.html"><span class="ic">📍</span>장소 관리</a>
+</nav>
+
+<main>
+  <div class="lead">
+    산내손두부 주문·배달·입금을 관리하는 화면입니다. 처음이라면 <b>① 하루 업무 흐름</b>만 읽어도 시작할 수 있고, 운영을 시작하기 전에는 맨 아래 <b>⑥ 운영 점검표</b>를 하나씩 체크해 보세요.
+  </div>
+  <div class="tools"><button type="button" id="openAll">모두 펼치기</button><button type="button" id="closeAll">모두 접기</button><button type="button" id="print">인쇄</button></div>
+
+  <details open id="flow">
+    <summary><span class="ic">🗓️</span>① 하루 업무 흐름</summary>
+    <div class="body">
+      <h3>주문이 들어오는 두 가지 길</h3>
+      <ul>
+        <li><b>경로당·캠핑장이 직접 주문</b> — 카카오톡으로 보낸 전용 링크를 눌러 주문하면 <b class="k">주문 확정</b>의 <b>접수대기</b>에 쌓입니다.</li>
+        <li><b>전화·방문·문자 주문</b> — <b class="k">대리 주문</b>에서 직접 입력합니다. 등록하는 즉시 확정되어 배달 일정이 만들어집니다.</li>
+      </ul>
+      <h3>매일 하는 일</h3>
+      <ol>
+        <li><b>아침</b>: 메뉴 <b class="k">주문 확정</b>에 빨간 숫자가 있으면 처리할 주문이 있다는 뜻입니다. 수량과 날짜를 확인하고 <b class="k">확정</b>(또는 <b class="k">반려</b>)을 누릅니다.</li>
+        <li><b>배달 전날</b>: <b class="k">배달 목록</b>에서 내일 날짜로 이동해 <b>인쇄</b>하면 배달용 목록이 됩니다. 준비할 총 모 수도 맨 위에 나옵니다.</li>
+        <li><b>배달한 뒤</b>: 배달 목록에서 장소마다 <b class="k">배달완료</b>를 누릅니다. <b>이 체크가 월 청구의 기준이 됩니다.</b></li>
+      </ol>
+      <h3>매월 하는 일</h3>
+      <ol>
+        <li><b>입금 관리</b>에서 지난 달로 이동해 위쪽 노란 경고(체크 안 된 지난 배달)가 없는지 봅니다.</li>
+        <li><b class="k">CSV 저장</b>으로 그 달 청구 내역을 받아 청구서 발송에 씁니다.</li>
+        <li>입금이 확인되면 장소별 <b class="k">입금 확인</b>을 누릅니다.</li>
+      </ol>
+      <div class="tip">💡 정기 배달 일정은 관리자가 접속할 때마다 앞으로 90일 분량이 자동으로 채워집니다. 따로 할 일이 없습니다.</div>
+    </div>
+  </details>
+
+  <details id="screens">
+    <summary><span class="ic">🧭</span>② 화면별 사용법</summary>
+    <div class="body">
+      <h3>✅ 주문 확정</h3>
+      <p>탭은 <b>접수대기 / 확정 / 반려·종료</b>입니다. 접수대기 카드에서 <b>수량과 배달일을 고칠 수 있고</b>, 같은 장소에 같은 날 배달이 이미 있으면 확정 전에 물어봅니다. <b>확정</b> 탭에서는 배달 일정 현황을 보고 정기 주문의 <b>일정 연장</b>, <b>정기 배달 종료</b>를 할 수 있습니다.</p>
+      <h3>📞 대리 주문</h3>
+      <p>접수 경로(전화·방문·문자·기타)를 고르고 장소를 검색해 선택하면 연락처가 자동으로 채워집니다. 수량, 희망일 1회 또는 정기 배달, 메모를 넣고 <b class="k">주문 등록</b>을 누릅니다. 등록하면 입력칸이 비워져서 바로 다음 전화를 받을 수 있습니다.</p>
+      <h3>🚚 배달 목록</h3>
+      <p>날짜를 넘기며 확인합니다. 경로당·캠핑장·미배달만 걸러 볼 수 있고, 장소 아래에 주소·연락처·요청사항·비고가 나옵니다. 그 날짜만 배달하지 않으면 <b class="k">이번 건너뜀</b>을 누릅니다(정기 배달의 다른 날짜는 그대로).</p>
+      <h3>📊 대시보드</h3>
+      <p>이번 달 배달 수량, 청구 금액, 남은 배달, 미수금과 최근 6개월 추이를 한눈에 봅니다. 배달이 없는 장소 목록으로 주문을 권해 볼 곳도 찾을 수 있습니다.</p>
+      <h3>💰 입금 관리</h3>
+      <p>장소별로 그 달 청구액이 보입니다(<b>배달완료로 체크한 배달만</b> 계산). 입금 방법·입금일·메모를 적고 <b class="k">입금 확인</b>을 누릅니다.</p>
+      <h3>📍 장소 관리</h3>
+      <p>엑셀로 장소를 한꺼번에 등록·수정하고, 장소마다 <b>전용 주문 링크</b>를 복사·공유·재발급합니다. 맨 아래 <b>주문 화면 설정</b>에서 단가와 관리자 연락처를 바꿉니다.</p>
+    </div>
+  </details>
+
+  <details id="kakao">
+    <summary><span class="ic">💬</span>③ 카카오톡으로 주문 링크 보내기</summary>
+    <div class="body">
+      <ol>
+        <li><b class="k">장소 관리</b>에서 장소를 찾습니다. (이름·마을로 검색, <b>연락처 없음</b> 버튼으로 모아 보기)</li>
+        <li><b class="k">공유 (카카오톡)</b>을 누르고 카카오톡을 고르면 "OO 경로당 담당자님, 아래 링크를 눌러…" 안내문과 링크가 한꺼번에 전달됩니다. 컴퓨터에서는 안내문이 복사되니 카카오톡에 붙여넣으세요. 링크만 보내려면 <b class="k">링크 복사</b>입니다.</li>
+        <li>받은 분이 링크를 누르면 그 장소 이름이 이미 적힌 주문서가 열립니다. 수량과 날짜만 고르면 접수됩니다.</li>
+      </ol>
+      <div class="note">⚠ 링크는 <b>장소마다 따로, 개별 대화로</b> 보내세요. 여러 장소가 있는 단체 대화방에 올리면 서로의 주문서를 열 수 있습니다. 링크가 새어 나갔다면 <b class="k">재발급</b>을 누르세요. 이전 링크는 바로 못 쓰게 됩니다.</div>
+      <p>링크 없이 일반 주소로 들어오면 장소를 고르고 <b>등록된 연락처</b>를 입력해야 접수됩니다. 연락처가 없는 장소는 "관리자에게 전화로 문의해 주세요"가 나옵니다.</p>
+    </div>
+  </details>
+
+  <details id="undo">
+    <summary><span class="ic">↩️</span>④ 잘못 눌렀을 때 되돌리기</summary>
+    <div class="body">
+      <table>
+        <tr><th>상황</th><th>되돌리는 방법</th></tr>
+        <tr><td>반려를 잘못 눌렀다</td><td>주문 확정 → <b>반려·종료</b> 탭 → <b class="k">접수대기로 되돌리기</b></td></tr>
+        <tr><td>확정을 잘못 눌렀다</td><td>주문 확정 → <b>확정</b> 탭 → <b class="k">배달 취소</b>(정기는 <b class="k">정기 배달 종료</b>) 후, 대리 주문으로 다시 입력</td></tr>
+        <tr><td>배달완료를 잘못 눌렀다</td><td>배달 목록 → 초록색 칸의 <b class="k">완료 취소</b>. 청구에서도 같이 빠집니다.</td></tr>
+        <tr><td>그 날만 배달하지 않는다</td><td>배달 목록 → <b class="k">이번 건너뜀</b></td></tr>
+        <tr><td>정기 배달을 그만한다</td><td>주문 확정 → 확정 탭 → <b class="k">정기 배달 종료</b> (이미 완료된 배달은 그대로 남음)</td></tr>
+        <tr><td>입금 확인을 잘못 눌렀다</td><td>입금 관리 → <b class="k">입금 취소</b></td></tr>
+        <tr><td>주문 링크가 새어 나갔다</td><td>장소 관리 → 그 장소의 <b class="k">재발급</b> 후 새 링크를 다시 보냄</td></tr>
+        <tr><td>단가를 잘못 입력했다</td><td>장소 관리 → 주문 화면 설정에서 수정. <b>이미 배달완료한 건의 청구는 그대로</b>이고 앞으로 완료하는 건부터 새 단가가 적용됩니다.</td></tr>
+        <tr><td>장소 정보가 틀렸다</td><td>엑셀을 고쳐서 다시 올립니다(같은 구분·이름이면 덮어쓰기). 안 쓰는 장소는 <b class="k">사용 중지</b>.</td></tr>
+      </table>
+    </div>
+  </details>
+
+  <details id="faq">
+    <summary><span class="ic">🛟</span>⑤ 문제가 생겼을 때</summary>
+    <div class="body">
+      <h3>주문을 받았는데 배달 목록에 안 보여요</h3>
+      <p>접수대기 상태일 가능성이 높습니다. <b class="k">주문 확정</b>에서 확정해야 배달 일정이 만들어집니다.</p>
+      <h3>배달은 했는데 입금 관리에 청구가 없어요</h3>
+      <p>배달 목록에서 <b class="k">배달완료</b>를 누르지 않은 경우입니다. 입금 관리 위에 "배달완료 체크가 안 된 지난 배달이 N건" 경고가 뜨면 배달 목록으로 가서 체크하세요.</p>
+      <h3>정기 주문 일정이 모자라요</h3>
+      <p>접속할 때마다 앞으로 90일까지 자동으로 채워집니다. 더 멀리까지 만들려면 주문 확정 → 확정 탭 → <b class="k">일정 연장</b>.</p>
+      <h3>"관리자 권한이 없습니다"가 나와요</h3>
+      <p>로그인한 구글 계정이 관리자 명단에 없는 경우입니다. 다른 계정으로 로그인하거나 아래 <b>관리자 추가</b>를 하세요.</p>
+      <h3>"DB 업데이트가 필요합니다"가 나와요</h3>
+      <p>새 기능을 올린 뒤 Supabase에서 <b>schema.sql</b>을 다시 실행하지 않았다는 뜻입니다. 개발을 맡은 분께 요청하거나, Supabase SQL Editor에서 새 쿼리 탭에 <code>supabase/schema.sql</code> 전체를 붙여넣고 Run 하세요(여러 번 실행해도 안전합니다).</p>
+      <h3>한동안 쓰지 않았더니 화면이 안 열려요</h3>
+      <p>Supabase 무료 플랜은 약 1주일 동안 접속이 없으면 프로젝트가 <b>일시 중지</b>될 수 있습니다. Supabase 대시보드에 들어가 프로젝트를 <b>Restore(복구)</b>하면 데이터 그대로 다시 열립니다. 쓰지 않는 기간에도 가끔 접속해 두면 예방됩니다.</p>
+
+      <h3>관리자 추가·삭제</h3>
+      <p>Supabase → SQL Editor → <b>새 쿼리 탭</b>에 아래를 붙여넣고 Run 합니다(구글 이메일).</p>
+      <button type="button" class="cp" data-cp="add">복사</button>
+      <pre id="add">insert into admins(email, name) values ('새관리자@gmail.com', '이름');</pre>
+      <button type="button" class="cp" data-cp="del">복사</button>
+      <pre id="del">delete from admins where email = '그만둔관리자@gmail.com';</pre>
+
+      <h3>데이터 보관</h3>
+      <ul>
+        <li>입금 관리의 <b class="k">CSV 저장</b>으로 월별 청구 내역을 파일로 남겨 두세요.</li>
+        <li>Supabase → Table Editor에서 표(장소·주문·배달·입금)를 CSV로 내려받을 수 있습니다.</li>
+      </ul>
+      <div class="note">⚠ 엑셀(장소 목록)에는 전화번호가 있으니 <b>공개된 곳(깃허브 저장소, 단체 대화방 등)에 올리지 마세요.</b> 장소 관리 화면에서만 올립니다.</div>
+    </div>
+  </details>
+
+  <details id="check">
+    <summary><span class="ic">✅</span>⑥ 운영 점검표</summary>
+    <div class="body">
+      <div class="prog" id="prog">0 / 0 완료</div>
+      <div class="bar"><i id="barfill"></i></div>
+
+      <div class="grp">🚀 운영 시작 전</div>
+      <label class="ck"><input type="checkbox" data-id="a1"><span><b>시험 데이터 정리</b><small>주문 확정에서 시험 주문 반려·배달 취소 → 배달 목록의 시험 배달 완료 취소 → 입금 관리의 시험 입금 취소. 대시보드 숫자가 0이면 깨끗한 상태입니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a2"><span><b>단가 확인</b><small>장소 관리 맨 아래 주문 화면 설정에서 큰두부 750g 단가(현재 5,000원)가 맞는지 확인.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a3"><span><b>관리자 연락처 입력</b><small>같은 곳에 연락처를 넣어 두면 "전화로 문의해 주세요" 안내와 카카오톡 안내문에 번호가 함께 나갑니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a4"><span><b>장소 목록 확인</b><small>경로당 39곳·캠핑장 숫자가 맞는지. 빠진 곳은 엑셀에 추가해 다시 올리고, 운영하지 않는 캠핑장은 사용 중지.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a5"><span><b>연락처 없는 장소 확인</b><small>장소 관리의 "연락처 없음" 버튼으로 확인. 링크로는 주문할 수 있으니 번호는 알게 될 때 엑셀로 채워 넣으면 됩니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a6"><span><b>링크 시험 발송</b><small>한 곳에 먼저 보내서 휴대폰에서 열려 주문이 접수대기에 들어오는지 확인하고, 그 링크는 재발급.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a7"><span><b>링크 발송</b><small>장소마다 개별 대화로 보냅니다. 단체방에 올리지 않기. 보낸 곳은 따로 표시해 두면 누락을 막을 수 있습니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a8"><span><b>관리자 계정 확인</b><small>함께 일하는 분이 있으면 관리자로 추가하고, 그 분 구글 계정으로 로그인이 되는지 확인.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a9"><span><b>계정 정보 보관</b><small>Supabase·Netlify·구글 클라우드·깃허브 로그인 계정과 비밀번호를 안전한 곳에 적어 두기(채팅·공개 문서에 올리지 않기).</small></span></label>
+
+      <div class="grp">📅 매일</div>
+      <label class="ck"><input type="checkbox" data-id="d1"><span><b>주문 확정 확인</b><small>메뉴의 빨간 숫자가 0이 될 때까지 확정/반려.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="d2"><span><b>내일 배달 목록 인쇄</b><small>준비할 총 모 수와 주소·요청사항 확인.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="d3"><span><b>배달 후 배달완료 체크</b><small>당일 저녁까지 체크하면 청구 누락이 없습니다.</small></span></label>
+
+      <div class="grp">🗓️ 매주</div>
+      <label class="ck"><input type="checkbox" data-id="w1"><span><b>대시보드 확인</b><small>"지난 미완료" 건이 있으면 배달 목록에서 완료 체크 또는 건너뜀 처리.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="w2"><span><b>주문 없는 장소 확인</b><small>이 달 배달이 없는 장소에 카카오톡으로 주문 안내.</small></span></label>
+
+      <div class="grp">💰 월말·월초</div>
+      <label class="ck"><input type="checkbox" data-id="m1"><span><b>배달완료 누락 점검</b><small>입금 관리 위쪽 노란 경고가 없어야 합니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="m2"><span><b>청구 내역 CSV 저장·발송</b><small>입금 관리 → CSV 저장. 파일은 보관용으로 남겨 두기.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="m3"><span><b>입금 확인 기록</b><small>입금된 장소마다 입금 확인(방법·입금일).</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="m4"><span><b>미수금 안내</b><small>대시보드의 미수금 상위 장소에 연락.</small></span></label>
+
+      <div class="tools" style="margin-top:12px"><button type="button" id="resetCk">점검표 초기화</button></div>
+      <div class="tip">체크 표시는 지금 쓰는 브라우저에만 저장됩니다(다른 기기와 공유되지 않습니다). 매월 쓰려면 월초에 <b>점검표 초기화</b>를 눌러 다시 시작하세요.</div>
+    </div>
+  </details>
+</main>
+
+<script>
+(async function () {
+await Auth.guard();
+const $ = id => document.getElementById(id);
+
+// 모두 펼치기·접기, 인쇄
+$("openAll").onclick = () => document.querySelectorAll("details").forEach(d => d.open = true);
+$("closeAll").onclick = () => document.querySelectorAll("details").forEach(d => d.open = false);
+$("print").onclick = () => { document.querySelectorAll("details").forEach(d => d.open = true); window.print(); };
+
+// 주소에 #check 처럼 붙이면 그 항목을 바로 펼침
+if (location.hash) { const t = document.querySelector(location.hash); if (t && t.tagName === "DETAILS") t.open = true; }
+
+// SQL 복사
+document.querySelectorAll(".cp").forEach(b => b.onclick = async () => {
+  const text = $(b.dataset.cp).textContent;
+  try { await navigator.clipboard.writeText(text); } catch (e) { const a = document.createElement("textarea"); a.value = text; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+  UI.toast("복사했습니다");
+});
+
+// 점검표: 체크 상태를 이 브라우저에 저장
+const KEY = "guide_check_v1";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+const boxes = [...document.querySelectorAll("input[type=checkbox][data-id]")];
+function refresh() {
+  const n = boxes.filter(b => b.checked).length;
+  $("prog").textContent = `${n} / ${boxes.length} 완료`;
+  $("barfill").style.width = (boxes.length ? n / boxes.length * 100 : 0) + "%";
+}
+boxes.forEach(b => {
+  b.checked = !!saved[b.dataset.id];
+  b.onchange = () => {
+    saved[b.dataset.id] = b.checked;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    refresh();
+  };
+});
+$("resetCk").onclick = () => {
+  if (!confirm("점검표의 모든 체크를 지울까요?")) return;
+  boxes.forEach(b => b.checked = false); saved = {};
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  refresh();
+};
+refresh();
+})();
+</script>
+</body>
+</html>

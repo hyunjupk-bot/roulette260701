@@ -36,14 +36,17 @@
 
   function addUserBar(email) {
     var bar = document.createElement("div");
-    bar.style.cssText = "display:flex;justify-content:flex-end;gap:10px;align-items:center;padding:6px 14px;background:#f1eadb;font:13px system-ui,sans-serif;color:#6b675d";
+    bar.style.cssText = "display:flex;justify-content:flex-end;gap:10px;align-items:center;padding:6px 14px;background:#e8efe3;font:13px system-ui,sans-serif;color:#5f6b5c;flex-wrap:wrap";
+    var guide = document.createElement("a");
+    guide.href = "admin-guide.html"; guide.textContent = "📖 사용 설명서";
+    guide.style.cssText = "margin-right:auto;color:#1f4d2a;font-weight:700;text-decoration:none";
     var who = document.createElement("span");
     who.textContent = email;
     var out = document.createElement("button");
     out.textContent = "로그아웃";
-    out.style.cssText = "border:1px solid #c9c2b0;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px";
+    out.style.cssText = "border:1px solid #b9c9b0;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px";
     out.onclick = function () { Auth.logout(); };
-    bar.appendChild(who); bar.appendChild(out);
+    bar.appendChild(guide); bar.appendChild(who); bar.appendChild(out);
     document.body.insertBefore(bar, document.body.firstChild);
   }
 
