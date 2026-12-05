@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>관리자 로그인 - 산내면 콩두부</title>
+<title>관리자 로그인 - 산내손두부</title>
 <style>
-  :root{--bg:#f4f1ea;--ink:#2b2a26;--muted:#6b675d;--main:#b5651d;--dark:#8a4a12;--line:#e3dccb}
+  :root{--bg:#f3f6ee;--ink:#2b2a26;--muted:#6b675d;--main:#2f7a3f;--dark:#1f4d2a;--line:#d9e3d1}
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.5}
   .box{width:min(92vw,400px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 22px;text-align:center}
@@ -20,8 +20,8 @@
 </head>
 <body>
 <main class="box">
-  <div style="font-size:44px">🫘</div>
-  <h1>산내면 콩두부 관리자</h1>
+  <div style="font-family:'Black Han Sans',system-ui,sans-serif;font-size:2.6rem;line-height:1.1;color:var(--dark)">산내손두부</div>
+  <h1>관리자 로그인</h1>
   <p>등록된 관리자 구글 계정으로 로그인해 주세요.</p>
   <button id="go" type="button">
     <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
@@ -31,6 +31,9 @@
   <a href="index.html">← 주문 화면으로</a>
 </main>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js" data-public></script>

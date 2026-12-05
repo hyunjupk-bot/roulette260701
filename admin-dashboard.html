@@ -3,16 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>현황 대시보드 - 산내면 콩두부</title>
+<title>현황 대시보드 - 산내손두부</title>
 <style>
-  :root{--bg:#f4f1ea;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#b5651d;--dark:#8a4a12;--line:#e3dccb;--ok:#2e7d4f;--warn:#b3261e;--blue:#2a6f97;--gold:#c58b2a}
+  :root{--bg:#f3f6ee;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#2f7a3f;--dark:#1f4d2a;--line:#d9e3d1;--ok:#2e7d4f;--warn:#b3261e;--blue:#2a6f97;--gold:#c58b2a}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.45}
   header{background:var(--dark);color:#fff;padding:14px 16px;text-align:center}
   header h1{margin:0;font-size:1.3rem}
-  nav{display:flex;gap:6px;max-width:760px;margin:0 auto;padding:10px 16px 0;font-size:.72rem}
-  nav a{flex:1;text-align:center;white-space:nowrap;padding:8px 1px;border-radius:8px;color:var(--muted);text-decoration:none;background:#e8e0cc}
-  nav a.on{background:var(--dark);color:#fff;font-weight:700}
   main{max-width:760px;margin:0 auto;padding:14px 16px 40px}
   .monthbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
   .monthbar button{width:48px;height:48px;font-size:1.4rem;border:none;border-radius:10px;background:var(--main);color:#fff;cursor:pointer}
@@ -44,12 +41,13 @@
   .row .r.red{color:var(--warn)}
   .link{display:block;margin-top:10px;text-align:center;font-size:.9rem;color:var(--dark);font-weight:700;text-decoration:none}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips span{padding:6px 10px;background:#fff3e3;border:1px solid var(--line);border-radius:16px;font-size:.85rem}
+  .chips span{padding:6px 10px;background:#e9f3e4;border:1px solid var(--line);border-radius:16px;font-size:.85rem}
   .empty{text-align:center;color:var(--muted);padding:12px 0;font-size:.9rem}
   .note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px}
   .alert{display:block;margin-bottom:10px;padding:11px 14px;border-radius:12px;background:#fff4d6;color:#8a5a00;text-decoration:none;font-weight:700;font-size:.9rem}
   .errbox{padding:12px;border-radius:10px;background:#fdecea;color:var(--warn);margin-bottom:10px}
 </style>
+<link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
@@ -57,13 +55,13 @@
 </head>
 <body>
 <header><h1>📊 현황 대시보드</h1></header>
-<nav>
-  <a href="admin-orders.html">주문 확정</a>
-  <a href="admin-order.html">대리 주문</a>
-  <a href="admin-delivery.html">배달 목록</a>
-  <a class="on" href="admin-dashboard.html">대시보드</a>
-  <a href="admin-payment.html">입금 관리</a>
-  <a href="admin-places.html">장소 관리</a>
+<nav class="mainnav" aria-label="관리자 메뉴">
+  <a href="admin-orders.html"><span class="ic">✅</span>주문 확정</a>
+  <a href="admin-order.html"><span class="ic">📞</span>대리 주문</a>
+  <a href="admin-delivery.html"><span class="ic">🚚</span>배달 목록</a>
+  <a class="on" aria-current="page" href="admin-dashboard.html"><span class="ic">📊</span>대시보드</a>
+  <a href="admin-payment.html"><span class="ic">💰</span>입금 관리</a>
+  <a href="admin-places.html"><span class="ic">📍</span>장소 관리</a>
 </nav>
 
 <main>

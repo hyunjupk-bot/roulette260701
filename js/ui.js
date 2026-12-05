@@ -39,5 +39,15 @@
   // 서버 오류 문구를 사용자가 읽을 수 있게 정리
   function errText(e) { return (e && e.message) ? e.message : "오류가 발생했습니다. 잠시 후 다시 시도해 주세요."; }
 
-  window.UI = { $: function (id) { return document.getElementById(id); }, el: el, iso: iso, md: md, won: won, ago: ago, schedule: schedule, toast: toast, errText: errText, DOW: DOW, WD: WD };
+  // 메뉴의 '주문 확정' 옆에 접수대기 건수 표시
+  function navBadge(sb) {
+    var a = document.querySelector('nav.mainnav a[href="admin-orders.html"]');
+    if (!a) return;
+    sb.from("orders").select("id", { count: "exact", head: true }).eq("status", "접수대기").then(function (r) {
+      var old = a.querySelector(".badge"); if (old) old.remove();
+      if (r && r.count > 0) a.appendChild(el("span", { className: "badge", title: "확정 대기 주문" }, String(r.count > 99 ? "99+" : r.count)));
+    });
+  }
+
+  window.UI = { navBadge: navBadge, $: function (id) { return document.getElementById(id); }, el: el, iso: iso, md: md, won: won, ago: ago, schedule: schedule, toast: toast, errText: errText, DOW: DOW, WD: WD };
 })();

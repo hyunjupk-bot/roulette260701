@@ -3,16 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>대리 주문 입력 - 산내면 콩두부</title>
+<title>대리 주문 입력 - 산내손두부</title>
 <style>
-  :root{--bg:#f4f1ea;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#b5651d;--dark:#8a4a12;--line:#e3dccb;--ok:#2e7d4f;--okbg:#e6f4ec}
+  :root{--bg:#f3f6ee;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#2f7a3f;--dark:#1f4d2a;--line:#d9e3d1;--ok:#2e7d4f;--okbg:#e6f4ec}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.45}
   header{background:var(--dark);color:#fff;padding:14px 16px;text-align:center}
   header h1{margin:0;font-size:1.3rem}
-  nav{display:flex;gap:6px;max-width:760px;margin:0 auto;padding:10px 16px 0;font-size:.72rem}
-  nav a{flex:1;text-align:center;white-space:nowrap;padding:8px 1px;border-radius:8px;color:var(--muted);text-decoration:none;background:#e8e0cc}
-  nav a.on{background:var(--dark);color:#fff;font-weight:700}
   main{max-width:760px;margin:0 auto;padding:14px 16px 40px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
   .card h2{margin:0 0 10px;font-size:1.05rem}
@@ -21,11 +18,11 @@
   input:focus,select:focus{outline:none;border-color:var(--main)}
   .seg{display:flex;gap:6px;flex-wrap:wrap}
   .seg button{flex:1;min-width:70px;padding:12px 6px;font-size:.95rem;border:2px solid var(--line);background:#fff;border-radius:10px;cursor:pointer}
-  .seg button.on{border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--dark)}
+  .seg button.on{border-color:var(--main);background:#e9f3e4;font-weight:700;color:var(--dark)}
   .results{margin-top:6px;border:1px solid var(--line);border-radius:10px;max-height:210px;overflow:auto}
   .results button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px;border:none;border-bottom:1px solid var(--line);background:#fff;font-size:.95rem;cursor:pointer}
   .results button:last-child{border:none}
-  .results button:hover{background:#fff3e3}
+  .results button:hover{background:#e9f3e4}
   .results small{color:var(--muted)}
   .picked{display:flex;justify-content:space-between;align-items:center;background:var(--okbg);border:1px solid #b9dfc9;border-radius:10px;padding:12px;margin-top:8px}
   .picked button{border:none;background:none;color:var(--muted);font-size:.85rem;cursor:pointer;text-decoration:underline}
@@ -39,7 +36,7 @@
   .days{display:flex;gap:6px}
   .days label{flex:1;text-align:center;padding:11px 0;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
   .days input{display:none}
-  .days label:has(input:checked){border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--dark)}
+  .days label:has(input:checked){border-color:var(--main);background:#e9f3e4;font-weight:700;color:var(--dark)}
   .hide{display:none}
   .submit{width:100%;padding:17px;font-size:1.15rem;font-weight:700;background:var(--dark);color:#fff;border:none;border-radius:12px;cursor:pointer}
   .submit:disabled{background:#c9c2b0;cursor:not-allowed}
@@ -51,6 +48,7 @@
   .empty{color:var(--muted);text-align:center;padding:10px 0;font-size:.9rem}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
+<link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
@@ -58,13 +56,13 @@
 </head>
 <body>
 <header><h1>📞 대리 주문 입력</h1></header>
-<nav>
-  <a href="admin-orders.html">주문 확정</a>
-  <a class="on" href="admin-order.html">대리 주문</a>
-  <a href="admin-delivery.html">배달 목록</a>
-  <a href="admin-dashboard.html">대시보드</a>
-  <a href="admin-payment.html">입금 관리</a>
-  <a href="admin-places.html">장소 관리</a>
+<nav class="mainnav" aria-label="관리자 메뉴">
+  <a href="admin-orders.html"><span class="ic">✅</span>주문 확정</a>
+  <a class="on" aria-current="page" href="admin-order.html"><span class="ic">📞</span>대리 주문</a>
+  <a href="admin-delivery.html"><span class="ic">🚚</span>배달 목록</a>
+  <a href="admin-dashboard.html"><span class="ic">📊</span>대시보드</a>
+  <a href="admin-payment.html"><span class="ic">💰</span>입금 관리</a>
+  <a href="admin-places.html"><span class="ic">📍</span>장소 관리</a>
 </nav>
 
 <main>

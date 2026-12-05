@@ -3,16 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>장소 관리 - 산내면 콩두부</title>
+<title>장소 관리 - 산내손두부</title>
 <style>
-  :root{--bg:#f4f1ea;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#b5651d;--dark:#8a4a12;--line:#e3dccb;--ok:#2e7d4f;--okbg:#e6f4ec;--warn:#b3261e;--warnbg:#fdecea;--amber:#8a5a00;--amberbg:#fff4d6}
+  :root{--bg:#f3f6ee;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#2f7a3f;--dark:#1f4d2a;--line:#d9e3d1;--ok:#2e7d4f;--okbg:#e6f4ec;--warn:#b3261e;--warnbg:#fdecea;--amber:#8a5a00;--amberbg:#fff4d6}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.45}
   header{background:var(--dark);color:#fff;padding:14px 16px;text-align:center}
   header h1{margin:0;font-size:1.3rem}
-  nav{display:flex;gap:6px;max-width:760px;margin:0 auto;padding:10px 16px 0;font-size:.72rem}
-  nav a{flex:1;text-align:center;white-space:nowrap;padding:8px 1px;border-radius:8px;color:var(--muted);text-decoration:none;background:#e8e0cc}
-  nav a.on{background:var(--dark);color:#fff;font-weight:700}
   main{max-width:760px;margin:0 auto;padding:14px 16px 40px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
   .card h2{margin:0 0 6px;font-size:1.05rem}
@@ -21,19 +18,19 @@
   .btn.pri{background:var(--dark);border-color:var(--dark);color:#fff}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 12px;text-align:center;background:#fbf9f3;cursor:pointer}
-  .drop.over{border-color:var(--main);background:#fff3e3}
+  .drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 12px;text-align:center;background:#f6faf2;cursor:pointer}
+  .drop.over{border-color:var(--main);background:#e9f3e4}
   .drop b{display:block;margin-bottom:2px}
   .drop small{color:var(--muted)}
   input[type=file]{display:none}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-  .chip{padding:5px 10px;border-radius:14px;background:#f1eadb;font-size:.85rem}
+  .chip{padding:5px 10px;border-radius:14px;background:#e8efe3;font-size:.85rem}
   .chip.ok{background:var(--okbg);color:var(--ok)} .chip.warn{background:var(--amberbg);color:var(--amber)} .chip.err{background:var(--warnbg);color:var(--warn)}
   .tblwrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
   table{width:100%;min-width:640px;border-collapse:collapse;font-size:.85rem}
   th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   td:nth-child(2),td:nth-child(3),td:nth-child(5){white-space:nowrap}
-  th{position:sticky;top:0;background:#f1eadb;font-size:.78rem;white-space:nowrap}
+  th{position:sticky;top:0;background:#e8efe3;font-size:.78rem;white-space:nowrap}
   td.st{white-space:nowrap}
   .tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:.72rem;font-weight:700}
   .tag.new{background:var(--okbg);color:var(--ok)} .tag.upd{background:#e6eefc;color:#2a4a8a} .tag.err{background:var(--warnbg);color:var(--warn)} .tag.skip{background:#eee;color:#777}
@@ -42,7 +39,7 @@
   .search{width:100%;padding:11px;font-size:1rem;border:2px solid var(--line);border-radius:10px;margin:8px 0}
   .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
   .tools button{padding:8px 13px;border:2px solid var(--line);border-radius:18px;background:#fff;font-size:.88rem;cursor:pointer}
-  .tools button.on{border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--dark)}
+  .tools button.on{border-color:var(--main);background:#e9f3e4;font-weight:700;color:var(--dark)}
   .pl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
   .acts{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}
   .acts button{padding:7px 11px;font-size:.82rem;border:1px solid var(--main);background:#fff;color:var(--dark);border-radius:8px;cursor:pointer;font-weight:700}
@@ -58,9 +55,10 @@
   .sw{flex:none;padding:7px 11px;font-size:.8rem;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}
   .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.9rem}
   .msg.ok{background:var(--okbg);color:var(--ok)} .msg.err{background:var(--warnbg);color:var(--warn)}
-  .bar{height:8px;background:#e3dccb;border-radius:5px;overflow:hidden;margin-top:10px}
+  .bar{height:8px;background:#d9e3d1;border-radius:5px;overflow:hidden;margin-top:10px}
   .bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .15s}
 </style>
+<link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
@@ -68,13 +66,13 @@
 </head>
 <body>
 <header><h1>📍 장소 관리</h1></header>
-<nav>
-  <a href="admin-orders.html">주문 확정</a>
-  <a href="admin-order.html">대리 주문</a>
-  <a href="admin-delivery.html">배달 목록</a>
-  <a href="admin-dashboard.html">대시보드</a>
-  <a href="admin-payment.html">입금 관리</a>
-  <a class="on" href="admin-places.html">장소 관리</a>
+<nav class="mainnav" aria-label="관리자 메뉴">
+  <a href="admin-orders.html"><span class="ic">✅</span>주문 확정</a>
+  <a href="admin-order.html"><span class="ic">📞</span>대리 주문</a>
+  <a href="admin-delivery.html"><span class="ic">🚚</span>배달 목록</a>
+  <a href="admin-dashboard.html"><span class="ic">📊</span>대시보드</a>
+  <a href="admin-payment.html"><span class="ic">💰</span>입금 관리</a>
+  <a class="on" aria-current="page" href="admin-places.html"><span class="ic">📍</span>장소 관리</a>
 </nav>
 
 <main>
@@ -128,7 +126,7 @@
     <h2>주문 화면 설정</h2>
     <p class="d">주문 화면에 표시되는 단가와 "전화로 문의해 주세요" 안내의 연락처입니다.</p>
     <div class="set">
-      <div><label for="setPrice">콩두부 750g 단가 (원/모)</label><input id="setPrice" type="text" inputmode="numeric"></div>
+      <div><label for="setPrice">큰두부 750g 단가 (원/모)</label><input id="setPrice" type="text" inputmode="numeric"></div>
       <div><label for="setPhone">관리자 연락처 (안내용)</label><input id="setPhone" type="tel" placeholder="054-000-0000"></div>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="setSave" type="button">설정 저장</button></div>
@@ -372,15 +370,15 @@ async function copyText(t){
 }
 const linkOf = p => location.origin + location.pathname.replace(/[^/]*$/,'') + 'index.html?k=' + p.order_token;
 function messageOf(p){
-  return ['[산내면 콩두부 주문 안내]', p.name+' 담당자님, 안녕하세요.',
-    '콩두부(750g) 주문은 아래 링크를 눌러 수량과 받으실 날짜만 선택하시면 됩니다.', linkOf(p),
+  return ['[산내손두부 주문 안내]', p.name+' 담당자님, 안녕하세요.',
+    '큰두부(750g) 주문은 아래 링크를 눌러 수량과 받으실 날짜만 선택하시면 됩니다.', linkOf(p),
     '※ 이 링크는 '+p.name+' 전용입니다. 다른 분께는 전달하지 말아 주세요.'
     + (adminPhone ? '\n문의: '+adminPhone : '')].join('\n');
 }
 async function shareMsg(p){
   const text = messageOf(p);
   if (navigator.share){
-    try{ await navigator.share({title:'산내면 콩두부 주문', text}); return; }
+    try{ await navigator.share({title:'산내손두부 주문', text}); return; }
     catch(e){ if (e && e.name==='AbortError') return; }
   }
   await copyText(text); toast('안내문을 복사했습니다. 카카오톡에 붙여넣어 보내세요.');

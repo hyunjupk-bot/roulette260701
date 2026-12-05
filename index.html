@@ -3,28 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>산내면 콩두부 주문</title>
+<title>산내손두부 주문</title>
 <style>
   :root{
-    --bg:#faf6ee; --card:#fff; --ink:#2b2a26; --muted:#6b675d;
-    --main:#b5651d; --main-dark:#8a4a12; --line:#e3dccb; --ok:#2e7d4f; --warn:#b3261e; --amber:#8a5a00; --amberbg:#fff4d6;
+    --bg:#f5f8f1; --card:#fff; --ink:#2b2a26; --muted:#6b675d;
+    --main:#2f7a3f; --main-dark:#1f4d2a; --line:#d9e3d1; --ok:#2e7d4f; --warn:#b3261e; --amber:#8a5a00; --amberbg:#fff4d6;
     font-size:18px;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.5}
-  header{background:var(--main);color:#fff;padding:18px 16px;text-align:center}
-  header h1{margin:0;font-size:1.5rem}
-  header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
-  nav{display:flex;gap:6px;max-width:640px;margin:0 auto;padding:10px 16px 0;font-size:.85rem}
-  nav a{flex:1;text-align:center;padding:8px 4px;border-radius:8px;color:var(--muted);text-decoration:none;background:#efe7d3}
-  nav a.on{background:var(--main-dark);color:#fff;font-weight:700}
   main{max-width:640px;margin:0 auto;padding:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
   .card h2{margin:0 0 10px;font-size:1.1rem}
   .step{display:inline-block;background:var(--main);color:#fff;border-radius:50%;width:1.6em;height:1.6em;text-align:center;line-height:1.6em;font-size:.85rem;margin-right:6px}
   .seg{display:flex;gap:8px}
   .seg button{flex:1;padding:14px 8px;font-size:1rem;border:2px solid var(--line);background:#fff;border-radius:10px;cursor:pointer}
-  .seg button.on{border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--main-dark)}
+  .seg button.on{border-color:var(--main);background:#e9f3e4;font-weight:700;color:var(--main-dark)}
   select,input[type=text],input[type=tel],input[type=date]{width:100%;padding:14px;font-size:1rem;border:2px solid var(--line);border-radius:10px;background:#fff}
   label.f{display:block;margin:10px 0 4px;font-size:.9rem;color:var(--muted)}
   .qty{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0}
@@ -36,7 +30,7 @@
   .days{display:flex;gap:6px;flex-wrap:wrap}
   .days label{flex:1;min-width:2.6em;text-align:center;padding:12px 0;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
   .days input{display:none}
-  .days label:has(input:checked){border-color:var(--main);background:#fff3e3;font-weight:700;color:var(--main-dark)}
+  .days label:has(input:checked){border-color:var(--main);background:#e9f3e4;font-weight:700;color:var(--main-dark)}
   .submit{width:100%;padding:18px;font-size:1.2rem;font-weight:700;background:var(--main-dark);color:#fff;border:none;border-radius:12px;cursor:pointer}
   .submit:disabled{background:#c9c2b0;cursor:not-allowed}
   .btn2{padding:12px 16px;font-size:1rem;font-weight:700;border:2px solid var(--main);background:#fff;color:var(--main-dark);border-radius:10px;cursor:pointer;width:100%}
@@ -48,7 +42,7 @@
   .done dt{color:var(--muted);font-size:.85rem;margin-top:8px}
   .done dd{margin:0;font-weight:700}
   .note{font-size:.8rem;color:var(--muted);text-align:center;margin-top:10px}
-  .place{background:#fff3e3;border:2px solid var(--main);border-radius:12px;padding:14px;text-align:center}
+  .place{background:#e9f3e4;border:2px solid var(--main);border-radius:12px;padding:14px;text-align:center}
   .place b{display:block;font-size:1.4rem;color:var(--main-dark)}
   .place small{color:var(--muted)}
   .box{padding:12px 14px;border-radius:10px;font-size:.95rem;margin-top:10px}
@@ -60,20 +54,38 @@
   .st{font-size:.78rem;padding:2px 8px;border-radius:6px;background:#eee;font-weight:700;white-space:nowrap}
   .st.w{background:var(--amberbg);color:var(--amber)} .st.o{background:#e6f4ec;color:var(--ok)} .st.x{background:#fdecea;color:var(--warn)}
   .opt{color:var(--muted);font-size:.8rem;font-weight:400}
+  /* 상표 라벨(산내손두부 큰두부 750g)을 옮긴 머리말 */
+  .hero{background:#fff;border-top:8px solid var(--main-dark);border-bottom:2px solid var(--main-dark);padding:12px 16px 14px}
+  .hero .in{max-width:640px;margin:0 auto}
+  .hero .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--main-dark);font-size:.8rem}
+  .hero h1{margin:4px 0 8px;font-family:"Black Han Sans","Noto Sans KR",system-ui,sans-serif;font-weight:900;font-size:clamp(2.6rem,16vw,4rem);line-height:1.05;letter-spacing:-.02em;color:var(--main-dark)}
+  .hero .prod{display:flex;justify-content:space-between;align-items:center;background:var(--main-dark);color:#fff;font-weight:900;font-size:1.45rem;padding:7px 14px;border-radius:3px}
+  .hero .tag{margin-top:7px;background:#f3d46b;color:#1d1d1d;font-weight:800;font-size:.9rem;text-align:center;padding:7px 6px;border-radius:3px}
+  .hero .sub{margin:8px 0 0;text-align:center;font-weight:700;color:var(--main-dark);font-size:.95rem}
+  .foot{background:#1d1d1d;color:#fff;text-align:center;font-size:.78rem;line-height:1.6;padding:14px 16px;margin-top:24px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js" data-public></script>
 </head>
 <body>
-<header>
-  <h1>🫘 산내면 콩두부 주문</h1>
-  <p>경로당 · 캠핑장 전용 주문서</p>
+<header class="hero">
+  <div class="in">
+    <div class="top"><span>🌱 산내면 직접 농사지은 콩</span><span>오늘 아침 만든 두부</span></div>
+    <h1>산내손두부</h1>
+    <div class="prod"><span>큰두부</span><span>750g</span></div>
+    <div class="tag">보통 두부의 2배 · 콩 농부가 직접 만들었어요</div>
+    <p class="sub">경로당 · 캠핑장 전용 주문서</p>
+  </div>
 </header>
-<nav>
-  <a class="on" href="index.html">주문하기</a>
-  <a href="#mine" id="navMine">내 주문 확인</a>
-  <a href="admin-order.html">관리자</a>
+<nav class="mainnav pub" aria-label="메뉴">
+  <a class="on" href="index.html" aria-current="page"><span class="ic">🛒</span>주문하기</a>
+  <a href="#mine" id="navMine"><span class="ic">📋</span>내 주문 확인</a>
+  <a href="admin-order.html"><span class="ic">🔑</span>관리자</a>
 </nav>
 
 <main>
@@ -117,7 +129,7 @@
           <output id="qty">0<small> 모</small></output>
           <button type="button" id="plus" aria-label="늘리기">+</button>
         </div>
-        <div class="sum"><span>콩두부(750g) 단가</span><span id="unit"></span></div>
+        <div class="sum"><span>큰두부(750g) 단가</span><span id="unit"></span></div>
         <div class="sum total"><span>합계</span><span id="total">0원</span></div>
       </section>
 
@@ -178,6 +190,8 @@
     <div id="mineList"></div>
   </section>
 </main>
+
+<footer class="foot">산내청 · 농부 박영상 · 산내면 단석로 688<br>즉석판매제조업 제2026-0848112호</footer>
 
 <script>
 (async function () {
