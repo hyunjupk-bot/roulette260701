@@ -320,11 +320,22 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- 화면에 필요한 공개 설정(단가, 관리자 연락처)
+-- 일반 주소(index.html)에서 '장소 선택 + 등록된 연락처'로 주문하는 방식을 허용할지 (관리자 화면에서 켜고 끔)
+-- 카카오톡 전용 링크가 자리 잡은 뒤에는 끄는 것을 권장: 연락처를 무작위로 대입해 맞히는 시도를 원천 차단합니다.
+insert into settings(key, value) values ('phone_order_enabled', 'true') on conflict (key) do nothing;
+
+create or replace function _phone_order_enabled() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select value from settings where key = 'phone_order_enabled'), 'true') <> 'false';
+$$;
+
+drop function if exists public_info();
 create or replace function public_info()
-returns table(unit_price int, contact_phone text)
+returns table(unit_price int, contact_phone text, phone_order boolean)
 language sql stable security definer set search_path = public as $$
   select (select value::int from settings where key = 'unit_price'),
-         (select nullif(value, '') from settings where key = 'contact_phone');
+         (select nullif(value, '') from settings where key = 'contact_phone'),
+         _phone_order_enabled();
 $$;
 
 -- 전용 링크 코드로 장소 찾기
@@ -386,6 +397,9 @@ create or replace function submit_order(
 language plpgsql security definer set search_path = public as $$
 declare pl places%rowtype;
 begin
+  if not _phone_order_enabled() then
+    raise exception '이 주소에서는 주문할 수 없습니다. 카카오톡으로 받은 주문 링크를 눌러 주문하시거나 관리자에게 전화로 문의해 주세요.';
+  end if;
   select * into pl from places where id = p_place and active;
   if not found then raise exception '장소를 찾을 수 없습니다'; end if;
   if digits(pl.phone) = '' then
@@ -432,6 +446,9 @@ returns table(order_id uuid, created_at timestamptz, qty int, mode text,
               status text, delivery_date date, delivery_status text)
 language plpgsql stable security definer set search_path = public as $$
 begin
+  if not _phone_order_enabled() then
+    raise exception '이 주소에서는 조회할 수 없습니다. 카카오톡으로 받은 주문 링크로 접속해 주세요.';
+  end if;
   if not exists (select 1 from places where id = p_place and active
                  and digits(phone) <> '' and digits(phone) = digits(p_phone)) then
     raise exception '등록된 연락처와 일치하지 않습니다';
@@ -484,9 +501,19 @@ begin
   end loop;
 end $$;
 
+-- 앞으로 만들어지는 표·함수가 비로그인(anon)에게 자동으로 열리지 않도록 기본 권한도 정리
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
+-- (참고) 함수는 만들면 기본으로 모두에게 실행 권한이 생기는 것이 PostgreSQL 의 규칙입니다. 이 스크립트를 실행할 때마다
+--  아래 revoke 가 모든 함수의 권한을 다시 회수하므로, 새 함수를 SQL 로 직접 만들었다면 이 스크립트를 한 번 더 실행하세요.
+
 -- 기본 권한 정리: 비로그인(anon)은 테이블 접근 불가, 필요한 함수만 허용
 revoke all on all tables in schema public from anon;
-revoke all on all functions in schema public from public, anon;
+-- 모든 함수의 실행 권한을 먼저 전부 회수한 뒤, 필요한 것만 아래에서 다시 허용합니다.
+-- (내부용 함수 _insert_order, _extend_order, _orders_of, _repeat_dates, digits 등은 아무에게도 열지 않음:
+--  이 함수들은 보안 규칙을 건너뛰고 동작하므로 로그인한 일반 사용자도 직접 호출하면 안 됩니다)
+revoke all on all functions in schema public from public, anon, authenticated;
 grant execute on function public_places()                          to anon, authenticated;
 grant execute on function public_info()                            to anon, authenticated;
 grant execute on function place_by_token(text)                     to anon, authenticated;

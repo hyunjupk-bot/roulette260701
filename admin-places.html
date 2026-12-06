@@ -55,6 +55,9 @@
   .acts button.g{border-color:var(--line);color:var(--muted);font-weight:400}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 20px;border-radius:26px;font-weight:700;box-shadow:0 4px 14px #0004;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center;z-index:9}
   .toast.show{opacity:1}
+  .saverow2{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fbfdf9}
+  .saverow2 input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--main)}
+  .saverow2 small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
   .set{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .set label{font-size:.85rem;color:var(--muted)}
   .set input{width:100%;padding:11px;font-size:1rem;border:2px solid var(--line);border-radius:10px;margin-top:3px}
@@ -69,10 +72,10 @@
 </style>
 <link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="js/vendor/supabase.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/ui.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/vendor/xlsx.full.min.js"></script>
 </head>
 <body>
 <header><h1>📍 장소 관리</h1></header>
@@ -139,6 +142,7 @@
       <div><label for="setPrice">큰두부 750g 단가 (원/모)</label><input id="setPrice" type="text" inputmode="numeric"></div>
       <div><label for="setPhone">관리자 연락처 (안내용)</label><input id="setPhone" type="tel" placeholder="054-000-0000"></div>
     </div>
+    <label class="saverow2"><input type="checkbox" id="setPhoneOrder"><span><b>일반 주소에서 연락처로 주문 허용</b><small>끄면 카카오톡 전용 링크로만 주문할 수 있고, 연락처를 무작위로 대입하는 시도도 원천 차단됩니다. 링크를 모든 장소에 보낸 뒤에는 <b>끄는 것을 권장</b>합니다.</small></span></label>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="setSave" type="button">설정 저장</button></div>
     <div class="msg hide" id="setMsg"></div>
   </section>
@@ -396,15 +400,15 @@ async function shareMsg(p){
 
 /* ---------- 주문 화면 설정 (단가·연락처) ---------- */
 async function loadSettings(){
-  const { data } = await sb.from('settings').select('key,value').in('key',['unit_price','contact_phone']);
+  const { data } = await sb.from('settings').select('key,value').in('key',['unit_price','contact_phone','phone_order_enabled']);
   const m = Object.fromEntries((data||[]).map(r=>[r.key,r.value]));
-  $('setPrice').value = m.unit_price || ''; $('setPhone').value = m.contact_phone || ''; adminPhone = m.contact_phone || '';
+  $('setPrice').value = m.unit_price || ''; $('setPhone').value = m.contact_phone || ''; adminPhone = m.contact_phone || ''; $('setPhoneOrder').checked = (m.phone_order_enabled || 'true') !== 'false';
 }
 $('setSave').onclick = async () => {
   const price = parseInt($('setPrice').value.replace(/\D/g,''),10), msg=$('setMsg');
   if (!(price>=100 && price<=1000000)){ msg.className='msg err'; msg.textContent='단가는 100원 이상의 숫자로 입력해 주세요.'; return; }
   const phone = $('setPhone').value.trim().slice(0,30);
-  const { error } = await sb.from('settings').upsert([{key:'unit_price',value:String(price)},{key:'contact_phone',value:phone}], {onConflict:'key'});
+  const { error } = await sb.from('settings').upsert([{key:'unit_price',value:String(price)},{key:'contact_phone',value:phone},{key:'phone_order_enabled',value:$('setPhoneOrder').checked?'true':'false'}], {onConflict:'key'});
   if (error){ msg.className='msg err'; msg.textContent='저장하지 못했습니다: '+error.message; return; }
   adminPhone = phone; $('setPrice').value = String(price);
   msg.className='msg ok'; msg.textContent='저장했습니다. 주문 화면에 바로 반영됩니다.';

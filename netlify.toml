@@ -8,3 +8,9 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    # 개인 업무용 사이트이므로 검색엔진에 노출하지 않음
+    X-Robots-Tag = "noindex, nofollow"
+    # 스크립트는 이 사이트의 파일만, 서버 통신은 이 사이트와 Supabase 프로젝트로만 허용
+    # (화면에 이상이 생기면 이 줄만 지우고 알려주세요)
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ttvhzchyldcbtnhjyygp.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

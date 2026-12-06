@@ -53,7 +53,7 @@
 </style>
 <link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="js/vendor/supabase.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/ui.js"></script>
 </head>
@@ -157,7 +157,7 @@ let src="전화", mode="once", place=null, qty=0, busy=false, saveTouched=false;
     sb.from("places").select("id,type,name,phone,contact_name").eq("active",true).order("type").order("sort_order").order("name").limit(500),
     sb.from("settings").select("value").eq("key","unit_price").maybeSingle()
   ]);
-  if (pl.error) { $("results").innerHTML = '<div class="empty">장소를 불러오지 못했습니다: '+errText(pl.error)+'</div>'; }
+  if (pl.error) { $("results").innerHTML = ""; $("results").appendChild(el("div",{className:"empty"},"장소를 불러오지 못했습니다: "+errText(pl.error))); }
   else PLACES = pl.data || [];
   if (st.data && Number(st.data.value) > 0) UNIT_PRICE = Number(st.data.value);
 }

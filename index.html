@@ -30,6 +30,8 @@
   .days{display:flex;gap:6px;flex-wrap:wrap}
   .days label{flex:1;min-width:2.6em;text-align:center;padding:12px 0;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
   .days input{display:none}
+  /* 두 규칙은 일부러 나눔: :has 를 모르는 브라우저는 쉼표로 묶인 규칙 전체를 버리기 때문 */
+  .days label.sel{border-color:var(--main);background:#e9f3e4;font-weight:700;color:var(--main-dark)}
   .days label:has(input:checked){border-color:var(--main);background:#e9f3e4;font-weight:700;color:var(--main-dark)}
   .submit{width:100%;padding:18px;font-size:1.2rem;font-weight:700;background:var(--main-dark);color:#fff;border:none;border-radius:12px;cursor:pointer}
   .submit:disabled{background:#c9c2b0;cursor:not-allowed}
@@ -69,7 +71,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="js/vendor/supabase.js"></script>
 <script src="js/auth.js" data-public></script>
 </head>
 <body>
@@ -202,7 +204,7 @@
   const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const msg = e => (e && e.message) ? e.message.replace(/^.*?:\s*(?=[가-힣])/, "") : "오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
 
-  let unitPrice = 5000, adminPhone = null;
+  let unitPrice = 5000, adminPhone = null, phoneOrder = true;
   let token = null, lockedPlace = null;      // 전용 링크 모드
   let places = [], type = "경로당", mode = "once", qty = 0, busy = false;
 
@@ -210,7 +212,7 @@
   try {
     const r = await sb.rpc("public_info");
     const row = r.data && r.data[0];
-    if (row) { if (row.unit_price) unitPrice = row.unit_price; adminPhone = row.contact_phone || null; }
+    if (row) { if (row.unit_price) unitPrice = row.unit_price; adminPhone = row.contact_phone || null; if (row.phone_order === false) phoneOrder = false; }
   } catch (e) { /* 기본값 사용 */ }
   $("unit").textContent = won(unitPrice) + " / 모";
   const callText = () => "관리자에게 전화로 문의해 주세요." + (adminPhone ? " (" + adminPhone + ")" : "");
@@ -232,6 +234,13 @@
     $("lockedName").textContent = lockedPlace.name;
     $("h1").textContent = "주문 장소";
     $("mineHint").textContent = lockedPlace.name + "의 최근 주문과 배달 상태를 볼 수 있습니다.";
+  } else if (!phoneOrder) {
+    // 일반 주소 주문을 끈 상태: 전용 링크로만 주문 가능 (쓸 수 없는 '내 주문 확인' 메뉴도 숨김)
+    $("navMine").style.display = "none"; document.querySelector("nav.mainnav.pub").style.gridTemplateColumns = "repeat(2,1fr)";
+    $("boot").classList.add("hide");
+    const f = $("fatal"); f.className = "box amber";
+    f.textContent = (linkProblem ? linkProblem + " " : "") + "주문은 카카오톡으로 받은 전용 주문 링크로만 받고 있습니다. 링크를 다시 받으시려면 관리자에게 전화로 문의해 주세요." + (adminPhone ? " (" + adminPhone + ")" : "");
+    return;
   } else {
     const r = await sb.rpc("public_places");
     if (r.error) { $("boot").classList.add("hide"); const f = $("fatal"); f.textContent = "장소 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요."; f.classList.remove("hide"); return; }
@@ -293,7 +302,7 @@
   $("plus").onclick = () => { qty = Math.min(qty + 1, 200); render(); };
   $("minus").onclick = () => { qty = Math.max(qty - 1, 0); render(); };
   ["place", "tel", "date", "startDate"].forEach(id => $(id).addEventListener("input", () => { if (id === "place") refresh(); else check(); }));
-  document.querySelectorAll("input[name=dow]").forEach(r => r.addEventListener("change", check));
+  document.querySelectorAll("input[name=dow]").forEach(r => r.addEventListener("change", () => { document.querySelectorAll(".days label").forEach(l => l.classList.toggle("sel", l.querySelector("input").checked)); check(); }));
   if (!token) fillPlaces();
   render();
 
