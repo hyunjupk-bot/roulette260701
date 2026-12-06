@@ -48,6 +48,20 @@
   .ext select{flex:1;padding:10px;font-size:.95rem;border:2px solid var(--line);border-radius:9px;background:#fff}
   .ext button{flex:none;padding:10px 16px;font-size:.95rem;font-weight:700;border:2px solid var(--main);background:#fff;color:var(--dark);border-radius:9px;cursor:pointer}
   .ext button:disabled{opacity:.5;cursor:wait}
+  .amend{margin-top:10px;padding:12px;border:2px solid var(--main);border-radius:12px;background:#f6fbf3}
+  .amend h4{margin:0 0 8px;font-size:.98rem;color:var(--dark)}
+  .amend label.f{display:block;margin:8px 0 3px;font-size:.78rem;color:var(--muted)}
+  .amend input[type=number],.amend input[type=date],.amend select{width:100%;padding:10px;font-size:1rem;border:2px solid var(--line);border-radius:9px;background:#fff}
+  .amend .days{display:flex;gap:6px}
+  .amend .days label{flex:1;text-align:center;padding:10px 0;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#fff;font-weight:700;margin:0;font-size:.95rem;color:var(--ink)}
+  .amend .days input{display:none}
+  .amend .days label:has(input:checked){border-color:var(--main);background:#e9f3e4;color:var(--dark)}
+  .amend .sum{margin-top:10px;padding:9px 11px;border-radius:9px;background:#fff;border:1px solid var(--line);font-size:.86rem}
+  .amend .sum.none{color:var(--muted)} .amend .sum.rule{background:var(--amberbg);border-color:#ecd48a;color:var(--amber)}
+  .amend .row2{display:flex;gap:8px;margin-top:10px}
+  .amend .row2 button{flex:1;padding:12px;font-size:1rem;font-weight:700;border-radius:10px;cursor:pointer;border:2px solid var(--main)}
+  .amend .row2 .go{background:var(--main);color:#fff} .amend .row2 .go:disabled{opacity:.45;cursor:not-allowed}
+  .amend .row2 .no{background:#fff;color:var(--dark);flex:.6}
 </style>
 <link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
@@ -209,8 +223,72 @@ function confirmedInfo(box, o) {
   if (o.mode === "repeat" && last) add("일정 생성", md(last) + "까지");
   box.appendChild(w);
 
-  // 정기 배달: 접속할 때마다 자동으로 채워지고, 필요하면 더 멀리까지 직접 연장
+  const acts = el("div", { className: "acts" });
+
   if (o.mode === "repeat") {
+    /* ---------- 정기 주문 수정 ---------- */
+    const panel = el("div", { className: "amend", style: "display:none" });
+    const editBtn = el("button", { className: "g", type: "button" }, "✏️ 정기 주문 수정");
+    acts.appendChild(editBtn);
+    editBtn.onclick = () => { panel.style.display = panel.style.display === "none" ? "block" : "none"; };
+
+    panel.appendChild(el("h4", null, "정기 주문 수정"));
+    const lq = el("label", { className: "f" }, "수량 (모)"); const qi = el("input", { type: "number", min: 1, max: 200, value: o.qty, inputMode: "numeric" });
+    panel.appendChild(lq); panel.appendChild(qi);
+    panel.appendChild(el("label", { className: "f" }, "배달 요일"));
+    const days = el("div", { className: "days" }); const gname = "dow_" + o.id;
+    UI.WD.split("").forEach((d, i) => { const lb = el("label"); const rd = el("input", { type: "radio", name: gname, value: String(i + 1) }); rd.checked = (i + 1 === o.repeat_dow); lb.appendChild(rd); lb.appendChild(el("span", null, d)); days.appendChild(lb); });
+    panel.appendChild(days);
+    panel.appendChild(el("label", { className: "f" }, "주기"));
+    const cy = el("select"); ["매주", "격주", "매월 첫째 주"].forEach(c => { const op = el("option", { value: c }, c === "격주" ? "2주마다" : c); cy.appendChild(op); }); cy.value = o.repeat_cycle;
+    panel.appendChild(cy);
+    panel.appendChild(el("label", { className: "f" }, "적용 시작일 (이 날짜부터 바뀝니다)"));
+    const tomorrow = iso(new Date(Date.now() + 864e5));
+    const fromDef = upcoming.find(d => d >= today()) || tomorrow;
+    const fi = el("input", { type: "date", min: today(), value: fromDef }); panel.appendChild(fi);
+    const sum = el("div", { className: "sum none" }); panel.appendChild(sum);
+    const row = el("div", { className: "row2" }); const go = el("button", { className: "go", type: "button" }, "수정 적용"); const cl = el("button", { className: "no", type: "button" }, "닫기");
+    row.appendChild(go); row.appendChild(cl); panel.appendChild(row);
+    cl.onclick = () => { panel.style.display = "none"; };
+
+    const cur = () => ({ qty: parseInt(qi.value, 10), dow: Number((panel.querySelector(`input[name="${gname}"]:checked`) || {}).value), cycle: cy.value, from: fi.value });
+    const plan = () => {
+      const v = cur(); const res = { v, ok: false, text: "", kind: "none", msg: "" };
+      if (!(v.qty >= 1 && v.qty <= 200)) { res.text = "수량은 1~200모로 입력해 주세요."; return res; }
+      if (!v.dow) { res.text = "요일을 골라 주세요."; return res; }
+      if (!v.from || v.from < today()) { res.text = "적용 시작일은 오늘 이후로 정해 주세요."; return res; }
+      const ruleChanged = v.dow !== o.repeat_dow || v.cycle !== o.repeat_cycle;
+      if (!ruleChanged && v.qty === o.qty) { res.text = "변경된 내용이 없습니다."; return res; }
+      res.ok = true;
+      const fut = ds.filter(x => x.delivery_date >= v.from);
+      if (!ruleChanged) {
+        const k = fut.filter(x => x.status === "예정").length;
+        res.kind = "qty";
+        res.text = `${md(v.from)} 이후 예정 배달 ${k}건의 수량이 ${o.qty}모 → ${v.qty}모로 바뀝니다. 건너뜀으로 취소한 날짜와 완료한 배달은 그대로입니다.`;
+      } else {
+        const k = fut.filter(x => x.status === "예정").length, c = fut.filter(x => x.status === "취소").length;
+        res.kind = "rule";
+        res.text = `${md(v.from)}부터 ${v.cycle === "격주" ? "2주마다" : v.cycle} ${UI.WD[v.dow - 1]}요일 ${v.qty}모로 일정을 새로 만듭니다. 이 날짜 이후 예정 배달 ${k}건` + (c ? `(건너뜀으로 취소한 ${c}건 포함)` : "") + `이 지워지고 새 일정으로 대체됩니다. 이미 완료한 배달과 청구는 그대로입니다.`;
+      }
+      return res;
+    };
+    const refresh = () => { const p = plan(); sum.className = "sum " + (p.ok ? (p.kind === "rule" ? "rule" : "") : "none"); sum.textContent = p.text; go.disabled = !p.ok; };
+    [qi, fi, cy].forEach(x => x.addEventListener("input", refresh)); panel.querySelectorAll(`input[name="${gname}"]`).forEach(x => x.addEventListener("change", refresh));
+    refresh();
+
+    go.onclick = async () => {
+      const p = plan(); if (!p.ok) return;
+      if (!confirm(`${o.places ? o.places.name : "이"} 정기 주문을 수정할까요?\n\n${p.text}`)) return;
+      go.disabled = true;
+      const r = await sb.rpc("amend_repeat_order", { p_order: o.id, p_qty: p.v.qty, p_dow: p.v.dow, p_cycle: p.v.cycle, p_from: p.v.from });
+      if (r.error) { toast(errText(r.error), true); go.disabled = false; return; }
+      const d = r.data || {};
+      toast(d.mode === "qty" ? `수량을 바꿨습니다 · 예정 배달 ${d.updated}건` : `일정을 새로 만들었습니다 · 지운 ${d.removed}건, 만든 ${d.created}건`);
+      load();
+    };
+    box.appendChild(panel);
+
+    /* ---------- 일정 연장 ---------- */
     const ex = el("div", { className: "ext" });
     ex.appendChild(el("p", null, "관리자가 접속할 때마다 앞으로 90일 분량이 자동으로 채워집니다. 더 먼 날짜까지 미리 만들어 두려면 아래에서 연장하세요. 이미 취소한 날짜는 되살아나지 않습니다."));
     const r = el("div", { className: "r" });
@@ -230,7 +308,6 @@ function confirmedInfo(box, o) {
   }
 
   if (upcoming.length) {
-    const a = el("div", { className: "acts" });
     const b = el("button", { className: "n", type: "button", style: "flex:1" }, o.mode === "repeat" ? "정기 배달 종료" : "배달 취소");
     b.onclick = async () => {
       if (!confirm(`예정된 배달 ${upcoming.length}건을 취소하고 이 주문을 종료할까요?\n(이미 완료된 배달은 그대로 남습니다)`)) return;
@@ -241,8 +318,9 @@ function confirmedInfo(box, o) {
       if (r2.error) { toast(errText(r2.error), true); b.disabled = false; return; }
       toast("종료했습니다"); load();
     };
-    a.appendChild(b); box.appendChild(a);
+    acts.appendChild(b);
   }
+  if (acts.children.length) { const pn = box.querySelector(".amend"); pn ? box.insertBefore(acts, pn) : box.appendChild(acts); }
 }
 
 $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {

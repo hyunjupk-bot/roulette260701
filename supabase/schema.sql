@@ -252,6 +252,49 @@ begin
   return total;
 end $$;
 
+-- 정기 주문 수정 (관리자 전용): 적용 시작일부터 수량·요일·주기를 바꿈
+--   · 수량만 바꾸면: 시작일 이후 '예정' 배달의 수량만 변경 (건너뜀으로 취소한 날짜는 그대로)
+--   · 요일/주기를 바꾸면: 시작일 이후 '예정'·'취소' 배달을 지우고 새 규칙으로 다시 생성
+--   · 이미 '완료'한 배달과 시작일 이전 배달은 어떤 경우에도 건드리지 않음 (청구 보존)
+create or replace function amend_repeat_order(p_order uuid, p_qty int, p_dow int, p_cycle text, p_from date)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  o orders%rowtype;
+  rule_changed boolean;
+  n_upd int := 0; n_del int := 0; n_new int := 0;
+begin
+  if not is_admin() then raise exception '관리자만 사용할 수 있습니다'; end if;
+  select * into o from orders where id = p_order for update;
+  if not found then raise exception '주문을 찾을 수 없습니다'; end if;
+  if o.mode <> 'repeat' or o.status <> '확정' then raise exception '확정된 정기 주문만 수정할 수 있습니다'; end if;
+  if p_qty is null or p_qty < 1 or p_qty > 200 then raise exception '수량은 1~200모 사이로 입력해 주세요'; end if;
+  if p_dow is null or p_dow not between 1 and 5 then raise exception '요일은 월~금 중에서 골라 주세요'; end if;
+  if p_cycle is null or p_cycle not in ('매주','격주','매월 첫째 주') then raise exception '주기가 올바르지 않습니다'; end if;
+  if p_from is null or p_from < current_date then raise exception '적용 시작일은 오늘 이후여야 합니다'; end if;
+  if p_from > current_date + 365 then raise exception '적용 시작일은 오늘부터 1년 이내여야 합니다'; end if;
+
+  rule_changed := (p_dow <> o.repeat_dow or p_cycle <> o.repeat_cycle);
+  if not rule_changed and p_qty = o.qty then raise exception '변경된 내용이 없습니다'; end if;
+
+  if not rule_changed then
+    update deliveries set qty = p_qty
+     where order_id = o.id and status = '예정' and delivery_date >= p_from;
+    get diagnostics n_upd = row_count;
+    update orders set qty = p_qty where id = o.id;
+  else
+    delete from deliveries
+     where order_id = o.id and status in ('예정','취소') and delivery_date >= p_from;
+    get diagnostics n_del = row_count;
+    update orders set qty = p_qty, repeat_dow = p_dow, repeat_cycle = p_cycle, repeat_start = p_from
+     where id = o.id returning * into o;
+    n_new := _extend_order(o, p_from, p_from + _repeat_horizon());
+  end if;
+
+  return jsonb_build_object('mode', case when rule_changed then 'schedule' else 'qty' end,
+                            'updated', n_upd, 'removed', n_del, 'created', n_new);
+end $$;
+
 ------------------------------------------------------------------
 -- 7. 비로그인(직접 주문)용 안전한 창구
 --    anon 은 테이블을 직접 읽거나 쓸 수 없고, 아래 함수만 호출할 수 있음
@@ -454,6 +497,7 @@ grant execute on function submit_order(uuid,text,int,text,date,int,text,date,tex
 grant execute on function lookup_orders(uuid,text)                 to anon, authenticated;
 grant execute on function confirm_order(uuid,int)                  to authenticated;
 grant execute on function extend_repeat_orders(uuid,date)           to authenticated;
+grant execute on function amend_repeat_order(uuid,int,int,text,date) to authenticated;
 grant execute on function is_admin()                               to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
