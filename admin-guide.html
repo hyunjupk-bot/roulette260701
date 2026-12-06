@@ -172,7 +172,8 @@
       </ul>
 
       <h3>관리자 추가·삭제</h3>
-      <p>Supabase → SQL Editor → <b>새 쿼리 탭</b>에 아래를 붙여넣고 Run 합니다(구글 이메일).</p>
+      <p>장소 관리 맨 아래 <b class="k">관리자 관리</b>에서 구글 이메일로 추가·삭제합니다. 새 관리자는 어느 컴퓨터에서든 로그인할 수 있고, <b>교체할 때는 새 관리자를 먼저 추가</b>한 뒤 이전 관리자를 삭제하세요(마지막 1명은 삭제되지 않습니다). 자세한 절차는 <b>⑧ 관리자 교체·인수인계</b>를 보세요.</p>
+      <p style="color:#5f6b5c">관리자 화면이 아예 열리지 않을 때만 쓰는 비상 방법: Supabase → SQL Editor → <b>새 쿼리 탭</b>에 아래를 붙여넣고 Run 합니다.</p>
       <button type="button" class="cp" data-cp="add">복사</button>
       <pre id="add">insert into admins(email, name) values ('새관리자@gmail.com', '이름');</pre>
       <button type="button" class="cp" data-cp="del">복사</button>
@@ -247,7 +248,7 @@
       <label class="ck"><input type="checkbox" data-id="a6"><span><b>링크 시험 발송</b><small>한 곳에 먼저 보내서 휴대폰에서 열려 주문이 접수대기에 들어오는지 확인하고, 그 링크는 재발급.</small></span></label>
       <label class="ck"><input type="checkbox" data-id="a7"><span><b>링크 발송</b><small>장소마다 개별 대화로 보냅니다. 단체방에 올리지 않기. 보낸 곳은 따로 표시해 두면 누락을 막을 수 있습니다.</small></span></label>
       <label class="ck"><input type="checkbox" data-id="a10"><span><b>일반 주소 주문 끄기 (권장)</b><small>모든 장소에 링크를 보낸 뒤 장소 관리 맨 아래 주문 화면 설정에서 "일반 주소에서 연락처로 주문 허용"을 끄고 저장. 연락처를 무작위로 대입해 맞히는 시도를 원천 차단합니다. (다시 켤 수 있음)</small></span></label>
-      <label class="ck"><input type="checkbox" data-id="a8"><span><b>관리자 계정 확인</b><small>함께 일하는 분이 있으면 관리자로 추가하고, 그 분 구글 계정으로 로그인이 되는지 확인.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="a8"><span><b>관리자 계정 확인</b><small>함께 일하는 분이 있으면 장소 관리 → 관리자 관리에서 추가하고, 그 분 구글 계정으로 로그인이 되는지 확인.</small></span></label>
       <label class="ck"><input type="checkbox" data-id="a11"><span><b>Supabase 이메일 가입 끄기</b><small>구글 로그인만 쓰므로 Supabase → Authentication → Sign In / Providers → <b>Email</b>을 열어 사용 안 함으로 바꾸고 저장. 다른 사람이 관리자와 같은 이메일로 가입을 시도할 길을 막습니다.</small></span></label>
       <label class="ck"><input type="checkbox" data-id="a9"><span><b>계정 정보 보관</b><small>Supabase·Netlify·구글 클라우드·깃허브 로그인 계정과 비밀번호를 안전한 곳에 적어 두기(채팅·공개 문서에 올리지 않기).</small></span></label>
 
@@ -268,6 +269,34 @@
 
       <div class="tools" style="margin-top:12px"><button type="button" id="resetCk">점검표 초기화</button></div>
       <div class="tip">체크 표시는 지금 쓰는 브라우저에만 저장됩니다(다른 기기와 공유되지 않습니다). 매월 쓰려면 월초에 <b>점검표 초기화</b>를 눌러 다시 시작하세요.</div>
+    </div>
+  </details>
+
+  <details id="handover">
+    <summary><span class="ic">🤝</span>⑧ 관리자 교체·인수인계</summary>
+    <div class="body">
+      <div class="tip">💡 관리자 권한은 컴퓨터가 아니라 <b>구글 이메일</b>로 정해집니다. 새 관리자는 <b>어느 컴퓨터(윈도우·맥)든 크롬·엣지로 접속</b>해 자기 구글 계정으로 로그인하면 되고, 설치할 것은 없습니다. 데이터는 모두 클라우드에 있어 이전 담당자의 컴퓨터에는 남지 않습니다.</div>
+
+      <div class="grp">👤 1. 관리자 화면 접근 이전 (이 프로그램 안에서)</div>
+      <label class="ck"><input type="checkbox" data-id="h1"><span><b>새 관리자의 구글 이메일 확인</b><small>지메일이나 구글 워크스페이스 계정이면 됩니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h2"><span><b>새 관리자 추가</b><small>장소 관리 맨 아래 <b>관리자 관리</b>에서 이메일(과 이름)을 넣고 <b>관리자 추가</b>. <b>이전 관리자를 지우기 전에 먼저 추가</b>합니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h3"><span><b>새 관리자가 자기 컴퓨터에서 로그인 확인</b><small>로그인 주소로 접속 → Google 계정으로 로그인 → 메뉴 6개와 사용 설명서가 모두 열리는지.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h4"><span><b>관리자 연락처 변경</b><small>장소 관리 → 주문 화면 설정의 관리자 연락처를 새 담당자 번호로 바꾸고 저장. "전화로 문의해 주세요" 안내와 카카오톡 안내문에 들어가는 번호입니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h5"><span><b>이전 관리자 삭제 후 확인</b><small>관리자 관리에서 이전 관리자 삭제 → 이전 계정으로 접속하면 "관리자 권한이 없습니다"가 나오는지 확인. (마지막 1명은 삭제되지 않도록 막혀 있습니다.)</small></span></label>
+
+      <div class="grp">🏢 2. 운영 계정 소유권 이전 (서비스별)</div>
+      <div class="note">화면에 로그인하는 관리자와 별개로, 시스템을 돌리는 서비스 계정의 주인이 지금은 이전 담당자입니다. 완전히 넘길 때는 아래도 정리하세요. 메뉴 이름과 절차는 서비스마다 다르니 각 서비스의 <b>팀·멤버 설정</b>에서 새 담당자를 <b>소유자(Owner)</b>로 추가한 뒤 접속을 확인하고, 마지막에 이전 계정의 권한을 정리합니다.</div>
+      <label class="ck"><input type="checkbox" data-id="h6"><span><b>Supabase (데이터베이스)</b><small>조직(Organization) 멤버에 새 담당자를 Owner로 초대 → 접속 확인 → 이전 계정 정리.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h7"><span><b>Netlify (웹 주소)</b><small>팀 멤버로 새 담당자를 Owner로 추가 → 확인 → 정리. 배포는 깃허브 저장소와 연결되어 있습니다.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h8"><span><b>깃허브 저장소 (프로그램 코드)</b><small>저장소 소유자 변경(Transfer)이나 협업자(Collaborator) 추가. 저장소를 옮기면 Netlify 연결이 끊길 수 있으니 옮긴 뒤 다시 연결을 확인하세요.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h9"><span><b>구글 클라우드 (구글 로그인 설정)</b><small>프로젝트에 새 담당자를 소유자로 추가. 로그인 앱 게시 상태(프로덕션)가 유지되는지 확인.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h10"><span><b>비밀번호·키 인계</b><small>Supabase 프로젝트 DB 비밀번호, 구글 로그인용 클라이언트 보안 비밀번호(분실했다면 구글 클라우드에서 재발급 가능)를 <b>안전한 방법으로 직접 전달</b>. 채팅이나 공개 문서에 올리지 마세요.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h11"><span><b>장소 엑셀 원본 인계</b><small>전화번호가 들어 있는 개인정보입니다. 안전하게 전달하고 이전 담당자 컴퓨터에서는 삭제.</small></span></label>
+
+      <div class="grp">✅ 3. 마무리</div>
+      <label class="ck"><input type="checkbox" data-id="h12"><span><b>이전 담당자 컴퓨터에서 로그아웃</b><small>관리자 화면 맨 위의 로그아웃. 공용 컴퓨터라면 브라우저의 저장된 로그인도 정리.</small></span></label>
+      <label class="ck"><input type="checkbox" data-id="h13"><span><b>새 담당자가 리허설 한 번 따라 하기</b><small>⑥ 운영 시작 리허설을 시험 주문으로 따라 해 보고 마지막 정리 단계까지 마칩니다.</small></span></label>
+      <div class="tip">체크 표시는 쓰는 브라우저에만 저장됩니다. 새 담당자의 컴퓨터에서는 처음부터 새로 체크하세요.</div>
     </div>
   </details>
 </main>
@@ -298,9 +327,10 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
 const boxes = [...document.querySelectorAll("input[type=checkbox][data-id]")];
 function refresh() {
-  const n = boxes.filter(b => b.checked).length;
-  $("prog").textContent = `${n} / ${boxes.length} 완료`;
-  $("barfill").style.width = (boxes.length ? n / boxes.length * 100 : 0) + "%";
+  const main = boxes.filter(b => b.closest("#check"));      // 진행률은 ⑦ 운영 점검표의 항목만 계산
+  const n = main.filter(b => b.checked).length;
+  $("prog").textContent = `${n} / ${main.length} 완료`;
+  $("barfill").style.width = (main.length ? n / main.length * 100 : 0) + "%";
 }
 boxes.forEach(b => {
   b.checked = !!saved[b.dataset.id];

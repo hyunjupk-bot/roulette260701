@@ -18,6 +18,20 @@ language sql stable security definer set search_path = public as $$
   );
 $$;
 
+-- 마지막 관리자는 지울 수 없음 (모든 관리자가 사라져 아무도 못 들어오는 사고 방지)
+--   관리자를 교체할 때는 새 관리자를 먼저 추가한 뒤 이전 관리자를 삭제하세요.
+create or replace function keep_one_admin() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if (select count(*) from admins) <= 1 then
+    raise exception '마지막 관리자는 삭제할 수 없습니다. 새 관리자를 먼저 추가한 뒤 삭제해 주세요.';
+  end if;
+  return old;
+end $$;
+drop trigger if exists admins_keep_one on admins;
+create trigger admins_keep_one before delete on admins
+  for each row execute function keep_one_admin();
+
 ------------------------------------------------------------------
 -- 1. 설정 (단가 등)
 ------------------------------------------------------------------
