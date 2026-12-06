@@ -47,6 +47,9 @@
   .recent small{color:var(--muted)}
   .empty{color:var(--muted);text-align:center;padding:10px 0;font-size:.9rem}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .saverow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:2px solid var(--main);border-radius:10px;background:#f1f8ee;font-size:.9rem;cursor:pointer}
+  .saverow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--main)}
+  .savehint{margin-top:8px;font-size:.82rem;color:#8a5a00}
 </style>
 <link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
@@ -86,6 +89,8 @@
     <input id="tel" type="tel" inputmode="numeric" placeholder="010-0000-0000">
     <label class="f" for="who">주문자 / 담당자 성함 (선택)</label>
     <input id="who" type="text" placeholder="예) 이장님">
+    <label class="saverow hide" id="saveRow"><input type="checkbox" id="savePlace"><span id="saveText"></span></label>
+    <div class="savehint hide" id="saveHint"></div>
   </section>
 
   <section class="card">
@@ -144,7 +149,7 @@ const sb = Auth.client, { $, el, iso, md, won, toast, errText, schedule } = UI;
 const WD = "월화수목금";
 
 let UNIT_PRICE = 5000, PLACES = [];
-let src="전화", mode="once", place=null, qty=0, busy=false;
+let src="전화", mode="once", place=null, qty=0, busy=false, saveTouched=false;
 
 // 장소·단가 불러오기
 {
@@ -176,13 +181,36 @@ function showResults(){
     b.onclick=()=>pick(p); $("results").append(b);
   });
 }
+// 입력한 연락처·담당자가 장소에 등록된 값과 다르면 '장소 정보에 저장' 선택지를 보여줌
+function planSave(){
+  if(!place) return null;
+  const rawTel=$("tel").value.trim(), who=$("who").value.trim();
+  const oldPhone=place.phone||null, oldName=place.contact_name||null;
+  const telOk=UI.phoneOk(rawTel), newPhone=telOk?UI.fmtPhone(rawTel):null;
+  const changes={}, notes=[]; let fills=false, replaces=false;
+  if(newPhone && UI.phoneDigits(oldPhone)!==UI.phoneDigits(newPhone)){ changes.phone=newPhone; if(oldPhone){replaces=true;notes.push(`연락처 ${oldPhone} → ${newPhone}`);} else {fills=true;notes.push(`연락처 ${newPhone}`);} }
+  if(who && who!==oldName){ changes.contact_name=who; if(oldName){replaces=true;notes.push(`담당자 ${oldName} → ${who}`);} else {fills=true;notes.push(`담당자 ${who}`);} }
+  const badPhone = !!rawTel && !telOk;
+  return { changes, has:Object.keys(changes).length>0, text:`${place.name} 정보에 저장: ${notes.join(", ")}`, defaultChecked: fills && !replaces, badPhone };
+}
+function refreshSave(){
+  const sp=planSave(), row=$("saveRow"), hint=$("saveHint"), cb=$("savePlace");
+  if(!sp || !sp.has){ row.classList.add("hide"); cb.checked=false; $("saveText").textContent=""; }
+  else { row.classList.remove("hide"); $("saveText").textContent=sp.text; if(!saveTouched) cb.checked=sp.defaultChecked; }
+  const showHint = sp && sp.badPhone;
+  hint.classList.toggle("hide",!showHint);
+  if(showHint) hint.textContent="연락처 형식이 올바르지 않아 장소 정보에는 저장하지 않습니다. (예: 054-751-1234, 010-1234-5678)";
+}
+$("savePlace").onchange=()=>{ saveTouched=true; };
+["tel","who"].forEach(i=>$(i).addEventListener("input",refreshSave));
+
 function pick(p){
-  place=p; $("tel").value=p.phone||""; $("who").value=p.contact_name||"";
+  place=p; saveTouched=false; $("tel").value=p.phone||""; $("who").value=p.contact_name||""; refreshSave();
   $("pickedName").textContent=p.name; $("pickedSub").textContent=p.type;
   $("picked").classList.remove("hide"); $("results").classList.add("hide"); $("q").classList.add("hide");
   check();
 }
-$("repick").onclick=()=>{place=null;$("picked").classList.add("hide");$("results").classList.remove("hide");$("q").classList.remove("hide");$("q").focus();check();};
+$("repick").onclick=()=>{place=null;saveTouched=false;refreshSave();$("picked").classList.add("hide");$("results").classList.remove("hide");$("q").classList.remove("hide");$("q").focus();check();};
 $("q").oninput=showResults;
 
 function setQty(n){qty=Math.max(0,Math.min(200,n||0));$("qty").value=qty;$("total").textContent=won(qty*UNIT_PRICE);check();}
@@ -226,13 +254,21 @@ $("form").onsubmit=async e=>{
     }
     const ins = await sb.from("orders").insert(row).select("id").single();
     if (ins.error) throw ins.error;
+    // 주문이 저장된 뒤, 선택했다면 장소 정보(연락처·담당자)도 함께 저장
+    let savedNote="", saveFail="";
+    const sp=planSave();
+    if (sp && sp.has && $("savePlace").checked) {
+      const up = await sb.from("places").update(sp.changes).eq("id",place.id);
+      if (up.error) saveFail = errText(up.error); else { Object.assign(place, sp.changes); savedNote = " · 장소 정보 저장"; }
+    }
     const cf = await sb.rpc("confirm_order",{p_order:ins.data.id});
-    if (cf.error) { showErr("주문은 저장되었지만 확정하지 못했습니다("+errText(cf.error)+"). '주문 확정' 화면에서 확정해 주세요."); finish(); await renderRecent(); return; }
-    toast(`${place.name} · ${qty}모 등록 완료 (배달 ${cf.data}건)`);
+    if (saveFail) showErr("장소 정보를 저장하지 못했습니다("+saveFail+"). 주문 등록은 정상입니다. 장소 관리에서 직접 고쳐 주세요.");
+    if (cf.error) { showErr("주문은 저장되었지만 확정하지 못했습니다("+errText(cf.error)+"). '주문 확정' 화면에서 확정해 주세요."+(saveFail?" 또한 장소 정보 저장도 실패했습니다.":"")); finish(); await renderRecent(); return; }
+    toast(`${place.name} · ${qty}모 등록 완료 (배달 ${cf.data}건)${savedNote}`, !!saveFail);
     // 다음 전화를 위해 초기화
-    place=null; $("picked").classList.add("hide"); $("results").classList.remove("hide"); $("q").classList.remove("hide");
+    place=null; saveTouched=false; $("picked").classList.add("hide"); $("results").classList.remove("hide"); $("q").classList.remove("hide");
     $("q").value=""; $("tel").value=""; $("who").value=""; $("memo").value="";
-    setQty(0); showResults(); window.scrollTo({top:0,behavior:"smooth"});
+    refreshSave(); setQty(0); showResults(); window.scrollTo({top:0,behavior:"smooth"});
     finish(); await renderRecent();
   } catch (err) { showErr("등록하지 못했습니다: "+errText(err)); finish(); }
 };

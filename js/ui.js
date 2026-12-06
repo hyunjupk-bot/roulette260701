@@ -66,5 +66,21 @@
     });
   }
 
-  window.UI = { navBadge: navBadge, autoExtend: autoExtend, $: function (id) { return document.getElementById(id); }, el: el, iso: iso, md: md, won: won, ago: ago, schedule: schedule, toast: toast, errText: errText, DOW: DOW, WD: WD };
+  // 전화번호: 숫자만 비교하고, 형식이 맞으면 하이픈 형태로 정리 (앞자리 0이 빠진 휴대폰 번호도 복구)
+  function phoneDigits(t) { return String(t == null ? "" : t).replace(/\D/g, ""); }
+  function normPhone(t) { var d = phoneDigits(t); if (d.length === 10 && d.indexOf("10") === 0) d = "0" + d; return d; }
+  function phoneOk(t) {
+    var d = normPhone(t);
+    return d.length === 10 || d.length === 11 || (d.length === 9 && d.indexOf("02") === 0) || (d.length === 12 && d.indexOf("050") === 0);
+  }
+  function fmtPhone(t) {
+    var d = normPhone(t);
+    if (d.length === 12) return d.replace(/(\d{4})(\d{4})(\d{4})/, "$1-$2-$3");
+    if (d.length === 11) return d.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
+    if (d.length === 10) return d.indexOf("02") === 0 ? d.replace(/(\d{2})(\d{4})(\d{4})/, "$1-$2-$3") : d.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3");
+    if (d.length === 9 && d.indexOf("02") === 0) return d.replace(/(\d{2})(\d{3})(\d{4})/, "$1-$2-$3");
+    return d;
+  }
+
+  window.UI = { phoneDigits: phoneDigits, phoneOk: phoneOk, fmtPhone: fmtPhone, navBadge: navBadge, autoExtend: autoExtend, $: function (id) { return document.getElementById(id); }, el: el, iso: iso, md: md, won: won, ago: ago, schedule: schedule, toast: toast, errText: errText, DOW: DOW, WD: WD };
 })();

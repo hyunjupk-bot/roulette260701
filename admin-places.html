@@ -41,6 +41,15 @@
   .tools button{padding:8px 13px;border:2px solid var(--line);border-radius:18px;background:#fff;font-size:.88rem;cursor:pointer}
   .tools button.on{border-color:var(--main);background:#e9f3e4;font-weight:700;color:var(--dark)}
   .pl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .editf{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f6fbf3}
+  .editf label{display:block;font-size:.75rem;color:var(--muted)}
+  .editf input{width:100%;padding:9px;font-size:.95rem;border:2px solid var(--line);border-radius:8px;background:#fff}
+  .editf .wide{grid-column:1/-1}
+  .editf .bt{grid-column:1/-1;display:flex;gap:8px}
+  .editf .bt button{flex:1;padding:10px;font-size:.95rem;font-weight:700;border-radius:9px;cursor:pointer;border:2px solid var(--main)}
+  .editf .bt .ok{background:var(--main);color:#fff} .editf .bt .no{background:#fff;color:var(--dark);flex:.5}
+  .editf .em{grid-column:1/-1;color:var(--warn);font-size:.82rem}
+  .pl .inf{flex:1 1 140px;min-width:0}
   .acts{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}
   .acts button{padding:7px 11px;font-size:.82rem;border:1px solid var(--main);background:#fff;color:var(--dark);border-radius:8px;cursor:pointer;font-weight:700}
   .acts button.g{border-color:var(--line);color:var(--muted);font-weight:400}
@@ -62,6 +71,7 @@
 <script src="js/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -400,6 +410,35 @@ $('setSave').onclick = async () => {
   msg.className='msg ok'; msg.textContent='저장했습니다. 주문 화면에 바로 반영됩니다.';
 };
 
+/* ---------- 장소 정보 수정 (연락처·담당자·마을·주소·비고) ---------- */
+function editForm(p){
+  const f = el('div',{className:'editf'});
+  const fields = [['phone','연락처',p.phone,'tel','054-000-0000'],['contact_name','담당자',p.contact_name,'text','예) 이장님'],['village','마을',p.village,'text',''],['address','주소',p.address,'text',''],];
+  if (noteCol) fields.push(['note','비고',p.note,'text','예) 주말만 운영']);
+  const inputs = {};
+  fields.forEach(([k,label,val,type,ph])=>{
+    const w = el('div',{className: (k==='address'||k==='note') ? 'wide' : ''}); w.appendChild(el('label',null,label));
+    const i = el('input',{type, value: val||'', placeholder: ph, maxLength: 200}); if (type==='tel') i.inputMode='tel'; inputs[k]=i; w.appendChild(i); f.appendChild(w);
+  });
+  const em = el('div',{className:'em',style:'display:none'}); f.appendChild(em);
+  const bt = el('div',{className:'bt'}); const ok = el('button',{className:'ok',type:'button'},'저장'); const no = el('button',{className:'no',type:'button'},'취소');
+  bt.appendChild(ok); bt.appendChild(no); f.appendChild(bt);
+  no.onclick = () => f.remove();
+  ok.onclick = async () => {
+    const payload = {};
+    const rawPhone = inputs.phone.value.trim();
+    if (rawPhone && !UI.phoneOk(rawPhone)) { em.textContent = '연락처 형식이 올바르지 않습니다. 예) 054-751-1234, 010-1234-5678'; em.style.display='block'; return; }
+    payload.phone = rawPhone ? UI.fmtPhone(rawPhone) : null;
+    ['contact_name','village','address'].forEach(k => payload[k] = inputs[k].value.trim() || null);
+    if (noteCol) payload.note = inputs.note.value.trim() || null;
+    em.style.display='none'; ok.disabled = true;
+    const { error } = await sb.from('places').update(payload).eq('id', p.id);
+    if (error){ em.textContent = '저장하지 못했습니다: ' + error.message; em.style.display='block'; ok.disabled = false; return; }
+    Object.assign(p, payload); toast(`${p.name} 정보를 저장했습니다`); renderList();
+  };
+  return f;
+}
+
 /* ---------- 등록된 장소 목록 ---------- */
 function renderList(){
   const act = places.filter(p=>p.active);
@@ -415,12 +454,15 @@ function renderList(){
   if (!rows.length){ list.appendChild(el('div',{className:'note'},'표시할 장소가 없습니다. 위에서 엑셀을 올려 등록해 주세요.')); return; }
   rows.forEach(p=>{
     const d = el('div',{className:'pl'+(p.active?'':' off')});
-    const info = el('div'); info.appendChild(el('b',null,p.name));
+    const info = el('div',{className:'inf'}); info.appendChild(el('b',null,p.name));
     info.appendChild(el('small',null,[p.type,p.village,p.contact_name,p.phone].filter(Boolean).join(' · ')));
     if (p.note) info.appendChild(el('small',null,'비고: '+p.note));
     const b = el('button',{className:'sw',type:'button'},p.active?'사용 중지':'다시 사용');
     b.onclick = async()=>{ b.disabled=true; const {error}=await sb.from('places').update({active:!p.active}).eq('id',p.id); if(error){alert('변경하지 못했습니다: '+error.message);} await loadPlaces(); };
-    d.appendChild(info); d.appendChild(b);
+    const eb = el('button',{className:'sw',type:'button'},'정보 수정');
+    eb.onclick = () => { const ex = d.querySelector('.editf'); if (ex) { ex.remove(); return; } d.appendChild(editForm(p)); };
+    const btns = el('div',{style:'display:flex;gap:6px;flex:none'}); btns.appendChild(eb); btns.appendChild(b);
+    d.appendChild(info); d.appendChild(btns);
     if (p.active && tokenCol && p.order_token){
       const acts = el('div',{className:'acts'});
       const add = (label, cls, fn) => { const x = el('button',{type:'button',className:cls||''},label); x.onclick = fn; acts.appendChild(x); };
