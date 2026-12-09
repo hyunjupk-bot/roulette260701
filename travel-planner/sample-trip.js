@@ -231,6 +231,14 @@
     });
   });
 
+  // 항공·교통 예약을 출발 장소에 연동 → 앱이 예약 시각을 이동시간 표시에 반영
+  [['인천 → 리스본 (국제선)', '인천국제공항', 0], ['포르투 → 마드리드 (구간항공)', '포르투 공항', 6],
+   ['그라나다 → 팔마 항공 + 공항 렌터카', '그라나다 호텔 → 공항(Uber)', 16], ['팔마 → 바르셀로나 항공', '팔마 공항(렌터카 반납)', 19]].forEach(function (m) {
+    var res = reservations.filter(function (r) { return r.title === m[0]; })[0];
+    var pl = days[m[2]].places.filter(function (p) { return p.name === m[1]; })[0];
+    if (res && pl) { res.placeId = pl.id; res.dayIdx = m[2]; }
+  });
+
   var checklist = ['여권 (유효기간 확인)', '국제선 e-티켓', '해외 결제 가능한 카드', '유로 현금', '돼지코(유럽형 어댑터 C/F)', '국제운전면허증 (렌터카 6/30~7/1, 7/4~7/7)', '해외 로밍·유심', '상비약', '우산·모자·선크림 (여름)', '성당 방문용 복장 (어깨·무릎 가림)', '보조배터리', '큐알·바우처 캡처 저장']
     .map(function (t) { return { id: id('c'), text: t, done: false }; });
 
