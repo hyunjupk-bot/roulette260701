@@ -791,7 +791,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v6</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v7</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -826,22 +826,23 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>/*! Sortable 1.15.2 - MIT | git://github.com/SortableJS/Sortable.git */
 !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define(e):(t=t||self).Sortable=e()}(this,function(){"use strict";function e(e,t){var n,o=Object.keys(e);return Object.getOwnPropertySymbols&&(n=Object.getOwnPropertySymbols(e),t&&(n=n.filter(function(t){return Object.getOwnPropertyDescriptor(e,t).enumerable})),o.push.apply(o,n)),o}function I(o){for(var t=1;t<arguments.length;t++){var i=null!=arguments[t]?arguments[t]:{};t%2?e(Object(i),!0).forEach(function(t){var e,n;e=o,t=i[n=t],n in e?Object.defineProperty(e,n,{value:t,enumerable:!0,configurable:!0,writable:!0}):e[n]=t}):Object.getOwnPropertyDescriptors?Object.defineProperties(o,Object.getOwnPropertyDescriptors(i)):e(Object(i)).forEach(function(t){Object.defineProperty(o,t,Object.getOwnPropertyDescriptor(i,t))})}return o}function o(t){return(o="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(t){return typeof t}:function(t){return t&&"function"==typeof Symbol&&t.constructor===Symbol&&t!==Symbol.prototype?"symbol":typeof t})(t)}function a(){return(a=Object.assign||function(t){for(var e=1;e<arguments.length;e++){var n,o=arguments[e];for(n in o)Object.prototype.hasOwnProperty.call(o,n)&&(t[n]=o[n])}return t}).apply(this,arguments)}function i(t,e){if(null==t)return{};var n,o=function(t,e){if(null==t)return{};for(var n,o={},i=Object.keys(t),r=0;r<i.length;r++)n=i[r],0<=e.indexOf(n)||(o[n]=t[n]);return o}(t,e);if(Object.getOwnPropertySymbols)for(var i=Object.getOwnPropertySymbols(t),r=0;r<i.length;r++)n=i[r],0<=e.indexOf(n)||Object.prototype.propertyIsEnumerable.call(t,n)&&(o[n]=t[n]);return o}function r(t){return function(t){if(Array.isArray(t))return l(t)}(t)||function(t){if("undefined"!=typeof Symbol&&null!=t[Symbol.iterator]||null!=t["@@iterator"])return Array.from(t)}(t)||function(t,e){if(t){if("string"==typeof t)return l(t,e);var n=Object.prototype.toString.call(t).slice(8,-1);return"Map"===(n="Object"===n&&t.constructor?t.constructor.name:n)||"Set"===n?Array.from(t):"Arguments"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)?l(t,e):void 0}}(t)||function(){throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}()}function l(t,e){(null==e||e>t.length)&&(e=t.length);for(var n=0,o=new Array(e);n<e;n++)o[n]=t[n];return o}function t(t){if("undefined"!=typeof window&&window.navigator)return!!navigator.userAgent.match(t)}var y=t(/(?:Trident.*rv[ :]?11\.|msie|iemobile|Windows Phone)/i),w=t(/Edge/i),s=t(/firefox/i),u=t(/safari/i)&&!t(/chrome/i)&&!t(/android/i),n=t(/iP(ad|od|hone)/i),c=t(/chrome/i)&&t(/android/i),d={capture:!1,passive:!1};function h(t,e,n){t.addEventListener(e,n,!y&&d)}function f(t,e,n){t.removeEventListener(e,n,!y&&d)}function p(t,e){if(e&&(">"===e[0]&&(e=e.substring(1)),t))try{if(t.matches)return t.matches(e);if(t.msMatchesSelector)return t.msMatchesSelector(e);if(t.webkitMatchesSelector)return t.webkitMatchesSelector(e)}catch(t){return}}function P(t,e,n,o){if(t){n=n||document;do{if(null!=e&&(">"!==e[0]||t.parentNode===n)&&p(t,e)||o&&t===n)return t}while(t!==n&&(t=(i=t).host&&i!==document&&i.host.nodeType?i.host:i.parentNode))}var i;return null}var g,m=/\s+/g;function k(t,e,n){var o;t&&e&&(t.classList?t.classList[n?"add":"remove"](e):(o=(" "+t.className+" ").replace(m," ").replace(" "+e+" "," "),t.className=(o+(n?" "+e:"")).replace(m," ")))}function R(t,e,n){var o=t&&t.style;if(o){if(void 0===n)return document.defaultView&&document.defaultView.getComputedStyle?n=document.defaultView.getComputedStyle(t,""):t.currentStyle&&(n=t.currentStyle),void 0===e?n:n[e];o[e=!(e in o||-1!==e.indexOf("webkit"))?"-webkit-"+e:e]=n+("string"==typeof n?"":"px")}}function v(t,e){var n="";if("string"==typeof t)n=t;else do{var o=R(t,"transform")}while(o&&"none"!==o&&(n=o+" "+n),!e&&(t=t.parentNode));var i=window.DOMMatrix||window.WebKitCSSMatrix||window.CSSMatrix||window.MSCSSMatrix;return i&&new i(n)}function b(t,e,n){if(t){var o=t.getElementsByTagName(e),i=0,r=o.length;if(n)for(;i<r;i++)n(o[i],i);return o}return[]}function O(){var t=document.scrollingElement;return t||document.documentElement}function X(t,e,n,o,i){if(t.getBoundingClientRect||t===window){var r,a,l,s,c,u,d=t!==window&&t.parentNode&&t!==O()?(a=(r=t.getBoundingClientRect()).top,l=r.left,s=r.bottom,c=r.right,u=r.height,r.width):(l=a=0,s=window.innerHeight,c=window.innerWidth,u=window.innerHeight,window.innerWidth);if((e||n)&&t!==window&&(i=i||t.parentNode,!y))do{if(i&&i.getBoundingClientRect&&("none"!==R(i,"transform")||n&&"static"!==R(i,"position"))){var h=i.getBoundingClientRect();a-=h.top+parseInt(R(i,"border-top-width")),l-=h.left+parseInt(R(i,"border-left-width")),s=a+r.height,c=l+r.width;break}}while(i=i.parentNode);return o&&t!==window&&(o=(e=v(i||t))&&e.a,t=e&&e.d,e&&(s=(a/=t)+(u/=t),c=(l/=o)+(d/=o))),{top:a,left:l,bottom:s,right:c,width:d,height:u}}}function Y(t,e,n){for(var o=M(t,!0),i=X(t)[e];o;){var r=X(o)[n];if(!("top"===n||"left"===n?r<=i:i<=r))return o;if(o===O())break;o=M(o,!1)}return!1}function B(t,e,n,o){for(var i=0,r=0,a=t.children;r<a.length;){if("none"!==a[r].style.display&&a[r]!==Ft.ghost&&(o||a[r]!==Ft.dragged)&&P(a[r],n.draggable,t,!1)){if(i===e)return a[r];i++}r++}return null}function F(t,e){for(var n=t.lastElementChild;n&&(n===Ft.ghost||"none"===R(n,"display")||e&&!p(n,e));)n=n.previousElementSibling;return n||null}function j(t,e){var n=0;if(!t||!t.parentNode)return-1;for(;t=t.previousElementSibling;)"TEMPLATE"===t.nodeName.toUpperCase()||t===Ft.clone||e&&!p(t,e)||n++;return n}function E(t){var e=0,n=0,o=O();if(t)do{var i=v(t),r=i.a,i=i.d}while(e+=t.scrollLeft*r,n+=t.scrollTop*i,t!==o&&(t=t.parentNode));return[e,n]}function M(t,e){if(!t||!t.getBoundingClientRect)return O();var n=t,o=!1;do{if(n.clientWidth<n.scrollWidth||n.clientHeight<n.scrollHeight){var i=R(n);if(n.clientWidth<n.scrollWidth&&("auto"==i.overflowX||"scroll"==i.overflowX)||n.clientHeight<n.scrollHeight&&("auto"==i.overflowY||"scroll"==i.overflowY)){if(!n.getBoundingClientRect||n===document.body)return O();if(o||e)return n;o=!0}}}while(n=n.parentNode);return O()}function D(t,e){return Math.round(t.top)===Math.round(e.top)&&Math.round(t.left)===Math.round(e.left)&&Math.round(t.height)===Math.round(e.height)&&Math.round(t.width)===Math.round(e.width)}function S(e,n){return function(){var t;g||(1===(t=arguments).length?e.call(this,t[0]):e.apply(this,t),g=setTimeout(function(){g=void 0},n))}}function H(t,e,n){t.scrollLeft+=e,t.scrollTop+=n}function _(t){var e=window.Polymer,n=window.jQuery||window.Zepto;return e&&e.dom?e.dom(t).cloneNode(!0):n?n(t).clone(!0)[0]:t.cloneNode(!0)}function C(t,e){R(t,"position","absolute"),R(t,"top",e.top),R(t,"left",e.left),R(t,"width",e.width),R(t,"height",e.height)}function T(t){R(t,"position",""),R(t,"top",""),R(t,"left",""),R(t,"width",""),R(t,"height","")}function L(n,o,i){var r={};return Array.from(n.children).forEach(function(t){var e;P(t,o.draggable,n,!1)&&!t.animated&&t!==i&&(e=X(t),r.left=Math.min(null!==(t=r.left)&&void 0!==t?t:1/0,e.left),r.top=Math.min(null!==(t=r.top)&&void 0!==t?t:1/0,e.top),r.right=Math.max(null!==(t=r.right)&&void 0!==t?t:-1/0,e.right),r.bottom=Math.max(null!==(t=r.bottom)&&void 0!==t?t:-1/0,e.bottom))}),r.width=r.right-r.left,r.height=r.bottom-r.top,r.x=r.left,r.y=r.top,r}var K="Sortable"+(new Date).getTime();function x(){var e,o=[];return{captureAnimationState:function(){o=[],this.options.animation&&[].slice.call(this.el.children).forEach(function(t){var e,n;"none"!==R(t,"display")&&t!==Ft.ghost&&(o.push({target:t,rect:X(t)}),e=I({},o[o.length-1].rect),!t.thisAnimationDuration||(n=v(t,!0))&&(e.top-=n.f,e.left-=n.e),t.fromRect=e)})},addAnimationState:function(t){o.push(t)},removeAnimationState:function(t){o.splice(function(t,e){for(var n in t)if(t.hasOwnProperty(n))for(var o in e)if(e.hasOwnProperty(o)&&e[o]===t[n][o])return Number(n);return-1}(o,{target:t}),1)},animateAll:function(t){var c=this;if(!this.options.animation)return clearTimeout(e),void("function"==typeof t&&t());var u=!1,d=0;o.forEach(function(t){var e=0,n=t.target,o=n.fromRect,i=X(n),r=n.prevFromRect,a=n.prevToRect,l=t.rect,s=v(n,!0);s&&(i.top-=s.f,i.left-=s.e),n.toRect=i,n.thisAnimationDuration&&D(r,i)&&!D(o,i)&&(l.top-i.top)/(l.left-i.left)==(o.top-i.top)/(o.left-i.left)&&(t=l,s=r,r=a,a=c.options,e=Math.sqrt(Math.pow(s.top-t.top,2)+Math.pow(s.left-t.left,2))/Math.sqrt(Math.pow(s.top-r.top,2)+Math.pow(s.left-r.left,2))*a.animation),D(i,o)||(n.prevFromRect=o,n.prevToRect=i,e=e||c.options.animation,c.animate(n,l,i,e)),e&&(u=!0,d=Math.max(d,e),clearTimeout(n.animationResetTimer),n.animationResetTimer=setTimeout(function(){n.animationTime=0,n.prevFromRect=null,n.fromRect=null,n.prevToRect=null,n.thisAnimationDuration=null},e),n.thisAnimationDuration=e)}),clearTimeout(e),u?e=setTimeout(function(){"function"==typeof t&&t()},d):"function"==typeof t&&t(),o=[]},animate:function(t,e,n,o){var i,r;o&&(R(t,"transition",""),R(t,"transform",""),i=(r=v(this.el))&&r.a,r=r&&r.d,i=(e.left-n.left)/(i||1),r=(e.top-n.top)/(r||1),t.animatingX=!!i,t.animatingY=!!r,R(t,"transform","translate3d("+i+"px,"+r+"px,0)"),this.forRepaintDummy=t.offsetWidth,R(t,"transition","transform "+o+"ms"+(this.options.easing?" "+this.options.easing:"")),R(t,"transform","translate3d(0,0,0)"),"number"==typeof t.animated&&clearTimeout(t.animated),t.animated=setTimeout(function(){R(t,"transition",""),R(t,"transform",""),t.animated=!1,t.animatingX=!1,t.animatingY=!1},o))}}}var A=[],N={initializeByDefault:!0},W={mount:function(e){for(var t in N)!N.hasOwnProperty(t)||t in e||(e[t]=N[t]);A.forEach(function(t){if(t.pluginName===e.pluginName)throw"Sortable: Cannot mount plugin ".concat(e.pluginName," more than once")}),A.push(e)},pluginEvent:function(e,n,o){var t=this;this.eventCanceled=!1,o.cancel=function(){t.eventCanceled=!0};var i=e+"Global";A.forEach(function(t){n[t.pluginName]&&(n[t.pluginName][i]&&n[t.pluginName][i](I({sortable:n},o)),n.options[t.pluginName]&&n[t.pluginName][e]&&n[t.pluginName][e](I({sortable:n},o)))})},initializePlugins:function(n,o,i,t){for(var e in A.forEach(function(t){var e=t.pluginName;(n.options[e]||t.initializeByDefault)&&((t=new t(n,o,n.options)).sortable=n,t.options=n.options,n[e]=t,a(i,t.defaults))}),n.options){var r;n.options.hasOwnProperty(e)&&(void 0!==(r=this.modifyOption(n,e,n.options[e]))&&(n.options[e]=r))}},getEventProperties:function(e,n){var o={};return A.forEach(function(t){"function"==typeof t.eventProperties&&a(o,t.eventProperties.call(n[t.pluginName],e))}),o},modifyOption:function(e,n,o){var i;return A.forEach(function(t){e[t.pluginName]&&t.optionListeners&&"function"==typeof t.optionListeners[n]&&(i=t.optionListeners[n].call(e[t.pluginName],o))}),i}};function z(t){var e=t.sortable,n=t.rootEl,o=t.name,i=t.targetEl,r=t.cloneEl,a=t.toEl,l=t.fromEl,s=t.oldIndex,c=t.newIndex,u=t.oldDraggableIndex,d=t.newDraggableIndex,h=t.originalEvent,f=t.putSortable,p=t.extraEventProperties;if(e=e||n&&n[K]){var g,m=e.options,t="on"+o.charAt(0).toUpperCase()+o.substr(1);!window.CustomEvent||y||w?(g=document.createEvent("Event")).initEvent(o,!0,!0):g=new CustomEvent(o,{bubbles:!0,cancelable:!0}),g.to=a||n,g.from=l||n,g.item=i||n,g.clone=r,g.oldIndex=s,g.newIndex=c,g.oldDraggableIndex=u,g.newDraggableIndex=d,g.originalEvent=h,g.pullMode=f?f.lastPutMode:void 0;var v,b=I(I({},p),W.getEventProperties(o,e));for(v in b)g[v]=b[v];n&&n.dispatchEvent(g),m[t]&&m[t].call(e,g)}}function G(t,e){var n=(o=2<arguments.length&&void 0!==arguments[2]?arguments[2]:{}).evt,o=i(o,U);W.pluginEvent.bind(Ft)(t,e,I({dragEl:V,parentEl:Z,ghostEl:$,rootEl:Q,nextEl:J,lastDownEl:tt,cloneEl:et,cloneHidden:nt,dragStarted:gt,putSortable:st,activeSortable:Ft.active,originalEvent:n,oldIndex:ot,oldDraggableIndex:rt,newIndex:it,newDraggableIndex:at,hideGhostForTarget:Rt,unhideGhostForTarget:Xt,cloneNowHidden:function(){nt=!0},cloneNowShown:function(){nt=!1},dispatchSortableEvent:function(t){q({sortable:e,name:t,originalEvent:n})}},o))}var U=["evt"];function q(t){z(I({putSortable:st,cloneEl:et,targetEl:V,rootEl:Q,oldIndex:ot,oldDraggableIndex:rt,newIndex:it,newDraggableIndex:at},t))}var V,Z,$,Q,J,tt,et,nt,ot,it,rt,at,lt,st,ct,ut,dt,ht,ft,pt,gt,mt,vt,bt,yt,wt=!1,Et=!1,Dt=[],St=!1,_t=!1,Ct=[],Tt=!1,xt=[],Ot="undefined"!=typeof document,Mt=n,At=w||y?"cssFloat":"float",Nt=Ot&&!c&&!n&&"draggable"in document.createElement("div"),It=function(){if(Ot){if(y)return!1;var t=document.createElement("x");return t.style.cssText="pointer-events:auto","auto"===t.style.pointerEvents}}(),Pt=function(t,e){var n=R(t),o=parseInt(n.width)-parseInt(n.paddingLeft)-parseInt(n.paddingRight)-parseInt(n.borderLeftWidth)-parseInt(n.borderRightWidth),i=B(t,0,e),r=B(t,1,e),a=i&&R(i),l=r&&R(r),s=a&&parseInt(a.marginLeft)+parseInt(a.marginRight)+X(i).width,t=l&&parseInt(l.marginLeft)+parseInt(l.marginRight)+X(r).width;if("flex"===n.display)return"column"===n.flexDirection||"column-reverse"===n.flexDirection?"vertical":"horizontal";if("grid"===n.display)return n.gridTemplateColumns.split(" ").length<=1?"vertical":"horizontal";if(i&&a.float&&"none"!==a.float){e="left"===a.float?"left":"right";return!r||"both"!==l.clear&&l.clear!==e?"horizontal":"vertical"}return i&&("block"===a.display||"flex"===a.display||"table"===a.display||"grid"===a.display||o<=s&&"none"===n[At]||r&&"none"===n[At]&&o<s+t)?"vertical":"horizontal"},kt=function(t){function l(r,a){return function(t,e,n,o){var i=t.options.group.name&&e.options.group.name&&t.options.group.name===e.options.group.name;if(null==r&&(a||i))return!0;if(null==r||!1===r)return!1;if(a&&"clone"===r)return r;if("function"==typeof r)return l(r(t,e,n,o),a)(t,e,n,o);e=(a?t:e).options.group.name;return!0===r||"string"==typeof r&&r===e||r.join&&-1<r.indexOf(e)}}var e={},n=t.group;n&&"object"==o(n)||(n={name:n}),e.name=n.name,e.checkPull=l(n.pull,!0),e.checkPut=l(n.put),e.revertClone=n.revertClone,t.group=e},Rt=function(){!It&&$&&R($,"display","none")},Xt=function(){!It&&$&&R($,"display","")};Ot&&!c&&document.addEventListener("click",function(t){if(Et)return t.preventDefault(),t.stopPropagation&&t.stopPropagation(),t.stopImmediatePropagation&&t.stopImmediatePropagation(),Et=!1},!0);function Yt(t){if(V){t=t.touches?t.touches[0]:t;var e=(i=t.clientX,r=t.clientY,Dt.some(function(t){var e=t[K].options.emptyInsertThreshold;if(e&&!F(t)){var n=X(t),o=i>=n.left-e&&i<=n.right+e,e=r>=n.top-e&&r<=n.bottom+e;return o&&e?a=t:void 0}}),a);if(e){var n,o={};for(n in t)t.hasOwnProperty(n)&&(o[n]=t[n]);o.target=o.rootEl=e,o.preventDefault=void 0,o.stopPropagation=void 0,e[K]._onDragOver(o)}}var i,r,a}function Bt(t){V&&V.parentNode[K]._isOutsideThisEl(t.target)}function Ft(t,e){if(!t||!t.nodeType||1!==t.nodeType)throw"Sortable: `el` must be an HTMLElement, not ".concat({}.toString.call(t));this.el=t,this.options=e=a({},e),t[K]=this;var n,o,i={group:null,sort:!0,disabled:!1,store:null,handle:null,draggable:/^[uo]l$/i.test(t.nodeName)?">li":">*",swapThreshold:1,invertSwap:!1,invertedSwapThreshold:null,removeCloneOnHide:!0,direction:function(){return Pt(t,this.options)},ghostClass:"sortable-ghost",chosenClass:"sortable-chosen",dragClass:"sortable-drag",ignore:"a, img",filter:null,preventOnFilter:!0,animation:0,easing:null,setData:function(t,e){t.setData("Text",e.textContent)},dropBubble:!1,dragoverBubble:!1,dataIdAttr:"data-id",delay:0,delayOnTouchOnly:!1,touchStartThreshold:(Number.parseInt?Number:window).parseInt(window.devicePixelRatio,10)||1,forceFallback:!1,fallbackClass:"sortable-fallback",fallbackOnBody:!1,fallbackTolerance:0,fallbackOffset:{x:0,y:0},supportPointer:!1!==Ft.supportPointer&&"PointerEvent"in window&&!u,emptyInsertThreshold:5};for(n in W.initializePlugins(this,t,i),i)n in e||(e[n]=i[n]);for(o in kt(e),this)"_"===o.charAt(0)&&"function"==typeof this[o]&&(this[o]=this[o].bind(this));this.nativeDraggable=!e.forceFallback&&Nt,this.nativeDraggable&&(this.options.touchStartThreshold=1),e.supportPointer?h(t,"pointerdown",this._onTapStart):(h(t,"mousedown",this._onTapStart),h(t,"touchstart",this._onTapStart)),this.nativeDraggable&&(h(t,"dragover",this),h(t,"dragenter",this)),Dt.push(this.el),e.store&&e.store.get&&this.sort(e.store.get(this)||[]),a(this,x())}function jt(t,e,n,o,i,r,a,l){var s,c,u=t[K],d=u.options.onMove;return!window.CustomEvent||y||w?(s=document.createEvent("Event")).initEvent("move",!0,!0):s=new CustomEvent("move",{bubbles:!0,cancelable:!0}),s.to=e,s.from=t,s.dragged=n,s.draggedRect=o,s.related=i||e,s.relatedRect=r||X(e),s.willInsertAfter=l,s.originalEvent=a,t.dispatchEvent(s),c=d?d.call(u,s,a):c}function Ht(t){t.draggable=!1}function Lt(){Tt=!1}function Kt(t){return setTimeout(t,0)}function Wt(t){return clearTimeout(t)}Ft.prototype={constructor:Ft,_isOutsideThisEl:function(t){this.el.contains(t)||t===this.el||(mt=null)},_getDirection:function(t,e){return"function"==typeof this.options.direction?this.options.direction.call(this,t,e,V):this.options.direction},_onTapStart:function(e){if(e.cancelable){var n=this,o=this.el,t=this.options,i=t.preventOnFilter,r=e.type,a=e.touches&&e.touches[0]||e.pointerType&&"touch"===e.pointerType&&e,l=(a||e).target,s=e.target.shadowRoot&&(e.path&&e.path[0]||e.composedPath&&e.composedPath()[0])||l,c=t.filter;if(!function(t){xt.length=0;var e=t.getElementsByTagName("input"),n=e.length;for(;n--;){var o=e[n];o.checked&&xt.push(o)}}(o),!V&&!(/mousedown|pointerdown/.test(r)&&0!==e.button||t.disabled)&&!s.isContentEditable&&(this.nativeDraggable||!u||!l||"SELECT"!==l.tagName.toUpperCase())&&!((l=P(l,t.draggable,o,!1))&&l.animated||tt===l)){if(ot=j(l),rt=j(l,t.draggable),"function"==typeof c){if(c.call(this,e,l,this))return q({sortable:n,rootEl:s,name:"filter",targetEl:l,toEl:o,fromEl:o}),G("filter",n,{evt:e}),void(i&&e.cancelable&&e.preventDefault())}else if(c=c&&c.split(",").some(function(t){if(t=P(s,t.trim(),o,!1))return q({sortable:n,rootEl:t,name:"filter",targetEl:l,fromEl:o,toEl:o}),G("filter",n,{evt:e}),!0}))return void(i&&e.cancelable&&e.preventDefault());t.handle&&!P(s,t.handle,o,!1)||this._prepareDragStart(e,a,l)}}},_prepareDragStart:function(t,e,n){var o,i=this,r=i.el,a=i.options,l=r.ownerDocument;n&&!V&&n.parentNode===r&&(o=X(n),Q=r,Z=(V=n).parentNode,J=V.nextSibling,tt=n,lt=a.group,ct={target:Ft.dragged=V,clientX:(e||t).clientX,clientY:(e||t).clientY},ft=ct.clientX-o.left,pt=ct.clientY-o.top,this._lastX=(e||t).clientX,this._lastY=(e||t).clientY,V.style["will-change"]="all",o=function(){G("delayEnded",i,{evt:t}),Ft.eventCanceled?i._onDrop():(i._disableDelayedDragEvents(),!s&&i.nativeDraggable&&(V.draggable=!0),i._triggerDragStart(t,e),q({sortable:i,name:"choose",originalEvent:t}),k(V,a.chosenClass,!0))},a.ignore.split(",").forEach(function(t){b(V,t.trim(),Ht)}),h(l,"dragover",Yt),h(l,"mousemove",Yt),h(l,"touchmove",Yt),h(l,"mouseup",i._onDrop),h(l,"touchend",i._onDrop),h(l,"touchcancel",i._onDrop),s&&this.nativeDraggable&&(this.options.touchStartThreshold=4,V.draggable=!0),G("delayStart",this,{evt:t}),!a.delay||a.delayOnTouchOnly&&!e||this.nativeDraggable&&(w||y)?o():Ft.eventCanceled?this._onDrop():(h(l,"mouseup",i._disableDelayedDrag),h(l,"touchend",i._disableDelayedDrag),h(l,"touchcancel",i._disableDelayedDrag),h(l,"mousemove",i._delayedDragTouchMoveHandler),h(l,"touchmove",i._delayedDragTouchMoveHandler),a.supportPointer&&h(l,"pointermove",i._delayedDragTouchMoveHandler),i._dragStartTimer=setTimeout(o,a.delay)))},_delayedDragTouchMoveHandler:function(t){t=t.touches?t.touches[0]:t;Math.max(Math.abs(t.clientX-this._lastX),Math.abs(t.clientY-this._lastY))>=Math.floor(this.options.touchStartThreshold/(this.nativeDraggable&&window.devicePixelRatio||1))&&this._disableDelayedDrag()},_disableDelayedDrag:function(){V&&Ht(V),clearTimeout(this._dragStartTimer),this._disableDelayedDragEvents()},_disableDelayedDragEvents:function(){var t=this.el.ownerDocument;f(t,"mouseup",this._disableDelayedDrag),f(t,"touchend",this._disableDelayedDrag),f(t,"touchcancel",this._disableDelayedDrag),f(t,"mousemove",this._delayedDragTouchMoveHandler),f(t,"touchmove",this._delayedDragTouchMoveHandler),f(t,"pointermove",this._delayedDragTouchMoveHandler)},_triggerDragStart:function(t,e){e=e||"touch"==t.pointerType&&t,!this.nativeDraggable||e?this.options.supportPointer?h(document,"pointermove",this._onTouchMove):h(document,e?"touchmove":"mousemove",this._onTouchMove):(h(V,"dragend",this),h(Q,"dragstart",this._onDragStart));try{document.selection?Kt(function(){document.selection.empty()}):window.getSelection().removeAllRanges()}catch(t){}},_dragStarted:function(t,e){var n;wt=!1,Q&&V?(G("dragStarted",this,{evt:e}),this.nativeDraggable&&h(document,"dragover",Bt),n=this.options,t||k(V,n.dragClass,!1),k(V,n.ghostClass,!0),Ft.active=this,t&&this._appendGhost(),q({sortable:this,name:"start",originalEvent:e})):this._nulling()},_emulateDragOver:function(){if(ut){this._lastX=ut.clientX,this._lastY=ut.clientY,Rt();for(var t=document.elementFromPoint(ut.clientX,ut.clientY),e=t;t&&t.shadowRoot&&(t=t.shadowRoot.elementFromPoint(ut.clientX,ut.clientY))!==e;)e=t;if(V.parentNode[K]._isOutsideThisEl(t),e)do{if(e[K])if(e[K]._onDragOver({clientX:ut.clientX,clientY:ut.clientY,target:t,rootEl:e})&&!this.options.dragoverBubble)break}while(e=(t=e).parentNode);Xt()}},_onTouchMove:function(t){if(ct){var e=this.options,n=e.fallbackTolerance,o=e.fallbackOffset,i=t.touches?t.touches[0]:t,r=$&&v($,!0),a=$&&r&&r.a,l=$&&r&&r.d,e=Mt&&yt&&E(yt),a=(i.clientX-ct.clientX+o.x)/(a||1)+(e?e[0]-Ct[0]:0)/(a||1),l=(i.clientY-ct.clientY+o.y)/(l||1)+(e?e[1]-Ct[1]:0)/(l||1);if(!Ft.active&&!wt){if(n&&Math.max(Math.abs(i.clientX-this._lastX),Math.abs(i.clientY-this._lastY))<n)return;this._onDragStart(t,!0)}$&&(r?(r.e+=a-(dt||0),r.f+=l-(ht||0)):r={a:1,b:0,c:0,d:1,e:a,f:l},r="matrix(".concat(r.a,",").concat(r.b,",").concat(r.c,",").concat(r.d,",").concat(r.e,",").concat(r.f,")"),R($,"webkitTransform",r),R($,"mozTransform",r),R($,"msTransform",r),R($,"transform",r),dt=a,ht=l,ut=i),t.cancelable&&t.preventDefault()}},_appendGhost:function(){if(!$){var t=this.options.fallbackOnBody?document.body:Q,e=X(V,!0,Mt,!0,t),n=this.options;if(Mt){for(yt=t;"static"===R(yt,"position")&&"none"===R(yt,"transform")&&yt!==document;)yt=yt.parentNode;yt!==document.body&&yt!==document.documentElement?(yt===document&&(yt=O()),e.top+=yt.scrollTop,e.left+=yt.scrollLeft):yt=O(),Ct=E(yt)}k($=V.cloneNode(!0),n.ghostClass,!1),k($,n.fallbackClass,!0),k($,n.dragClass,!0),R($,"transition",""),R($,"transform",""),R($,"box-sizing","border-box"),R($,"margin",0),R($,"top",e.top),R($,"left",e.left),R($,"width",e.width),R($,"height",e.height),R($,"opacity","0.8"),R($,"position",Mt?"absolute":"fixed"),R($,"zIndex","100000"),R($,"pointerEvents","none"),Ft.ghost=$,t.appendChild($),R($,"transform-origin",ft/parseInt($.style.width)*100+"% "+pt/parseInt($.style.height)*100+"%")}},_onDragStart:function(t,e){var n=this,o=t.dataTransfer,i=n.options;G("dragStart",this,{evt:t}),Ft.eventCanceled?this._onDrop():(G("setupClone",this),Ft.eventCanceled||((et=_(V)).removeAttribute("id"),et.draggable=!1,et.style["will-change"]="",this._hideClone(),k(et,this.options.chosenClass,!1),Ft.clone=et),n.cloneId=Kt(function(){G("clone",n),Ft.eventCanceled||(n.options.removeCloneOnHide||Q.insertBefore(et,V),n._hideClone(),q({sortable:n,name:"clone"}))}),e||k(V,i.dragClass,!0),e?(Et=!0,n._loopId=setInterval(n._emulateDragOver,50)):(f(document,"mouseup",n._onDrop),f(document,"touchend",n._onDrop),f(document,"touchcancel",n._onDrop),o&&(o.effectAllowed="move",i.setData&&i.setData.call(n,o,V)),h(document,"drop",n),R(V,"transform","translateZ(0)")),wt=!0,n._dragStartId=Kt(n._dragStarted.bind(n,e,t)),h(document,"selectstart",n),gt=!0,u&&R(document.body,"user-select","none"))},_onDragOver:function(n){var o,i,r,t,e,a=this.el,l=n.target,s=this.options,c=s.group,u=Ft.active,d=lt===c,h=s.sort,f=st||u,p=this,g=!1;if(!Tt){if(void 0!==n.preventDefault&&n.cancelable&&n.preventDefault(),l=P(l,s.draggable,a,!0),O("dragOver"),Ft.eventCanceled)return g;if(V.contains(n.target)||l.animated&&l.animatingX&&l.animatingY||p._ignoreWhileAnimating===l)return A(!1);if(Et=!1,u&&!s.disabled&&(d?h||(i=Z!==Q):st===this||(this.lastPutMode=lt.checkPull(this,u,V,n))&&c.checkPut(this,u,V,n))){if(r="vertical"===this._getDirection(n,l),o=X(V),O("dragOverValid"),Ft.eventCanceled)return g;if(i)return Z=Q,M(),this._hideClone(),O("revert"),Ft.eventCanceled||(J?Q.insertBefore(V,J):Q.appendChild(V)),A(!0);var m=F(a,s.draggable);if(m&&(S=n,c=r,x=X(F((D=this).el,D.options.draggable)),D=L(D.el,D.options,$),!(c?S.clientX>D.right+10||S.clientY>x.bottom&&S.clientX>x.left:S.clientY>D.bottom+10||S.clientX>x.right&&S.clientY>x.top)||m.animated)){if(m&&(t=n,e=r,C=X(B((_=this).el,0,_.options,!0)),_=L(_.el,_.options,$),e?t.clientX<_.left-10||t.clientY<C.top&&t.clientX<C.right:t.clientY<_.top-10||t.clientY<C.bottom&&t.clientX<C.left)){var v=B(a,0,s,!0);if(v===V)return A(!1);if(E=X(l=v),!1!==jt(Q,a,V,o,l,E,n,!1))return M(),a.insertBefore(V,v),Z=a,N(),A(!0)}else if(l.parentNode===a){var b,y,w,E=X(l),D=V.parentNode!==a,S=(S=V.animated&&V.toRect||o,x=l.animated&&l.toRect||E,_=(e=r)?S.left:S.top,t=e?S.right:S.bottom,C=e?S.width:S.height,v=e?x.left:x.top,S=e?x.right:x.bottom,x=e?x.width:x.height,!(_===v||t===S||_+C/2===v+x/2)),_=r?"top":"left",C=Y(l,"top","top")||Y(V,"top","top"),v=C?C.scrollTop:void 0;if(mt!==l&&(y=E[_],St=!1,_t=!S&&s.invertSwap||D),0!==(b=function(t,e,n,o,i,r,a,l){var s=o?t.clientY:t.clientX,c=o?n.height:n.width,t=o?n.top:n.left,o=o?n.bottom:n.right,n=!1;if(!a)if(l&&bt<c*i){if(St=!St&&(1===vt?t+c*r/2<s:s<o-c*r/2)?!0:St)n=!0;else if(1===vt?s<t+bt:o-bt<s)return-vt}else if(t+c*(1-i)/2<s&&s<o-c*(1-i)/2)return function(t){return j(V)<j(t)?1:-1}(e);if((n=n||a)&&(s<t+c*r/2||o-c*r/2<s))return t+c/2<s?1:-1;return 0}(n,l,E,r,S?1:s.swapThreshold,null==s.invertedSwapThreshold?s.swapThreshold:s.invertedSwapThreshold,_t,mt===l)))for(var T=j(V);(w=Z.children[T-=b])&&("none"===R(w,"display")||w===$););if(0===b||w===l)return A(!1);vt=b;var x=(mt=l).nextElementSibling,D=!1,S=jt(Q,a,V,o,l,E,n,D=1===b);if(!1!==S)return 1!==S&&-1!==S||(D=1===S),Tt=!0,setTimeout(Lt,30),M(),D&&!x?a.appendChild(V):l.parentNode.insertBefore(V,D?x:l),C&&H(C,0,v-C.scrollTop),Z=V.parentNode,void 0===y||_t||(bt=Math.abs(y-X(l)[_])),N(),A(!0)}}else{if(m===V)return A(!1);if((l=m&&a===n.target?m:l)&&(E=X(l)),!1!==jt(Q,a,V,o,l,E,n,!!l))return M(),m&&m.nextSibling?a.insertBefore(V,m.nextSibling):a.appendChild(V),Z=a,N(),A(!0)}if(a.contains(V))return A(!1)}return!1}function O(t,e){G(t,p,I({evt:n,isOwner:d,axis:r?"vertical":"horizontal",revert:i,dragRect:o,targetRect:E,canSort:h,fromSortable:f,target:l,completed:A,onMove:function(t,e){return jt(Q,a,V,o,t,X(t),n,e)},changed:N},e))}function M(){O("dragOverAnimationCapture"),p.captureAnimationState(),p!==f&&f.captureAnimationState()}function A(t){return O("dragOverCompleted",{insertion:t}),t&&(d?u._hideClone():u._showClone(p),p!==f&&(k(V,(st||u).options.ghostClass,!1),k(V,s.ghostClass,!0)),st!==p&&p!==Ft.active?st=p:p===Ft.active&&st&&(st=null),f===p&&(p._ignoreWhileAnimating=l),p.animateAll(function(){O("dragOverAnimationComplete"),p._ignoreWhileAnimating=null}),p!==f&&(f.animateAll(),f._ignoreWhileAnimating=null)),(l===V&&!V.animated||l===a&&!l.animated)&&(mt=null),s.dragoverBubble||n.rootEl||l===document||(V.parentNode[K]._isOutsideThisEl(n.target),t||Yt(n)),!s.dragoverBubble&&n.stopPropagation&&n.stopPropagation(),g=!0}function N(){it=j(V),at=j(V,s.draggable),q({sortable:p,name:"change",toEl:a,newIndex:it,newDraggableIndex:at,originalEvent:n})}},_ignoreWhileAnimating:null,_offMoveEvents:function(){f(document,"mousemove",this._onTouchMove),f(document,"touchmove",this._onTouchMove),f(document,"pointermove",this._onTouchMove),f(document,"dragover",Yt),f(document,"mousemove",Yt),f(document,"touchmove",Yt)},_offUpEvents:function(){var t=this.el.ownerDocument;f(t,"mouseup",this._onDrop),f(t,"touchend",this._onDrop),f(t,"pointerup",this._onDrop),f(t,"touchcancel",this._onDrop),f(document,"selectstart",this)},_onDrop:function(t){var e=this.el,n=this.options;it=j(V),at=j(V,n.draggable),G("drop",this,{evt:t}),Z=V&&V.parentNode,it=j(V),at=j(V,n.draggable),Ft.eventCanceled||(St=_t=wt=!1,clearInterval(this._loopId),clearTimeout(this._dragStartTimer),Wt(this.cloneId),Wt(this._dragStartId),this.nativeDraggable&&(f(document,"drop",this),f(e,"dragstart",this._onDragStart)),this._offMoveEvents(),this._offUpEvents(),u&&R(document.body,"user-select",""),R(V,"transform",""),t&&(gt&&(t.cancelable&&t.preventDefault(),n.dropBubble||t.stopPropagation()),$&&$.parentNode&&$.parentNode.removeChild($),(Q===Z||st&&"clone"!==st.lastPutMode)&&et&&et.parentNode&&et.parentNode.removeChild(et),V&&(this.nativeDraggable&&f(V,"dragend",this),Ht(V),V.style["will-change"]="",gt&&!wt&&k(V,(st||this).options.ghostClass,!1),k(V,this.options.chosenClass,!1),q({sortable:this,name:"unchoose",toEl:Z,newIndex:null,newDraggableIndex:null,originalEvent:t}),Q!==Z?(0<=it&&(q({rootEl:Z,name:"add",toEl:Z,fromEl:Q,originalEvent:t}),q({sortable:this,name:"remove",toEl:Z,originalEvent:t}),q({rootEl:Z,name:"sort",toEl:Z,fromEl:Q,originalEvent:t}),q({sortable:this,name:"sort",toEl:Z,originalEvent:t})),st&&st.save()):it!==ot&&0<=it&&(q({sortable:this,name:"update",toEl:Z,originalEvent:t}),q({sortable:this,name:"sort",toEl:Z,originalEvent:t})),Ft.active&&(null!=it&&-1!==it||(it=ot,at=rt),q({sortable:this,name:"end",toEl:Z,originalEvent:t}),this.save())))),this._nulling()},_nulling:function(){G("nulling",this),Q=V=Z=$=J=et=tt=nt=ct=ut=gt=it=at=ot=rt=mt=vt=st=lt=Ft.dragged=Ft.ghost=Ft.clone=Ft.active=null,xt.forEach(function(t){t.checked=!0}),xt.length=dt=ht=0},handleEvent:function(t){switch(t.type){case"drop":case"dragend":this._onDrop(t);break;case"dragenter":case"dragover":V&&(this._onDragOver(t),function(t){t.dataTransfer&&(t.dataTransfer.dropEffect="move");t.cancelable&&t.preventDefault()}(t));break;case"selectstart":t.preventDefault()}},toArray:function(){for(var t,e=[],n=this.el.children,o=0,i=n.length,r=this.options;o<i;o++)P(t=n[o],r.draggable,this.el,!1)&&e.push(t.getAttribute(r.dataIdAttr)||function(t){var e=t.tagName+t.className+t.src+t.href+t.textContent,n=e.length,o=0;for(;n--;)o+=e.charCodeAt(n);return o.toString(36)}(t));return e},sort:function(t,e){var n={},o=this.el;this.toArray().forEach(function(t,e){e=o.children[e];P(e,this.options.draggable,o,!1)&&(n[t]=e)},this),e&&this.captureAnimationState(),t.forEach(function(t){n[t]&&(o.removeChild(n[t]),o.appendChild(n[t]))}),e&&this.animateAll()},save:function(){var t=this.options.store;t&&t.set&&t.set(this)},closest:function(t,e){return P(t,e||this.options.draggable,this.el,!1)},option:function(t,e){var n=this.options;if(void 0===e)return n[t];var o=W.modifyOption(this,t,e);n[t]=void 0!==o?o:e,"group"===t&&kt(n)},destroy:function(){G("destroy",this);var t=this.el;t[K]=null,f(t,"mousedown",this._onTapStart),f(t,"touchstart",this._onTapStart),f(t,"pointerdown",this._onTapStart),this.nativeDraggable&&(f(t,"dragover",this),f(t,"dragenter",this)),Array.prototype.forEach.call(t.querySelectorAll("[draggable]"),function(t){t.removeAttribute("draggable")}),this._onDrop(),this._disableDelayedDragEvents(),Dt.splice(Dt.indexOf(this.el),1),this.el=t=null},_hideClone:function(){nt||(G("hideClone",this),Ft.eventCanceled||(R(et,"display","none"),this.options.removeCloneOnHide&&et.parentNode&&et.parentNode.removeChild(et),nt=!0))},_showClone:function(t){"clone"===t.lastPutMode?nt&&(G("showClone",this),Ft.eventCanceled||(V.parentNode!=Q||this.options.group.revertClone?J?Q.insertBefore(et,J):Q.appendChild(et):Q.insertBefore(et,V),this.options.group.revertClone&&this.animate(V,et),R(et,"display",""),nt=!1)):this._hideClone()}},Ot&&h(document,"touchmove",function(t){(Ft.active||wt)&&t.cancelable&&t.preventDefault()}),Ft.utils={on:h,off:f,css:R,find:b,is:function(t,e){return!!P(t,e,t,!1)},extend:function(t,e){if(t&&e)for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n]);return t},throttle:S,closest:P,toggleClass:k,clone:_,index:j,nextTick:Kt,cancelNextTick:Wt,detectDirection:Pt,getChild:B},Ft.get=function(t){return t[K]},Ft.mount=function(){for(var t=arguments.length,e=new Array(t),n=0;n<t;n++)e[n]=arguments[n];(e=e[0].constructor===Array?e[0]:e).forEach(function(t){if(!t.prototype||!t.prototype.constructor)throw"Sortable: Mounted plugin must be a constructor function, not ".concat({}.toString.call(t));t.utils&&(Ft.utils=I(I({},Ft.utils),t.utils)),W.mount(t)})},Ft.create=function(t,e){return new Ft(t,e)};var zt,Gt,Ut,qt,Vt,Zt,$t=[],Qt=!(Ft.version="1.15.2");function Jt(){$t.forEach(function(t){clearInterval(t.pid)}),$t=[]}function te(){clearInterval(Zt)}var ee,ne=S(function(n,t,e,o){if(t.scroll){var i,r=(n.touches?n.touches[0]:n).clientX,a=(n.touches?n.touches[0]:n).clientY,l=t.scrollSensitivity,s=t.scrollSpeed,c=O(),u=!1;Gt!==e&&(Gt=e,Jt(),zt=t.scroll,i=t.scrollFn,!0===zt&&(zt=M(e,!0)));var d=0,h=zt;do{var f=h,p=X(f),g=p.top,m=p.bottom,v=p.left,b=p.right,y=p.width,w=p.height,E=void 0,D=void 0,S=f.scrollWidth,_=f.scrollHeight,C=R(f),T=f.scrollLeft,p=f.scrollTop,D=f===c?(E=y<S&&("auto"===C.overflowX||"scroll"===C.overflowX||"visible"===C.overflowX),w<_&&("auto"===C.overflowY||"scroll"===C.overflowY||"visible"===C.overflowY)):(E=y<S&&("auto"===C.overflowX||"scroll"===C.overflowX),w<_&&("auto"===C.overflowY||"scroll"===C.overflowY)),T=E&&(Math.abs(b-r)<=l&&T+y<S)-(Math.abs(v-r)<=l&&!!T),p=D&&(Math.abs(m-a)<=l&&p+w<_)-(Math.abs(g-a)<=l&&!!p);if(!$t[d])for(var x=0;x<=d;x++)$t[x]||($t[x]={});$t[d].vx==T&&$t[d].vy==p&&$t[d].el===f||($t[d].el=f,$t[d].vx=T,$t[d].vy=p,clearInterval($t[d].pid),0==T&&0==p||(u=!0,$t[d].pid=setInterval(function(){o&&0===this.layer&&Ft.active._onTouchMove(Vt);var t=$t[this.layer].vy?$t[this.layer].vy*s:0,e=$t[this.layer].vx?$t[this.layer].vx*s:0;"function"==typeof i&&"continue"!==i.call(Ft.dragged.parentNode[K],e,t,n,Vt,$t[this.layer].el)||H($t[this.layer].el,e,t)}.bind({layer:d}),24))),d++}while(t.bubbleScroll&&h!==c&&(h=M(h,!1)));Qt=u}},30),c=function(t){var e=t.originalEvent,n=t.putSortable,o=t.dragEl,i=t.activeSortable,r=t.dispatchSortableEvent,a=t.hideGhostForTarget,t=t.unhideGhostForTarget;e&&(i=n||i,a(),e=e.changedTouches&&e.changedTouches.length?e.changedTouches[0]:e,e=document.elementFromPoint(e.clientX,e.clientY),t(),i&&!i.el.contains(e)&&(r("spill"),this.onSpill({dragEl:o,putSortable:n})))};function oe(){}function ie(){}oe.prototype={startIndex:null,dragStart:function(t){t=t.oldDraggableIndex;this.startIndex=t},onSpill:function(t){var e=t.dragEl,n=t.putSortable;this.sortable.captureAnimationState(),n&&n.captureAnimationState();t=B(this.sortable.el,this.startIndex,this.options);t?this.sortable.el.insertBefore(e,t):this.sortable.el.appendChild(e),this.sortable.animateAll(),n&&n.animateAll()},drop:c},a(oe,{pluginName:"revertOnSpill"}),ie.prototype={onSpill:function(t){var e=t.dragEl,t=t.putSortable||this.sortable;t.captureAnimationState(),e.parentNode&&e.parentNode.removeChild(e),t.animateAll()},drop:c},a(ie,{pluginName:"removeOnSpill"});var re,ae,le,se,ce,ue=[],de=[],he=!1,fe=!1,pe=!1;function ge(n,o){de.forEach(function(t,e){e=o.children[t.sortableIndex+(n?Number(e):0)];e?o.insertBefore(t,e):o.appendChild(t)})}function me(){ue.forEach(function(t){t!==le&&t.parentNode&&t.parentNode.removeChild(t)})}return Ft.mount(new function(){function t(){for(var t in this.defaults={scroll:!0,forceAutoScrollFallback:!1,scrollSensitivity:30,scrollSpeed:10,bubbleScroll:!0},this)"_"===t.charAt(0)&&"function"==typeof this[t]&&(this[t]=this[t].bind(this))}return t.prototype={dragStarted:function(t){t=t.originalEvent;this.sortable.nativeDraggable?h(document,"dragover",this._handleAutoScroll):this.options.supportPointer?h(document,"pointermove",this._handleFallbackAutoScroll):t.touches?h(document,"touchmove",this._handleFallbackAutoScroll):h(document,"mousemove",this._handleFallbackAutoScroll)},dragOverCompleted:function(t){t=t.originalEvent;this.options.dragOverBubble||t.rootEl||this._handleAutoScroll(t)},drop:function(){this.sortable.nativeDraggable?f(document,"dragover",this._handleAutoScroll):(f(document,"pointermove",this._handleFallbackAutoScroll),f(document,"touchmove",this._handleFallbackAutoScroll),f(document,"mousemove",this._handleFallbackAutoScroll)),te(),Jt(),clearTimeout(g),g=void 0},nulling:function(){Vt=Gt=zt=Qt=Zt=Ut=qt=null,$t.length=0},_handleFallbackAutoScroll:function(t){this._handleAutoScroll(t,!0)},_handleAutoScroll:function(e,n){var o,i=this,r=(e.touches?e.touches[0]:e).clientX,a=(e.touches?e.touches[0]:e).clientY,t=document.elementFromPoint(r,a);Vt=e,n||this.options.forceAutoScrollFallback||w||y||u?(ne(e,this.options,t,n),o=M(t,!0),!Qt||Zt&&r===Ut&&a===qt||(Zt&&te(),Zt=setInterval(function(){var t=M(document.elementFromPoint(r,a),!0);t!==o&&(o=t,Jt()),ne(e,i.options,t,n)},10),Ut=r,qt=a)):this.options.bubbleScroll&&M(t,!0)!==O()?ne(e,this.options,M(t,!1),!1):Jt()}},a(t,{pluginName:"scroll",initializeByDefault:!0})}),Ft.mount(ie,oe),Ft.mount(new function(){function t(){this.defaults={swapClass:"sortable-swap-highlight"}}return t.prototype={dragStart:function(t){t=t.dragEl;ee=t},dragOverValid:function(t){var e=t.completed,n=t.target,o=t.onMove,i=t.activeSortable,r=t.changed,a=t.cancel;i.options.swap&&(t=this.sortable.el,i=this.options,n&&n!==t&&(t=ee,ee=!1!==o(n)?(k(n,i.swapClass,!0),n):null,t&&t!==ee&&k(t,i.swapClass,!1)),r(),e(!0),a())},drop:function(t){var e,n,o=t.activeSortable,i=t.putSortable,r=t.dragEl,a=i||this.sortable,l=this.options;ee&&k(ee,l.swapClass,!1),ee&&(l.swap||i&&i.options.swap)&&r!==ee&&(a.captureAnimationState(),a!==o&&o.captureAnimationState(),n=ee,t=(e=r).parentNode,l=n.parentNode,t&&l&&!t.isEqualNode(n)&&!l.isEqualNode(e)&&(i=j(e),r=j(n),t.isEqualNode(l)&&i<r&&r++,t.insertBefore(n,t.children[i]),l.insertBefore(e,l.children[r])),a.animateAll(),a!==o&&o.animateAll())},nulling:function(){ee=null}},a(t,{pluginName:"swap",eventProperties:function(){return{swapItem:ee}}})}),Ft.mount(new function(){function t(o){for(var t in this)"_"===t.charAt(0)&&"function"==typeof this[t]&&(this[t]=this[t].bind(this));o.options.avoidImplicitDeselect||(o.options.supportPointer?h(document,"pointerup",this._deselectMultiDrag):(h(document,"mouseup",this._deselectMultiDrag),h(document,"touchend",this._deselectMultiDrag))),h(document,"keydown",this._checkKeyDown),h(document,"keyup",this._checkKeyUp),this.defaults={selectedClass:"sortable-selected",multiDragKey:null,avoidImplicitDeselect:!1,setData:function(t,e){var n="";ue.length&&ae===o?ue.forEach(function(t,e){n+=(e?", ":"")+t.textContent}):n=e.textContent,t.setData("Text",n)}}}return t.prototype={multiDragKeyDown:!1,isMultiDrag:!1,delayStartGlobal:function(t){t=t.dragEl;le=t},delayEnded:function(){this.isMultiDrag=~ue.indexOf(le)},setupClone:function(t){var e=t.sortable,t=t.cancel;if(this.isMultiDrag){for(var n=0;n<ue.length;n++)de.push(_(ue[n])),de[n].sortableIndex=ue[n].sortableIndex,de[n].draggable=!1,de[n].style["will-change"]="",k(de[n],this.options.selectedClass,!1),ue[n]===le&&k(de[n],this.options.chosenClass,!1);e._hideClone(),t()}},clone:function(t){var e=t.sortable,n=t.rootEl,o=t.dispatchSortableEvent,t=t.cancel;this.isMultiDrag&&(this.options.removeCloneOnHide||ue.length&&ae===e&&(ge(!0,n),o("clone"),t()))},showClone:function(t){var e=t.cloneNowShown,n=t.rootEl,t=t.cancel;this.isMultiDrag&&(ge(!1,n),de.forEach(function(t){R(t,"display","")}),e(),ce=!1,t())},hideClone:function(t){var e=this,n=(t.sortable,t.cloneNowHidden),t=t.cancel;this.isMultiDrag&&(de.forEach(function(t){R(t,"display","none"),e.options.removeCloneOnHide&&t.parentNode&&t.parentNode.removeChild(t)}),n(),ce=!0,t())},dragStartGlobal:function(t){t.sortable;!this.isMultiDrag&&ae&&ae.multiDrag._deselectMultiDrag(),ue.forEach(function(t){t.sortableIndex=j(t)}),ue=ue.sort(function(t,e){return t.sortableIndex-e.sortableIndex}),pe=!0},dragStarted:function(t){var e,n=this,t=t.sortable;this.isMultiDrag&&(this.options.sort&&(t.captureAnimationState(),this.options.animation&&(ue.forEach(function(t){t!==le&&R(t,"position","absolute")}),e=X(le,!1,!0,!0),ue.forEach(function(t){t!==le&&C(t,e)}),he=fe=!0)),t.animateAll(function(){he=fe=!1,n.options.animation&&ue.forEach(function(t){T(t)}),n.options.sort&&me()}))},dragOver:function(t){var e=t.target,n=t.completed,t=t.cancel;fe&&~ue.indexOf(e)&&(n(!1),t())},revert:function(t){var n,o,e=t.fromSortable,i=t.rootEl,r=t.sortable,a=t.dragRect;1<ue.length&&(ue.forEach(function(t){r.addAnimationState({target:t,rect:fe?X(t):a}),T(t),t.fromRect=a,e.removeAnimationState(t)}),fe=!1,n=!this.options.removeCloneOnHide,o=i,ue.forEach(function(t,e){e=o.children[t.sortableIndex+(n?Number(e):0)];e?o.insertBefore(t,e):o.appendChild(t)}))},dragOverCompleted:function(t){var e,n=t.sortable,o=t.isOwner,i=t.insertion,r=t.activeSortable,a=t.parentEl,l=t.putSortable,t=this.options;i&&(o&&r._hideClone(),he=!1,t.animation&&1<ue.length&&(fe||!o&&!r.options.sort&&!l)&&(e=X(le,!1,!0,!0),ue.forEach(function(t){t!==le&&(C(t,e),a.appendChild(t))}),fe=!0),o||(fe||me(),1<ue.length?(o=ce,r._showClone(n),r.options.animation&&!ce&&o&&de.forEach(function(t){r.addAnimationState({target:t,rect:se}),t.fromRect=se,t.thisAnimationDuration=null})):r._showClone(n)))},dragOverAnimationCapture:function(t){var e=t.dragRect,n=t.isOwner,t=t.activeSortable;ue.forEach(function(t){t.thisAnimationDuration=null}),t.options.animation&&!n&&t.multiDrag.isMultiDrag&&(se=a({},e),e=v(le,!0),se.top-=e.f,se.left-=e.e)},dragOverAnimationComplete:function(){fe&&(fe=!1,me())},drop:function(t){var e=t.originalEvent,n=t.rootEl,o=t.parentEl,i=t.sortable,r=t.dispatchSortableEvent,a=t.oldIndex,l=t.putSortable,s=l||this.sortable;if(e){var c,u,d,h=this.options,f=o.children;if(!pe)if(h.multiDragKey&&!this.multiDragKeyDown&&this._deselectMultiDrag(),k(le,h.selectedClass,!~ue.indexOf(le)),~ue.indexOf(le))ue.splice(ue.indexOf(le),1),re=null,z({sortable:i,rootEl:n,name:"deselect",targetEl:le,originalEvent:e});else{if(ue.push(le),z({sortable:i,rootEl:n,name:"select",targetEl:le,originalEvent:e}),e.shiftKey&&re&&i.el.contains(re)){var p=j(re),t=j(le);if(~p&&~t&&p!==t)for(var g,m=p<t?(g=p,t):(g=t,p+1);g<m;g++)~ue.indexOf(f[g])||(k(f[g],h.selectedClass,!0),ue.push(f[g]),z({sortable:i,rootEl:n,name:"select",targetEl:f[g],originalEvent:e}))}else re=le;ae=s}pe&&this.isMultiDrag&&(fe=!1,(o[K].options.sort||o!==n)&&1<ue.length&&(c=X(le),u=j(le,":not(."+this.options.selectedClass+")"),!he&&h.animation&&(le.thisAnimationDuration=null),s.captureAnimationState(),he||(h.animation&&(le.fromRect=c,ue.forEach(function(t){var e;t.thisAnimationDuration=null,t!==le&&(e=fe?X(t):c,t.fromRect=e,s.addAnimationState({target:t,rect:e}))})),me(),ue.forEach(function(t){f[u]?o.insertBefore(t,f[u]):o.appendChild(t),u++}),a===j(le)&&(d=!1,ue.forEach(function(t){t.sortableIndex!==j(t)&&(d=!0)}),d&&(r("update"),r("sort")))),ue.forEach(function(t){T(t)}),s.animateAll()),ae=s),(n===o||l&&"clone"!==l.lastPutMode)&&de.forEach(function(t){t.parentNode&&t.parentNode.removeChild(t)})}},nullingGlobal:function(){this.isMultiDrag=pe=!1,de.length=0},destroyGlobal:function(){this._deselectMultiDrag(),f(document,"pointerup",this._deselectMultiDrag),f(document,"mouseup",this._deselectMultiDrag),f(document,"touchend",this._deselectMultiDrag),f(document,"keydown",this._checkKeyDown),f(document,"keyup",this._checkKeyUp)},_deselectMultiDrag:function(t){if(!(void 0!==pe&&pe||ae!==this.sortable||t&&P(t.target,this.options.draggable,this.sortable.el,!1)||t&&0!==t.button))for(;ue.length;){var e=ue[0];k(e,this.options.selectedClass,!1),ue.shift(),z({sortable:this.sortable,rootEl:this.sortable.el,name:"deselect",targetEl:e,originalEvent:t})}},_checkKeyDown:function(t){t.key===this.options.multiDragKey&&(this.multiDragKeyDown=!0)},_checkKeyUp:function(t){t.key===this.options.multiDragKey&&(this.multiDragKeyDown=!1)}},a(t,{pluginName:"multiDrag",utils:{select:function(t){var e=t.parentNode[K];e&&e.options.multiDrag&&!~ue.indexOf(t)&&(ae&&ae!==e&&(ae.multiDrag._deselectMultiDrag(),ae=e),k(t,e.options.selectedClass,!0),ue.push(t))},deselect:function(t){var e=t.parentNode[K],n=ue.indexOf(t);e&&e.options.multiDrag&&~n&&(k(t,e.options.selectedClass,!1),ue.splice(n,1))}},eventProperties:function(){var n=this,o=[],i=[];return ue.forEach(function(t){var e;o.push({multiDragElement:t,index:t.sortableIndex}),e=fe&&t!==le?-1:fe?j(t,":not(."+n.options.selectedClass+")"):j(t),i.push({multiDragElement:t,index:e})}),{items:r(ue),clones:[].concat(de),oldIndicies:o,newIndicies:i}},optionListeners:{multiDragKey:function(t){return"ctrl"===(t=t.toLowerCase())?t="Control":1<t.length&&(t=t.charAt(0).toUpperCase()+t.substr(1)),t}}})}),Ft});</script>
-<script>/* 샘플 일정: 2027 포르투갈·스페인 24일 통합 일정표(PDF, 2026.11.26 제안서 기준)
- * - 일자·이동·시간·숙소·입장료·투어비·미사 시간·확인 주석은 PDF 내용 그대로입니다.
- * - 좌표는 지도 핀용 근사값입니다(앱에서 핀을 끌어 보정 가능). 금액은 EUR, PDF 표기 그대로입니다.
- * - 항공·숙박비 등 PDF에 금액이 없는 항목은 0으로 두었습니다(예약 탭에서 입력).
- * 형식: 앱의 '내보내기(.json)'와 동일한 구조라서, 수정본 JSON을 '가져오기'로 불러와도 됩니다. */
+<script>/* 샘플 일정: 2027 포르투갈·스페인 24일 통합 일정표 (PDF 9쪽, 상세 일정 2026.12.06 반영)
+ * - 1~4쪽 통합 일정표와 5~9쪽 시간별 상세 동선을 바탕으로 작성했습니다.
+ * - 금액은 EUR, PDF 표기 그대로입니다. 가격이 확인되지 않은 항목은 0원 + '가격 미확인' 표시입니다.
+ * - 좌표는 지도 핀용 근사값입니다(앱에서 핀을 끌어 보정). 현지시간·성인 2인 기준 참고가입니다.
+ * 형식은 앱의 '내보내기(.json)'와 같은 구조라서 수정본 JSON을 '가져오기'로 불러와도 됩니다.
+ * version 이 바뀌면 앱이 '새 일정표가 있습니다' 안내를 띄우고, 병합(내 기록 유지)으로 갱신할 수 있습니다. */
 (function () {
   var C = { sight: 'sight', food: 'food', stay: 'stay', move: 'move', mass: 'mass', tour: 'tour', etc: 'etc' };
   var uid = 0;
   function id(p) { uid++; return p + uid; }
-  // 장소: P(이름, 분류, 위도, 경도, 옵션)  옵션: time, cost, opt(선택), memo, refs[], mode(앞 장소에서 오는 이동수단)
+  // 장소: P(이름, 분류, 위도, 경도, 옵션)  옵션: time, cost, opt(선택), unc(가격 미확인), memo, refs[], mode(앞 장소에서 오는 이동수단), imp
   function P(name, cat, lat, lng, o) {
     o = o || {};
     return {
       id: id('p'), name: name, cat: cat, lat: lat, lng: lng, mode: o.mode || 'walk', time: o.time || '',
-      cost: o.cost || 0, cur: 'EUR', optional: !!o.opt, paid: false, actual: null, memo: o.memo || '',
-      url: o.url || '', visited: false, rating: 0, refs: o.refs || [], important: !!o.imp
+      cost: o.cost || 0, cur: 'EUR', optional: !!o.opt, unconfirmed: !!o.unc, paid: false, actual: null, memo: o.memo || '',
+      url: '', visited: false, rating: 0, refs: o.refs || [], important: !!o.imp
     };
   }
   function H(name, room, lat, lng) { return { name: name, room: room, lat: lat, lng: lng }; }
@@ -853,7 +854,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
   var hRO = H('Catalonia Ronda', 'Junior Suite', 36.7420, -5.1670);
   var hAU = H('Áurea Washington Irving', 'Double Room with View', 37.1768, -3.5893);
   var hSO = H('Gran Hotel Sóller', 'Superior Balcony', 39.7679, 2.7150);
-  var hUN = H('Universal Hotel Don Leon', 'Junior Suite with Sun Deck', 39.5696, 2.6502);
+  var hUN = H('Universal Hotel Don Leon (Universal Grand León & Spa)', 'Junior Suite with Sun Deck', 39.5696, 2.6502);
   var hMO = H('Monument Hotel', 'Deluxe', 41.3917, 2.1649);
 
   function D(date, title, move, hotel, places, refs) {
@@ -861,152 +862,212 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
   }
 
   var days = [
-    D('2027-06-18', '인천 → 리스본', { mode: 'flight', time: '12:45 → 20:15', note: '국제선·픽업 [1]' }, hCS, [
+    /* D01 */ D('2027-06-18', '인천 → 리스본', { mode: 'flight', time: '12:45 → 20:15', note: '국제선·픽업 [1]' }, hCS, [
       P('인천국제공항', C.move, 37.4602, 126.4407, { time: '12:45', mode: 'flight', memo: '국제선 개별발권' }),
-      P('리스본 공항', C.move, 38.7742, -9.1342, { time: '20:15', mode: 'flight', memo: '공항→호텔 픽업은 제안서 포함' })
+      P('리스본 공항', C.move, 38.7742, -9.1342, { time: '20:15', mode: 'flight', memo: '공항→호텔 픽업은 제안서 포함' }),
+      P('호텔 체크인 (Corpo Santo)', C.stay, 38.7063, -9.1445, { mode: 'drive' }),
+      P("O'Gilins Irish Pub", C.food, 38.7056, -9.1447, { memo: '카이스 두 소드레, Rua dos Remolares 8. 항공편이 늦으면 주방 주문 마감부터 확인합니다. 식음료 별도.' })
     ], [1]),
-    D('2027-06-19', '리스본', { mode: 'walk', time: '', note: '도시 체류' }, hCS, [
-      P('제로니무스 수도원(벨렝)', C.sight, 38.6979, -9.2068, { cost: 36, memo: '온라인 사전권 권장. 토요일 매진 확인', imp: true }),
-      P('순교자 대성당(Igreja dos Mártires)', C.mass, 38.7106, -9.1423, { time: '17:00', mode: 'transit', memo: '토요 저녁 미사 [2]', refs: [2] })
+    /* D02 */ D('2027-06-19', '리스본 · 바이샤 구시가와 리베이라 시장', { mode: 'walk', time: '', note: '도시 체류' }, hCS, [
+      P('리스보아 카드 48시간 수령·첫 사용', C.tour, 38.7139, -9.1394, { time: '오전', mode: 'transit', memo: '카드 1인 €51, 2인 €102 (2027.3.31까지 공개가, 6월 새 요금 확인). 첫 사용부터 48시간, 시내 대중교통 포함. 수령·활성화 6월 가격 재확인.' }),
+      P('호시우·아우구스타 거리·코메르시우 광장', C.sight, 38.7110, -9.1389, { memo: '산책 무료' }),
+      P('아우구스타 개선문 전망대', C.sight, 38.7085, -9.1366, { memo: '개선문 포함 (리스보아 카드 포함)' }),
+      P('리베이라 시장', C.food, 38.7068, -9.1458, { memo: '점심. 시장 무료' }),
+      P('순교자 대성당', C.mass, 38.7106, -9.1423, { time: '17:00', mode: 'transit', memo: '토요 저녁 미사. 리스본 대성당 정기표에는 토요일 미사가 없어 배치 [2]', refs: [2] })
     ], [2]),
-    D('2027-06-20', '리스본', { mode: 'walk', time: '', note: '도시 체류' }, hCS, [
-      P('알파마 지구', C.sight, 38.7114, -9.1303, { memo: '무료' }),
-      P('상조르즈 성', C.sight, 38.7139, -9.1334, { cost: 34, memo: '성 온라인 권장, 현장 구매 가능' }),
-      P('리스본 대성당', C.mass, 38.7099, -9.1330, { time: '11:30', memo: '주일 미사' })
+    /* D03 */ D('2027-06-20', '리스본 · 대성당과 알파마 구시가', { mode: 'walk', time: '', note: '도시 체류' }, hCS, [
+      P('리스본 대성당', C.mass, 38.7099, -9.1330, { time: '11:30', mode: 'transit', memo: '주일 미사' }),
+      P('알파마 골목', C.sight, 38.7114, -9.1303, { memo: '산책 무료. 박물관 관람은 별도' }),
+      P('산타 루지아 전망대', C.sight, 38.7123, -9.1301, { memo: '무료' }),
+      P('상조르즈 성', C.sight, 38.7139, -9.1334, { opt: true, memo: '선택. 성인 리스보아 카드 포함, 전용 줄에서 입장권 수령 (현장 일반 €34 참고)' })
     ]),
-    D('2027-06-21', '리스본 → 포르투', { mode: 'transit', time: '약 3시간 30분 (출발 시각 미기재)', note: '고속열차 1등석 [3]' }, hVP, [
-      P('리스본 → 포르투 고속열차(1등석)', C.move, 38.7677, -9.0981, { mode: 'transit', memo: '발권 후 좌석·시간 확인. 기존 희망 출발 6/21 12:00 전후', refs: [3] }),
-      P('리베이라 지구', C.sight, 41.1406, -8.6135, { mode: 'transit', memo: '산책 무료' }),
-      P('동 루이스 1세 다리', C.sight, 41.1397, -8.6094, { memo: '산책 무료' }),
-      P('포르투 카르무 성당', C.mass, 41.1470, -8.6160, { time: '15:00', memo: '미사 확인 필요. 6/21 카르무 정규 09:00, 미편성 시 트린다드 성당 16:00 검토 [14]', refs: [14] })
+    /* D04 */ D('2027-06-21', '리스본 → 포르투', { mode: 'transit', time: '12:00 출발 희망 [3] · 21:10 일몰 예상', note: '고속열차 1등석 · 캄파냥→상 벤투 환승' }, hVP, [
+      P('리스본 → 포르투 고속열차(1등석)', C.move, 38.7677, -9.0981, { time: '12:00', mode: 'transit', memo: '12:00 출발 희망. 발권 후 좌석·시간 확인', refs: [3] }),
+      P('캄파냥역 (환승)', C.move, 41.1488, -8.5855, { mode: 'transit', memo: 'CP 캄파냥 승차권으로 상 벤투 연결 시내열차 무료' }),
+      P('상 벤투역 → 호텔', C.move, 41.1456, -8.6106, { mode: 'transit', memo: '호텔에 짐을 맡깁니다' }),
+      P('Porto Antigo Comida Caseira', C.food, 41.1344, -8.6137, { mode: 'transit', memo: '가이아, Rua Luís de Camões 151. 월요일 마감 안내가 달라 도착 후 영업을 먼저 확인합니다.' }),
+      P('카르무 성당 (선택)', C.mass, 41.1470, -8.6160, { time: '15:00', opt: true, memo: '15:00 미확인(공식 09:00). 대안: 트린다드 성당 16:00 [14]', refs: [14] }),
+      P('모루정원', C.sight, 41.1380, -8.6095, { time: '21:10', mode: 'transit', memo: '저녁 모루정원 무료. 일몰 약 21:10' })
     ], [3, 14]),
-    D('2027-06-22', '포르투 ↔ 도루', { mode: 'drive', time: '약 10시간 (출발 시각 확인)', note: '근교 투어 차량' }, hVP, [
-      P('도루 와인 산지 투어', C.tour, 41.1860, -7.5470, { mode: 'drive', cost: 198, imp: true, memo: '€198부터. 와이너리 2곳·시음·점심·유람선. 투어 예약 필요' }),
-      P('산타 클라라 성당', C.mass, 41.1415, -8.6115, { time: '18:00', mode: 'drive', memo: '화요일 미사. 도루 투어 복귀 시각을 18:00 미사 전에 확인 [14]', refs: [14] })
+    /* D05 */ D('2027-06-22', '포르투·가이아 · 두 차례 미사와 포트와인 셀러', { mode: 'walk', time: '12:00 오르간 희망 · 15:00 셀러 · 21:10 일몰 예상', note: '도보·시내이동' }, hVP, [
+      P('포르투 대성당', C.mass, 41.1429, -8.6113, { time: '11:00', memo: '화요일 미사 (정규표 기준)' }),
+      P('산타 클라라 성당 (오르간 연주·관람)', C.sight, 41.1415, -8.6115, { time: '12:00', cost: 10, memo: '12:00 오르간 연주(희망, 당일 회차 미확인; 없으면 일반 관람). 관람·음악 방문권 각 2인 €10 참고, 미사는 별도 무료.' }),
+      P('카이스 다 히베이라', C.sight, 41.1406, -8.6135, { memo: '산책' }),
+      P('Porto Antigo (가이아) 점심', C.food, 41.1344, -8.6137, { mode: 'transit', memo: '가이아 점심' }),
+      P('Sandeman 셀러 투어·시음', C.tour, 41.1388, -8.6137, { time: '15:00', cost: 46, memo: '€46(2인), 가이드·3종 시음, 약 50분. 18:00 미사 전에 돌아올 수 있도록 15:00 전후 회차와 언어 확인. 두 곳 중 한 곳' }),
+      P("Taylor's 셀러 투어·시음", C.tour, 41.1385, -8.6165, { time: '15:00', cost: 50, opt: true, memo: "€50(2인), 한국어 오디오·3종 시음, 약 90분. Sandeman 대신 고르는 후보(두 곳 중 한 곳)" }),
+      P('산타 클라라 성당 미사', C.mass, 41.1415, -8.6115, { time: '18:00', memo: '18:00 미사. 가이아에서 18:00 전에 포르투로 복귀 [14]', refs: [14] }),
+      P('가이아 강변 산책 → 모루정원', C.sight, 41.1380, -8.6095, { time: '21:10', mode: 'transit', memo: '강변 산책과 일몰은 자유 일정. 모루정원 약 21:10 마지막 일몰' })
     ], [14]),
-    D('2027-06-23', '포르투·가이아', { mode: 'walk', time: '오후 셀러 방문 [4]', note: '도보·시내이동' }, hVP, [
-      P("Taylor's 셀러 투어·시음", C.tour, 41.1385, -8.6165, { cost: 50, time: '15:00', memo: "6/23 단축 운영(15:00 종료). 셀러 시간권 권장 [4]", refs: [4] }),
-      P('볼사 궁전', C.sight, 41.1415, -8.6155, { cost: 28, opt: true, memo: '투어비 참조 €28 후불. 선택. 현장 회차' }),
-      P('포르투 대성당', C.mass, 41.1429, -8.6113, { time: '11:00', memo: '평일 미사. 11:00 미사 후 이른 오후 회차 확인' })
+    /* D06 */ D('2027-06-23', '포르투·가이아 · 오후 자유', { mode: 'walk', time: '오후 자유 [4]', note: '도보·시내이동' }, hVP, [
+      P('포르투 대성당', C.mass, 41.1429, -8.6113, { time: '11:00', memo: '평일 미사' }),
+      P('볼사 궁전', C.sight, 41.1415, -8.6155, { cost: 28, opt: true, memo: '선택. 현장 회차. 6/23은 자유 일정 [4]', refs: [4] })
     ], [4]),
-    D('2027-06-24', '포르투 → 마드리드', { mode: 'flight', time: '11:35 → 13:45', note: '구간항공' }, hNH, [
-      P('포르투 공항', C.move, 41.2481, -8.6814, { time: '11:35', mode: 'flight' }),
+    /* D07 */ D('2027-06-24', '포르투 → 마드리드', { mode: 'flight', time: '11:35 → 13:45* · 15:00 공항버스 · 16:00 호텔', note: '구간항공 · 공항버스 203번' }, hNH, [
+      P('포르투 공항', C.move, 41.2481, -8.6814, { time: '11:35', mode: 'flight', memo: '항공은 실제 항공권 확인*' }),
       P('마드리드 공항', C.move, 40.4936, -3.5668, { time: '13:45', mode: 'flight' }),
-      P('레티로 공원', C.sight, 40.4153, -3.6844, { mode: 'transit', memo: '무료' }),
-      P('레이나 소피아 미술관', C.sight, 40.4080, -3.6945, { cost: 24, opt: true, memo: '선택. 미술관 사전권 권장' }),
-      P('알무데나 대성당', C.mass, 40.4157, -3.7144, { time: '19:00', memo: '평일 미사 / 도착 후 가능 시' })
+      P('203번 공항급행버스 → 호텔', C.move, 40.4143, -3.6930, { time: '15:00', mode: 'transit', memo: '아토차행, 1인 €5. 16:00 호텔' }),
+      P('알무데나 대성당', C.mass, 40.4157, -3.7144, { time: '19:00', mode: 'transit', memo: '저녁 미사' }),
+      P('Restaurante Botín', C.food, 40.4141, -3.7077, { memo: '저녁. 식사 시간을 예약합니다(예약 권장).' })
     ]),
-    D('2027-06-25', '마드리드', { mode: 'walk', time: '', note: '도시 체류' }, hNH, [
-      P('프라도 미술관', C.sight, 40.4138, -3.6921, { cost: 30, memo: '각각 시간권 권장', imp: true }),
-      P('마드리드 왕궁', C.sight, 40.4180, -3.7143, { cost: 36, memo: '정오 미사 전후' }),
-      P('산 이시드로 성당', C.mass, 40.4121, -3.7076, { time: '12:00', memo: '12:00 산 이시드로 미사 또는 12:00 알무데나, 18:00 이후 유해 참배 [15]', refs: [15] })
-    ], [15]),
-    D('2027-06-26', '마드리드 ↔ 세고비아', { mode: 'transit', time: '09:30 출발 / 17:00 귀환편', note: '아반자 버스 왕복 [12]' }, hNH, [
-      P('마드리드 몬클로아 버스터미널', C.move, 40.4348, -3.7194, { time: '09:30', mode: 'transit', memo: '2인 왕복 운임·좌석 확인. 아반자 공식예약', refs: [12] }),
-      P('로마 수도교(세고비아)', C.sight, 40.9480, -4.1177, { mode: 'transit', memo: '무료 · 구시가지 자유 관람' }),
-      P('산 마르틴 성당(세고비아)', C.mass, 40.9490, -4.1236, { time: '11:30', memo: '미사 예정. 본당 안내와 교구 표가 달라 확인 필요 [12]', refs: [12] })
+    /* D08 */ D('2027-06-25', '마드리드 · 왕궁과 프라도', { mode: 'walk', time: '', note: '도보·시내 이동' }, hNH, [
+      P('레티로 공원', C.sight, 40.4153, -3.6844, { time: '09:00', memo: '짧게 산책하고 성당으로 이동' }),
+      P('산 프란시스코 엘 그란데 대성전', C.mass, 40.4094, -3.7117, { time: '10:00', mode: 'transit', memo: '미사 희망(정규 안내는 있으나 본당 재확인)' }),
+      P('마드리드 왕궁', C.sight, 40.4180, -3.7143, { cost: 36, imp: true, memo: '왕궁 사전권 권장' }),
+      P('마요르 광장', C.sight, 40.4155, -3.7074, { memo: '산책' }),
+      P('프라도 미술관', C.sight, 40.4138, -3.6921, { time: '16:00', cost: 30, mode: 'transit', imp: true, memo: '시간권 (6/27 일요일 개관 전 방문이 어려워 이날 관람)' }),
+      P('헤수스 데 메디나셀리 대성전', C.mass, 40.4156, -3.6944, { time: '20:00', memo: '공식 여름 금요일 표 20:00 미사' })
+    ]),
+    /* D09 */ D('2027-06-26', '마드리드 ↔ 세고비아', { mode: 'transit', time: '09:30 몬클로아 출발 · 16:30 귀환 희망', note: '지하철·아반자 왕복 버스 [12]' }, hNH, [
+      P('호텔 출발 → 지하철 몬클로아', C.move, 40.4348, -3.7194, { time: '09:00', mode: 'transit', memo: '09:30 버스를 타려면 몬클로아에 더 일찍 도착해야 합니다.' }),
+      P('몬클로아 → 세고비아 아반자 버스', C.move, 40.9480, -4.1177, { time: '09:30', mode: 'transit', memo: '아반자 공식 예매. 종탑 회차·귀환 시각 확인 [12]', refs: [12] }),
+      P('로마 수도교 · 구시가지', C.sight, 40.9480, -4.1177, { memo: '자유 관람, 무료' }),
+      P('산 마르틴 성당 (세고비아)', C.mass, 40.9490, -4.1236, { time: '11:30', memo: '미사 희망. 본당 안내와 교구 표가 달라 확인 필요 [12]', refs: [12] }),
+      P('세고비아 대성당 종탑', C.tour, 40.9508, -4.1253, { time: '13:00', cost: 14, memo: '종탑 €14. 13:00 희망(현행 13:30 대안)' }),
+      P('세고비아 알카사르', C.sight, 40.9529, -4.1318, { time: '14:30', cost: 14, memo: '궁전·박물관 2인 €14. 종탑 이후에는 궁전·박물관 위주로 방문, 두 시간권이 겹치면 알카사르를 늦춥니다.' }),
+      P('세고비아 출발 → 마드리드 귀환', C.move, 40.4348, -3.7194, { time: '16:30', mode: 'transit', memo: '16:30 마드리드 표기는 귀환 희망. 기존 17:00 세고비아 출발은 대안. 출발·도착 구분 확인' }),
+      P('Casa Lucio', C.food, 40.4122, -3.7090, { mode: 'transit', memo: '귀환 후 저녁' }),
+      P('산 이시드로 성당', C.mass, 40.4121, -3.7076, { time: '20:00', memo: '20:00 미사. 식당 예약이 늦으면 미사 후 식사. 유해 참배실은 별도 확인 [15]', refs: [12] })
     ], [12]),
-    D('2027-06-27', '마드리드 → 코르도바', { mode: 'transit', time: '약 2시간 (출발 시각 미기재)', note: '고속열차 1등석 [3]' }, hHO, [
-      P('마드리드 아토차역', C.move, 40.4065, -3.6890, { mode: 'transit', memo: '고속열차 1등석. 발권 전 시각 확인', refs: [3] }),
-      P('메스키타 대성당', C.sight, 37.8789, -4.7794, { mode: 'transit', cost: 30, memo: '관광권 권장 [5]', imp: true, refs: [5] }),
-      P('코르도바 구시가지', C.sight, 37.8800, -4.7810, { memo: '무료' }),
-      P('메스키타 대성당 미사', C.mass, 37.8789, -4.7794, { time: '12:00', memo: '12:00 / 13:30 주일 후보. 대안: 대성당 내 사그라리오 본당 20:00 [5]', refs: [5] })
+    /* D10 */ D('2027-06-27', '마드리드 → 코르도바', { mode: 'transit', time: '08:00 레티로 · 10:00 아토차역 · 12:00 코르도바역', note: '고속열차 1등석' }, hHO, [
+      P('레티로 공원', C.sight, 40.4153, -3.6844, { time: '08:00', memo: '프라도는 10:00 개관이므로 전날(6/25) 16:00에만 방문' }),
+      P('마드리드 아토차역', C.move, 40.4065, -3.6890, { time: '10:00', mode: 'transit', memo: '10:00 아토차역 도착, 1등석 열차. 열차 확정 [3]', refs: [3] }),
+      P('코르도바역 도착', C.move, 37.8890, -4.7897, { time: '12:00', mode: 'transit', memo: '12:00 코르도바역 도착 목표. 호텔에 짐을 맡깁니다.' }),
+      P('메스키타 대성당 관람', C.sight, 37.8789, -4.7794, { cost: 30, imp: true, mode: 'walk', memo: '€30. 내부 관광권과 미사 입장은 별도 [5]', refs: [5] }),
+      P('메스키타 대성당 미사 (희망)', C.mass, 37.8789, -4.7794, { time: '13:30', memo: '13:30 미사 희망. 19:30 장소 미정, 필요하면 대성당 사그라리오 저녁 미사 20:00 대안 [5]', refs: [5] }),
+      P('로마 다리 · 산 페드로 성당 · 코레데라 광장', C.sight, 37.8761, -4.7783, { memo: '산책 무료' }),
+      P('호텔 복귀', C.stay, 37.8813, -4.7769, { time: '17:00', memo: '17:00 호텔 복귀. 20:00 사그라리오 대안 미사는 당일 확인' })
     ], [3, 5]),
-    D('2027-06-28', '코르도바 → 세비야', { mode: 'transit', time: '약 50분 (출발 시각 미기재)', note: '고속열차 1등석 [3]' }, hEM, [
-      P('세비야 산타후스타역', C.move, 37.3920, -5.9750, { mode: 'transit', memo: '고속열차 1등석. 발권 전 시각 확인', refs: [3] }),
-      P('세비야 대성당·히랄다 탑', C.sight, 37.3859, -5.9926, { mode: 'transit', cost: 26, memo: '€26 온라인 / €28 현장. 온라인 권장', imp: true }),
-      P('왕실 예배당 미사(캄파니야스 문)', C.mass, 37.3859, -5.9926, { time: '12:00', memo: '왕실 예배당 12:00 / 사그라리오 20:00. 6/28~29 여름 미사표 재확인 [16]', refs: [16] })
-    ], [3, 16]),
-    D('2027-06-29', '세비야', { mode: 'walk', time: '공연 이른 회차 후보', note: '도시 체류' }, hEM, [
-      P('세비야 알카사르', C.sight, 37.3830, -5.9916, { cost: 31, memo: '궁전 사전권 권장', imp: true }),
-      P('플라멩코 공연', C.tour, 37.3866, -5.9908, { cost: 48, memo: '공연 회차 예약. 20:00 미사 전에 끝나는 회차로 조정 [16]', refs: [16] }),
-      P('살바도르 성당', C.mass, 37.3913, -5.9948, { time: '20:00', memo: '20:00 미사' })
+    /* D11 */ D('2027-06-28', '코르도바 → 세비야', { mode: 'transit', time: '09:30 산타 마리나 · 10:00 농업정원 · 15:00 호텔', note: '고속열차 1등석' }, hEM, [
+      P('산타 마리나 성당 (코르도바)', C.sight, 37.8883, -4.7728, { time: '09:30', memo: 'Royal Church of Santa Marina de Aguas Santas, 개방 확인' }),
+      P('Jardines de la Agricultura', C.sight, 37.8808, -4.7706, { time: '10:00', memo: '역으로 이동 전 산책' }),
+      P('코르도바 → 세비야 1등석 열차', C.move, 37.8890, -4.7897, { mode: 'transit', memo: '정오 무렵 코르도바 출발편으로는 미사를 맞추기 어려워 세비야역 11:50 이전 도착을 목표로 열차를 확인합니다 [16]', refs: [16] }),
+      P('세비야 대성당 사그라리오 본당 미사', C.mass, 37.3859, -5.9926, { time: '12:30', mode: 'transit', memo: '12:30 미사 희망. 여의치 않으면 20:00 사그라리오 미사와 파라솔 시간 조정 [16]', refs: [16] }),
+      P('스페인 광장', C.sight, 37.3772, -5.9869, { mode: 'walk' }),
+      P('호텔 휴식', C.stay, 37.3862, -5.9930, { time: '15:00' }),
+      P('세비야 시청', C.sight, 37.3893, -5.9945, { mode: 'walk' }),
+      P('메트로폴 파라솔 전망대', C.sight, 37.3930, -5.9917, { time: '19:30', cost: 32, memo: '전망대 €32부터, 광장 산책 무료. 카페' })
     ], [16]),
-    D('2027-06-30', '세비야 → 론다', { mode: 'drive', time: '09:00 인수', note: '렌터카·세비야역 인수 [6]' }, hRO, [
-      P('세비야역 렌터카 인수', C.move, 37.3920, -5.9750, { time: '09:00', mode: 'drive', memo: '제안서 인수 시각 09:00 (기존 협의 10:00과 다름). 예약증 대조 [6]', refs: [6] }),
-      P('누에보 다리(론다)', C.sight, 36.7413, -5.1673, { mode: 'drive', memo: '무료' }),
-      P('론다 투우장·박물관', C.sight, 36.7408, -5.1650, { cost: 20, memo: '투우장 현장 가능' }),
-      P('산타 세실리아 성당', C.mass, 36.7430, -5.1660, { time: '20:00', memo: '수요일 미사' })
+    /* D12 */ D('2027-06-29', '세비야 · 성무일도와 알카사르', { mode: 'walk', time: '', note: '도보·시내 이동' }, hEM, [
+      P('세비야 대성당 성무일도', C.mass, 37.3859, -5.9926, { time: '09:30', memo: '평일 09:30은 성무일도. 미사가 필요하면 09:00 안티구아 예배당 또는 12:00 왕실 예배당과 동선을 조정 [16]', refs: [16] }),
+      P('세비야 알카사르', C.sight, 37.3830, -5.9916, { time: '10:30', cost: 31, imp: true, memo: '궁전 사전권 권장' }),
+      P('세비야 대학교', C.sight, 37.3805, -5.9890, { time: '12:30' }),
+      P('스페인 광장', C.sight, 37.3772, -5.9869, { time: '13:30', opt: true, memo: '전날 다녀왔으면 선택' }),
+      P('호텔 휴식', C.stay, 37.3862, -5.9930, { time: '16:00' }),
+      P('콘스티투시온 대로', C.sight, 37.3876, -5.9930, { time: '20:00', memo: '저녁 산책' }),
+      P('플라멩코 공연 (보류)', C.tour, 37.3866, -5.9908, { opt: true, memo: '기존 플라멩코는 새 시간표에 배정되지 않아 보류. 기존 €48 참고' })
+    ], [16]),
+    /* D13 */ D('2027-06-30', '세비야 → 론다', { mode: 'drive', time: '09:30 차량 인수 · 11:30 보데가스 · 14:30 론다', note: '렌터카·세비야역 [6]' }, hRO, [
+      P('세비야역 렌터카 인수', C.move, 37.3920, -5.9750, { time: '09:30', mode: 'drive', memo: '09:30 인수로 수정. 차량 인수증으로 확인 [6]', refs: [6] }),
+      P('Bodegas (와이너리 후보 미정)', C.tour, 36.9000, -5.7000, { time: '11:30', mode: 'drive', unc: true, memo: '와이너리 이름·위치·시음 여부 미정. 선정 후 주차와 회차를 확인합니다. 투어비 미정.' }),
+      P('론다 도착·호텔 체크인', C.stay, 36.7420, -5.1670, { time: '14:30', mode: 'drive' }),
+      P('론다 구시가 · 누에보 다리', C.sight, 36.7413, -5.1673, { time: '16:00', memo: '구시가 무료' })
     ], [6]),
-    D('2027-07-01', '론다 → 그라나다', { mode: 'drive', time: '18:00 반납', note: '렌터카·그라나다역 반납' }, hAU, [
-      P('네르하 경유', C.sight, 36.7456, -3.8773, { mode: 'drive', opt: true, memo: '선택' }),
-      P('그라나다역 렌터카 반납', C.move, 37.1850, -3.6090, { time: '18:00', mode: 'drive', memo: '반납 시간 우선. 반납 지점을 예약증에서 대조 [6]', refs: [6] }),
-      P('알바이신 산책', C.sight, 37.1812, -3.5920, { mode: 'transit', memo: '도착 후 산책' }),
-      P('론다 라 메르세드 성당', C.mass, 36.7421, -5.1655, { time: '09:30', memo: '미사 예정(출발 전)' })
+    /* D14 */ D('2027-07-01', '론다 → 그라나다', { mode: 'drive', time: '11:00 출발안 · 13:00 말라가 · 15:00 마을 · 17:30 그라나다', note: '렌터카 · 그라나다역 반납' }, hAU, [
+      P('론다 전망대 · 투우장 외관', C.sight, 36.7408, -5.1650, { time: '07:00', memo: '이른 아침 산책' }),
+      P('라 메르세드 성당', C.mass, 36.7421, -5.1655, { time: '09:30', memo: '미사 희망(재확인)' }),
+      P('론다 투우장 내부', C.sight, 36.7408, -5.1650, { cost: 20, memo: '투우장 내부는 개관 후 시간이 되면 방문. 개관·주차 확인' }),
+      P('론다 출발', C.move, 36.7420, -5.1670, { time: '11:00', mode: 'drive' }),
+      P('말라가 대성당', C.sight, 36.7202, -4.4195, { time: '13:00', cost: 20, mode: 'drive' }),
+      P('프리힐리아나', C.sight, 36.7893, -3.8947, { time: '15:00', mode: 'drive', memo: '지연 시 체류를 줄입니다.' }),
+      P('그라나다 도착 · 호텔', C.stay, 37.1768, -3.5893, { time: '17:30', mode: 'drive', memo: '17:30 호텔 목표. 정식 체크인은 필요 시 반납 뒤' }),
+      P('그라나다역 렌터카 반납', C.move, 37.1850, -3.6090, { time: '18:00', mode: 'drive', memo: '18:00 기차역 차량 반납을 우선하고, 정식 체크인은 필요 시 반납 뒤 진행. 호텔 17:30 목표와 함께 지키려면 짐 하차만 하거나 역 반납 후 체크인 [6]', refs: [6] })
     ], [6]),
-    D('2027-07-02', '그라나다', { mode: 'walk', time: '입장 회차 확인', note: '도시 체류' }, hAU, [
-      P('알함브라·나스르 궁전', C.sight, 37.1760, -3.5881, { cost: 44.16, time: '', memo: '제안서 포함 일반권 €44.16/2인. 시간권 필수·명의·여권 확인 [7]', imp: true, refs: [7] }),
+    /* D15 */ D('2027-07-02', '그라나다 · 알함브라와 헤네랄리페', { mode: 'walk', time: '11:00 알함브라 · 17:00 레스토랑', note: '도보·시내 이동' }, hAU, [
+      P('알함브라·나스르 궁전', C.sight, 37.1760, -3.5881, { time: '11:00', imp: true, memo: '제안서 포함 (비교가 €44.16). 11:00이 나스르 궁전 입장 시각인지 확인. 지정 시각·여권 원본 필요 [7]', refs: [7] }),
+      P('산타 마리아 데 라 엔카르나시온 성당', C.mass, 37.1773, -3.5875, { memo: '개방 시 방문. 공식 교구표에 금요일 미사가 없고 주일·축일 11:00만 안내 [7]', refs: [7] }),
       P('헤네랄리페', C.sight, 37.1773, -3.5836, { memo: '알함브라 일반권에 포함' }),
-      P('알함브라 엔카르나시온 성당', C.mass, 37.1773, -3.5875, { memo: '금요일 미사 미확인. 교구표지 주일·축일 11:00 안내 [7]', refs: [7] }),
-      P('산 후안 데 디오스 대성전', C.mass, 37.1795, -3.6040, { time: '19:30', mode: 'transit', memo: '여름 시간 확인. 동절기 시간으로 2027 여름표 재확인 [7]', refs: [7] })
+      P('호텔 휴식', C.stay, 37.1768, -3.5893),
+      P('Restaurante Mirador Carmen de San Miguel', C.food, 37.1771, -3.5878, { time: '17:00', mode: 'transit' }),
+      P('그라나다 대성당 주변 산책', C.sight, 37.1760, -3.5993, { mode: 'transit' })
     ], [7]),
-    D('2027-07-03', '그라나다', { mode: 'walk', time: '', note: '도시 체류' }, hAU, [
-      P('왕실 예배당', C.sight, 37.1763, -3.5990, { cost: 14, opt: true, memo: '선택. 예배당 예매 권장, 개방 시간 확인' }),
-      P('구시가지·대성당 주변', C.sight, 37.1760, -3.5993, { memo: '무료' }),
-      P('그라나다 대성당', C.mass, 37.1760, -3.5993, { time: '09:00', memo: '토요일 미사' })
+    /* D16 */ D('2027-07-03', '그라나다 · 왕실 예배당과 알바이신', { mode: 'walk', time: '09:00 대성당 · 18:00 레스토랑 · 19:30 전망대', note: '도보·시내 이동' }, hAU, [
+      P('그라나다 대성당', C.mass, 37.1760, -3.5993, { time: '09:00', memo: '토요일 미사' }),
+      P('왕실 예배당', C.sight, 37.1763, -3.5990, { cost: 14, memo: '두 곳 사전권 권장. 개방 시간 확인' }),
+      P('산제로니모 수도원', C.sight, 37.1795, -3.6050, { cost: 16, memo: '수도원 €16' }),
+      P('알카이세리아 재래시장', C.sight, 37.1761, -3.5996),
+      P('누에바 광장', C.sight, 37.1771, -3.5987),
+      P('El Huerto de Juan Ranas, La Terraza', C.food, 37.1812, -3.5934, { time: '18:00', mode: 'transit', memo: 'La Terraza 예약' }),
+      P('산 니콜라스 전망대', C.sight, 37.1810, -3.5927, { time: '19:30', memo: '19:30은 전망대 도착 목표이며 일몰 시각은 별도' })
     ]),
-    D('2027-07-04', '그라나다 → 마요르카', { mode: 'flight', time: '09:20 → 10:45 / 차량 12:00 기존·조정', note: 'Uber 택시·항공·공항 렌터카 [8]' }, hSO, [
-      P('그라나다 호텔 → 공항(Uber)', C.move, 37.1888, -3.7774, { time: '09:20', mode: 'drive', memo: 'Uber 호출·차량 시간 변경 확인. 호텔→공항 Uber 약 25분 · €31 참고', refs: [8] }),
-      P('팔마 공항 렌터카 인수', C.move, 39.5517, 2.7388, { time: '10:45', mode: 'flight', memo: '10:45 착륙 후 수하물 수령→택시 직행. 12:00 미사를 우선하면 공항 차량 인수를 14:00 이후로 변경 [8]', refs: [8] }),
-      P('팔마 대성당', C.mass, 39.5675, 2.6481, { time: '12:00', mode: 'drive', memo: '주일 미사 우선 / 대안 19:00. 변경이 어렵거나 도착이 늦으면 19:00 미사' }),
-      P('소예르(숙소 이동)', C.move, 39.7679, 2.7150, { mode: 'drive', memo: '미사 후 공항 복귀·인수 이후 소예르 이동' })
+    /* D17 */ D('2027-07-04', '그라나다 → 마요르카', { mode: 'flight', time: '08:00 공항행 · 09:20 → 10:45*', note: '택시·항공·공항 렌터카 [8]' }, hSO, [
+      P('그라나다 산책', C.sight, 37.1768, -3.5893, { time: '07:00', memo: '08:00 택시는 위탁수하물이 있으면 빠듯할 수 있어 산책을 줄이고 앞당깁니다.' }),
+      P('호텔 → 공항 (택시)', C.move, 37.1888, -3.7774, { time: '08:00', mode: 'drive', memo: '택시 출발 희망(기존 Uber 참고 약 25분·€31)', refs: [8] }),
+      P('팔마 공항 도착', C.move, 39.5517, 2.7388, { time: '10:45', mode: 'flight', memo: '10:45 착륙에서 11:00 차량 인수 희망까지 15분 [8]', refs: [8] }),
+      P('팔마 대성당 (정오 미사 우선)', C.mass, 39.5675, 2.6481, { time: '12:00', mode: 'drive', memo: '정오 미사를 우선하면 공항에서 택시로 직행하고 렌터카 인수는 14:00 이후로 변경 확인. 인수를 먼저 해야 하면 19:00 미사가 대안 [8]', refs: [8] }),
+      P('렌터카 인수 (팔마 공항)', C.move, 39.5517, 2.7388, { time: '14:00', mode: 'drive', memo: '11:00 인수 희망은 12:00 미사와 동시에 맞추기 어려워 14:00 이후로 협의' }),
+      P('팔마 → 소예르 이동', C.move, 39.7679, 2.7150, { time: '16:00', mode: 'drive', memo: '“16:00 소예르 출발”은 팔마→소예르 이동안으로 표시(의미 확인)' }),
+      P('호텔 휴식·수영 → 해변·카페', C.sight, 39.7957, 2.6934, { time: '18:00', mode: 'drive', memo: '시내↔항구 트램·버스는 막차 확인' })
     ], [8]),
-    D('2027-07-05', '마요르카', { mode: 'drive', time: '12:00 발데모사 경유', note: '섬 내 이동' }, hUN, [
-      P('소예르 마을', C.sight, 39.7679, 2.7150, { memo: '마을 산책 무료' }),
-      P('발데모사 마을', C.sight, 39.7110, 2.6220, { time: '12:00', mode: 'drive', memo: '마을 산책 무료' }),
-      P('발데모사 카르투하', C.sight, 39.7110, 2.6221, { cost: 25, opt: true, memo: '선택. 온라인 예매 가능, 월요일 개방 확인' })
+    /* D18 */ D('2027-07-05', '마요르카 · 소예르에서 발데모사', { mode: 'drive', time: '12:00 출발 · 12:30 발데모사 · 16:00 체크인', note: '렌터카' }, hUN, [
+      P('소예르 시가 산책·스냅', C.sight, 39.7679, 2.7150, { time: '09:00' }),
+      P('소예르 출발', C.move, 39.7679, 2.7150, { time: '12:00', mode: 'drive' }),
+      P('발데모사 카르투하 수도원', C.sight, 39.7110, 2.6221, { time: '12:30', cost: 25, mode: 'drive', memo: '입장 목표. 이동·주차 지연 시 다음 회차. 마트 지점·영업시간은 별도 확인' }),
+      P('호텔 체크인 (Universal Grand León & Spa)', C.stay, 39.5696, 2.6502, { time: '16:00', mode: 'drive', memo: '좌표는 근사값입니다. 핀을 끌어 보정하세요.' }),
+      P('EROSKI city (마트)', C.etc, 39.5700, 2.6500, { memo: '마트 지점·영업시간은 별도 확인. 월요일 개방·주차 예약 권장' })
     ]),
-    D('2027-07-06', '마요르카', { mode: 'drive', time: '', note: '섬 내 이동' }, hUN, [
-      P('팔마 대성당 · 성미술관', C.sight, 39.5675, 2.6481, { mode: 'drive', cost: 22, memo: '대성당 온라인 권장', imp: true }),
-      P('벨베르 성', C.sight, 39.5654, 2.6254, { cost: 8, memo: '벨베르 현장 가능' }),
-      P('팔마 대성당 미사', C.mass, 39.5675, 2.6481, { time: '09:00', memo: '평일 미사 / 관광 전' })
+    /* D19 */ D('2027-07-06', '마요르카 남동부 · 두 해변', { mode: 'drive', time: '11:00 첫 해변 · 13:00 둘째 해변', note: '렌터카·도보' }, hUN, [
+      P('Cala Llombards', C.sight, 39.3396, 3.1635, { time: '11:00', mode: 'drive', memo: '해변 무료. 주차 별도 가능. 성수기에는 만차와 도보 진입 시간에 여유를 둡니다.' }),
+      P('Caló des Moro', C.sight, 39.3411, 3.1760, { time: '13:00', mode: 'drive', memo: '현장 접근 상황에 따라 생략할 수 있습니다.' }),
+      P('호텔 휴식·수영', C.stay, 39.5696, 2.6502, { time: '16:00', mode: 'drive' })
     ]),
-    D('2027-07-07', '마요르카 → 바르셀로나', { mode: 'flight', time: '12:00 공항 반납 · 13:25 → 14:25', note: '렌터카·항공·버스·지하철 [11]' }, hMO, [
-      P('팔마 공항(렌터카 반납)', C.move, 39.5517, 2.7388, { time: '12:00', mode: 'drive', memo: '렌터카·탑승 확인. 반납 후 위탁 마감·이동 확인, 필요하면 반납 앞당김' }),
-      P('바르셀로나 공항', C.move, 41.2974, 2.0833, { time: '14:25', mode: 'flight', memo: '공항→호텔: Aerobús(€7.75부터) T1 A1 / T2 A2 → Plaça Catalunya → Passeig de Gràcia 75 도보, 또는 지하철(€5.90) L9 Sud → Collblanc에서 L5 환승 → Diagonal → 도보. 교통 1인 요금은 2027 재확인 [11]', refs: [11] }),
-      P('고딕 지구 산책', C.sight, 41.3834, 2.1763, { mode: 'transit', memo: '체크인 후 산책, 무료' }),
-      P('바르셀로나 대성당', C.mass, 41.3841, 2.1762, { time: '19:15', memo: '7/7 요청 19:30은 공식표에 없어 19:15(성체 예배당) 반영. 7/10 토요일 12:00 정규 미사 [13]', refs: [13] })
-    ], [11, 13]),
-    D('2027-07-08', '바르셀로나', { mode: 'walk', time: '08:00 → 13:30', note: '가우디 투어' }, hMO, [
-      P('가우디 투어·성가족성당', C.tour, 41.4036, 2.1744, { cost: 52, memo: '성당 포함 (€52*, 일반권 비교). 투어비 포함·별도 단가 미기재. 성가족성당·구엘 공원은 시간 지정권 필수, 투어사에 성당 발권·구엘 포함 여부 확인 [9]', imp: true, refs: [9] }),
-      P('구엘 공원', C.sight, 41.4145, 2.1527, { mode: 'transit', cost: 36, memo: '포함 미확인. 구엘 €36* 후불. 미포함 시 공식 온라인 예매 [9]', refs: [9] }),
-      P('산타 마리아 델 피 성당', C.mass, 41.3829, 2.1736, { time: '19:00', mode: 'transit', memo: '19:00 미사 · 성혈 예배당' })
+    /* D20 */ D('2027-07-07', '마요르카 → 바르셀로나', { mode: 'flight', time: '12:00 공항 반납 · 13:25 → 14:25*', note: '렌터카·항공·공항버스 [11]' }, hMO, [
+      P('해안 산책', C.sight, 39.5696, 2.6502, { time: '09:00' }),
+      P('호텔 출발 · 팔마 공항 렌터카 반납', C.move, 39.5517, 2.7388, { time: '12:00', mode: 'drive', memo: '12:00 반납은 13:25 출발까지 85분뿐입니다. 급유·셔틀·위탁수하물을 감안해 출발과 반납을 앞당기길 권장 [11]', refs: [11] }),
+      P('바르셀로나 공항', C.move, 41.2974, 2.0833, { time: '14:25', mode: 'flight', memo: '공항→호텔: Aerobús(€7.75부터) T1 A1 / T2 A2 → Plaça Catalunya → Passeig de Gràcia 75 도보, 또는 TMB 지하철(€5.90) L9 Sud → Collblanc에서 L5 환승 → Diagonal → 호텔 도보. 교통 1인 요금은 2027 재확인 [11]', refs: [11] }),
+      P('호텔 (Monument Hotel)', C.stay, 41.3917, 2.1649, { time: '16:00', mode: 'transit' }),
+      P('카탈루냐 광장', C.sight, 41.3870, 2.1700, { time: '18:00' }),
+      P('바르셀로나 대성당', C.mass, 41.3841, 2.1762, { time: '19:15', memo: '19:15 미사' })
+    ], [11]),
+    /* D21 */ D('2027-07-08', '바르셀로나 · 가우디와 고딕 지구', { mode: 'walk', time: '11:00 투어 희망 · 14:00 성가족성당', note: '가우디 투어·도보·시내 이동' }, hMO, [
+      P('가우디 투어 (11:00 회차 희망)', C.tour, 41.4036, 2.1744, { time: '11:00', imp: true, memo: '투어 제안서 포함, 별도 단가 미기재. 11:00 희망 회차와 14:00 성당 발권을 투어사와 대조 [9]', refs: [9] }),
+      P('성가족성당', C.sight, 41.4036, 2.1744, { time: '14:00', mode: 'transit', imp: true, memo: '성당 €52 비교(제안서 포함). 시간권 필수, 중복 발권 주의. 투어 미포함 시에만 공식 시간권 구매 [9]', refs: [9] }),
+      P('구엘 공원 (포함 여부 확인)', C.sight, 41.4145, 2.1527, { mode: 'transit', memo: '구엘 €36 후불. 포함 여부 확인 후 별도 구매 결정. 시간권 필수 [9]', refs: [9] }),
+      P('산타 마리아 델 피 성당', C.mass, 41.3829, 2.1736, { time: '19:00', mode: 'transit', memo: '19:00 미사 · 성혈 예배당' }),
+      P('콜럼버스 기념탑 · 항구 산책', C.sight, 41.3758, 2.1778, { time: '20:00', memo: '20:00은 산책 시작 시각이며 일몰은 21:30 전후' })
     ], [9]),
-    D('2027-07-09', '바르셀로나 ↔ 몬세라트', { mode: 'transit', time: '오전 출발 제안 · 11:00 미사 기준', note: '철도·케이블카 결합권' }, hMO, [
-      P('몬세라트 수도원 · 대성전 · 박물관', C.tour, 41.5931, 1.8377, { mode: 'transit', cost: 143, imp: true, memo: '€143 결합권. 교통 포함 자유방문 상품(케이블카 등 포함). 현지 인솔 가이드·소년합창단은 포함하지 않음. 합창은 여름 휴연 가능성이 있어 2027년 7월 9일 공연 확인 시 추가. 미사 참여와 관광 시간권은 따로 확인 [10]', refs: [10] }),
-      P('몬세라트 수도원 대성전 미사', C.mass, 41.5931, 1.8377, { time: '11:00', memo: '11:00 수도원 공동체 미사 [10]', refs: [10] })
+    /* D22 */ D('2027-07-09', '바르셀로나 ↔ 몬세라트', { mode: 'transit', time: '09:30 몬세라트 · 11:00 미사 · 16:00 MNAC', note: 'FGC·산악열차 합창 통합권 후보' }, hMO, [
+      P('에스파냐 광장 (FGC 출발)', C.move, 41.3750, 2.1490, { time: '09:30', mode: 'transit', memo: '09:30 바르셀로나 출발로 잡으면 미사에 늦을 수 있어 에스파냐 광장에서 이른 FGC 편을 권장합니다 [10]', refs: [10] }),
+      P('몬세라트 수도원 대성전 (미사)', C.mass, 41.5931, 1.8377, { time: '11:00', mode: 'transit', imp: true, memo: '11:00 대성전 미사 우선. 합창은 7/9 회차 확인 시만 포함, 휴연이면 합창 없는 산악열차 결합권을 비교 [10]', refs: [10] }),
+      P('몬세라트 통합권 (FGC·산악열차·합창)', C.tour, 41.5931, 1.8377, { unc: true, memo: '통합권 가격 미확인. 7/9 합창 회차·가격 미확인. 합창 일정·합창단 통합권·합창 없는 통합권 링크 참고 [10]', refs: [10] }),
+      P('카탈루냐 국립미술관 (MNAC)', C.sight, 41.3686, 2.1534, { time: '16:00', cost: 24, mode: 'transit' }),
+      P('호텔 휴식', C.stay, 41.3917, 2.1649, { time: '19:00', mode: 'transit' }),
+      P('몬주익 매직 분수', C.sight, 41.3712, 2.1517, { time: '20:00', mode: 'transit', memo: '분수는 현재 여름 안내의 음악·조명 21:30/22:00 참고. 2027년 공연표 확인 후 관람' })
     ], [10]),
-    D('2027-07-10', '바르셀로나 출발', { mode: 'flight', time: '20:50 출발', note: '호텔→공항 픽업·국제선 [1]' }, null, [
-      P('바르셀로나 대성당 (토요 미사)', C.mass, 41.3841, 2.1762, { time: '12:00', memo: '12:00 토요일 미사 [13]', refs: [13] }),
-      P('체크아웃 · 가벼운 시내 산책', C.sight, 41.3917, 2.1649, { memo: '체크아웃·가벼운 시내 산책' }),
-      P('바르셀로나 공항 (출국)', C.move, 41.2974, 2.0833, { time: '20:50', mode: 'drive', memo: '국제선 개별발권·픽업 시각 확인 [1]', refs: [1] })
+    /* D23 */ D('2027-07-10', '바르셀로나 출발', { mode: 'flight', time: '17:30 공항행 · 20:50 국제선*', note: '도보·픽업·국제선 [1]' }, null, [
+      P('성가족성당 지하경당 미사', C.mass, 41.4036, 2.1744, { time: '09:00', mode: 'transit', memo: '09:00 사그라다 파밀리아 지하경당 미사' }),
+      P('체크아웃 · 짐 보관', C.stay, 41.3917, 2.1649, { mode: 'transit' }),
+      P('바르셀로나 대성당', C.mass, 41.3841, 2.1762, { time: '12:00', memo: '12:00 토요일 미사' }),
+      P('산타 카테리나 시장', C.food, 41.3861, 2.1790, { memo: '시장 마감 시간 확인' }),
+      P('구엘 저택', C.sight, 41.3790, 2.1740, { cost: 30, memo: '구엘 저택 €30' }),
+      P('산트 파우 델 캄프', C.sight, 41.4108, 2.1740, { cost: 12, opt: true, memo: '선택. 일반권 €12(2인), 현행 토요일 10:00~18:00. 개방 확인 후 방문' }),
+      P('카탈루냐 광장 → 시내 픽업', C.move, 41.3870, 2.1700, { time: '17:30', mode: 'transit', memo: '17:30 시내 픽업·공항 이동 목표. 시장 마감과 수도원 개방을 확인하고 17:30 공항행을 우선합니다. 실제 항공편과 터미널에 맞춰 픽업 시각 확정.', refs: [1] }),
+      P('바르셀로나 공항 (출국)', C.move, 41.2974, 2.0833, { time: '20:50', mode: 'drive', memo: '국제선은 제안서 참고편으로 유지. 실제 항공편 확인 [1]', refs: [1] })
     ], [1]),
-    D('2027-07-11', '인천 도착', { mode: 'flight', time: '16:20 도착', note: '국제선 [1]' }, null, [
+    /* D24 */ D('2027-07-11', '인천 도착', { mode: 'flight', time: '16:20 도착', note: '국제선 도착 [1]' }, null, [
       P('인천국제공항', C.move, 37.4602, 126.4407, { time: '16:20', mode: 'flight', memo: '귀국' })
     ], [1])
   ];
 
-  // 확인 주석 (PDF 하단 [n])
+  // 확인 주석 (PDF의 [n])
   var notes = [
     [1, '항공과 픽업', '국제선 시간은 제안서 참고편으로 발권 확인 전입니다. 리스본 공항→호텔 및 바르셀로나 호텔→공항 픽업은 제안서 포함이며, 집결 시각은 별도 확인입니다.'],
     [2, '리스본 토요 미사', '리스본 대성당 정기표에는 토요일 미사가 없어 순교자 대성당 전으로 배치했습니다. 링크는 2025~26 본당표이므로 2027년 재확인입니다.'],
     [3, '고속열차', '제안서에는 소요 시간만 기재되어 있습니다. 기존 희망 출발은 6/21 12:00, 6/27 11:00, 6/28 12:00 전후이며, 1등석 좌석과 실제 시간은 발권 전 확인합니다.'],
-    [4, '포르투 6/23', "Taylor's는 6월 23일 셀러 단축 운영(15:00 종료)을 안내합니다. 11:00 미사 후 이른 오후 회차를 확인하고, 상주앙 축제 전야 교통 통제도 확인합니다."],
-    [5, '코르도바 주일', '대성당 본예배 13:30 미사를 우선하려면 도착 후 이동 여유가 있는 열차가 필요합니다. 빠듯하면 20:00 사그라리오 여름 미사로 조정합니다. 2027년 예식과 관광 개방을 각각 확인합니다.'],
-    [6, '세비야 차량', '제안서 인수 시각은 09:00입니다. 기존 협의인 10:00과 다르므로 인수 시각과 7/1 그라나다역 반납 지점을 예약증에서 대조합니다.'],
-    [7, '알함브라·그라나다', '나스르 궁전 포함권: 입장 회차·명의·원본 신분증 확인(일반권 비교 €44.16/2인). 알함브라 성당은 교구표 주일·축일 11:00만 안내. 산 후안 데 디오스 19:30은 동절기 시간으로 2027 여름표 재확인.'],
-    [8, '팔마 도착·렌터카', '그라나다 호텔→공항 Uber 약 25분·€31 참고. 팔마 10:45 착륙 후 공항 위탁 마감·수하물 수령→택시 직행. 12:00 미사를 우선하면 공항 차량 인수를 14:00 이후로 변경 확인. 변경이 어렵거나 도착이 늦으면 19:00 미사.'],
-    [9, '가우디 투어', '성가족성당·구엘 공원은 시간 지정권 필수. 투어사에 성당 발권·구엘 포함 여부 확인 후, 미포함 시 공식 온라인 예매. *일반권 비교.'],
-    [10, '몬세라트', '€143은 바르셀로나 왕복교통과 케이블카 등을 포함한 자유방문 상품입니다. 현지 인솔 가이드·소년합창단은 포함하지 않습니다. 합창은 여름 휴연 가능성이 있어 2027년 7월 9일 공연이 확인될 때만 추가합니다. 미사 참여와 관광 시간권은 따로 확인합니다.'],
-    [11, '바르셀로나 공항 → Monument Hotel', '공항 교통 1인 요금은 현재 공개가이며 2027년 재확인입니다. Aerobús(€7.75부터): T1 A1 / T2 A2 → Plaça Catalunya → Passeig de Gràcia 75 도보. TMB 공항 지하철(€5.90): L9 Sud → Collblanc에서 L5(Vall d’Hebron 방면) 환승 → Diagonal → 호텔 도보. 렌터카·탑승 확인: 반납 후 위탁 마감까지 85분. 수하물 위탁 마감과 이동을 확인하고, 필요하면 반납을 앞당깁니다. 항공편명·도착 터미널은 항공권에서 확인합니다.'],
-    [12, '세고비아 버스·미사', '마드리드 몬클로아 09:30 출발, 세고비아 버스터미널 17:00 출발(희망편). 운행·요금은 발권 전 확인. 토요일 11:30 미사는 본당표 안내와 교구 표가 달라 본당 확인 필요.'],
-    [13, '바르셀로나 대성당', '7/7 요청 19:30은 공식표에 없어 19:15(성체 예배당)로 반영합니다. 7/10 토요일 12:00 정규 미사입니다.'],
-    [14, '포르투 미사', '6/21 카르무 정규 09:00. 15:00 확인 후 열차를 앞당기고, 미편성 시 트린다드 성당 16:00 검토. 6/22 도루 투어는 18:00 미사 전 포르투 복귀 시각을 확인합니다.'],
-    [15, '산 이시드로', '정오 미사는 두 곳 중 선택. 유해 참배실은 금요일 18:00~20:00 안내 사례가 있어 2027년 개방 여부를 별도로 확인합니다.'],
-    [16, '세비야 미사', '왕실 예배당 미사는 캄파니야스 문 이용. 대성당·히랄다 관광권은 별도. 6/28~29 여름 미사표를 재확인하고, 6/29 공연은 20:00 미사 전에 끝나는 회차로 조정합니다.']
+    [4, '포르투 6/23', '6/23은 자유 일정. 볼사 궁전은 선택이며, 상주앙 축제 전야 교통 통제를 확인합니다. 날짜별 상세 동선과 예약 안내는 5쪽.'],
+    [5, '코르도바 주일', '프라도는 6/25에 관람. 6/27은 짐 보관 후 13:30 미사 희망. 19:30 장소 미정, 20:00 대안은 당일표 확인.'],
+    [6, '세비야 차량', '09:30 인수로 수정. 7/1 17:30 호텔 목표와 18:00 그라나다역 반납을 함께 지키려면 짐 하차만 하거나, 역 반납 후 체크인.'],
+    [7, '알함브라·그라나다', '알함브라 11:00이 나스르 궁전 입장 시각인지 확인. 여권 원본 지참. 엔카르나시온 공식 교구표는 주일·축일 11:00만 안내. 상세 동선 7~8쪽.'],
+    [8, '팔마 도착·렌터카', '팔마 10:45 착륙에서 11:00 인수까지 15분. 정오 미사 우선 시 택시 직행 및 인수 14:00 이후로 협의. 지연 시 19:00 미사. 16:00은 팔마→소예르 이동안으로 표시.'],
+    [9, '가우디', '11:00 희망 회차와 14:00 성당 발권을 투어사와 대조. 성당 및 구엘 공원 포함 여부 확인 후 별도 구매 결정.'],
+    [10, '몬세라트', '요청하신 FGC·산악열차·합창 통합권 링크 반영. 7/9 합창 회차·가격 미확인. 11:00 미사 우선, 합창 휴연 시 교통·관람권으로 대체.'],
+    [11, '바르셀로나 공항 → Monument Hotel', '공항 이동 7/7 12:00 반납은 13:25 출발까지 85분뿐입니다. 급유·셔틀·위탁수하물을 감안해 출발과 반납 앞당김 권장. Aerobús(€7.75부터): T1 A1 / T2 A2 → Plaça Catalunya → Passeig de Gràcia 75 도보. TMB 공항 지하철(€5.90): L9 Sud → Collblanc에서 L5(Vall d’Hebron 방면) 환승 → Diagonal → 호텔 도보.'],
+    [12, '세고비아·산 이시드로 [12/15]', '버스 귀환 시각과 산 마르틴 미사 확인. 산 이시드로 유해 참배실은 별도. 상세 6쪽.'],
+    [14, '포르투 미사', '6/21 카르무 15:00은 미확인(공식 09:00). 미사 대안은 트린다드 성당 16:00입니다. 6/22 미사는 두 성당 정규표 기준.'],
+    [16, '세비야 미사', '6/28 이른 열차 필요. 6/29 09:30은 성무일도이며 미사는 별도. 상세 7쪽.']
   ].map(function (n) { return { id: 'n' + n[0], n: n[0], title: n[1], text: n[2], done: false }; });
 
-  // 예약(연동): 교통·숙소·투어. 금액이 없는 항목은 0 (입력 필요)
+  // 예약(연동): 교통·숙소·티켓. 금액이 없는 항목은 0 (입력 필요)
   function dayIdx(date) { for (var i = 0; i < days.length; i++) if (days[i].date === date) return i; return 0; }
   function R(type, title, date, o) {
     o = o || {};
@@ -1018,64 +1079,61 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
   var reservations = [
     R('transport', '인천 → 리스본 (국제선)', '2027-06-18', { time: '12:45 → 20:15', note: '개별발권. 제안서 참고편 [1]' }),
     R('stay', 'Corpo Santo Lisbon Historical Hotel (Superior)', '2027-06-18', { end: '2027-06-21', note: '리스본 3박' }),
-    R('transport', '리스본 → 포르투 고속열차 1등석', '2027-06-21', { time: '약 3시간 30분', note: '출발 시각 미기재 [3]' }),
+    R('ticket', '리스보아 카드 48시간 (2인)', '2027-06-19', { cost: 102, note: '1인 €51, 2인 €102 (2027.3.31까지 공개가). 첫 사용부터 48시간, 시내 대중교통·개선문 전망대·상조르즈 성 포함. 6월 가격 재확인' }),
+    R('transport', '리스본 → 포르투 고속열차 1등석', '2027-06-21', { time: '12:00 출발 희망', note: '캄파냥→상 벤투 환승. 소요 약 3시간 30분 [3]' }),
     R('stay', 'Vincci Ponte de Ferro (Superior with Views)', '2027-06-21', { end: '2027-06-24', note: '포르투 3박' }),
-    R('tour', '도루 와인 산지 투어', '2027-06-22', { cost: 198, note: '€198부터. 와이너리 2곳·시음·점심·유람선' }),
-    R('tour', "Taylor's 셀러 투어·시음", '2027-06-23', { cost: 50 }),
-    R('transport', '포르투 → 마드리드 (구간항공)', '2027-06-24', { time: '11:35 → 13:45' }),
+    R('tour', 'Sandeman 셀러 투어 (또는 Taylor\'s)', '2027-06-22', { note: '두 곳 중 한 곳. 15:00 회차와 언어 확인. 오르간 연주 12:00 당일 회차 미확인' }),
+    R('transport', '포르투 → 마드리드 (구간항공)', '2027-06-24', { time: '11:35 → 13:45', note: '항공은 실제 항공권 확인*. 공항버스 203번(아토차행, 1인 €5)' }),
     R('stay', 'NH Collection Madrid Paseo del Prado (Premium Room)', '2027-06-24', { end: '2027-06-27', note: '마드리드 3박' }),
-    R('transport', '마드리드 ↔ 세고비아 아반자 버스 왕복', '2027-06-26', { time: '09:30 / 17:00', note: '2인 왕복 운임 별도 [12]' }),
-    R('transport', '마드리드 → 코르도바 고속열차 1등석', '2027-06-27', { time: '약 2시간', note: '출발 시각 미기재 [3]' }),
+    R('transport', '마드리드 ↔ 세고비아 아반자 버스 왕복', '2027-06-26', { time: '09:30 / 16:30', note: '아반자 공식 예매. 종탑 회차·귀환 시각 확인 [12]' }),
+    R('transport', '마드리드 → 코르도바 고속열차 1등석', '2027-06-27', { time: '10:00 → 12:00', note: '아토차 10:00 → 코르도바 12:00 목표 [3]' }),
     R('stay', 'Hospes Palacio del Bailío (Deluxe Garden View)', '2027-06-27', { end: '2027-06-28', note: '코르도바 1박' }),
-    R('transport', '코르도바 → 세비야 고속열차 1등석', '2027-06-28', { time: '약 50분', note: '출발 시각 미기재 [3]' }),
+    R('transport', '코르도바 → 세비야 고속열차 1등석', '2027-06-28', { note: '세비야역 11:50 이전 도착 목표 [16]' }),
     R('stay', 'EME Catedral Hotel (Gran Deluxe Views)', '2027-06-28', { end: '2027-06-30', note: '세비야 2박' }),
-    R('tour', '세비야 플라멩코 공연', '2027-06-29', { cost: 48, note: '공연 이른 회차 · 20:00 미사 전 종료' }),
-    R('transport', '렌터카 인수(세비야역)', '2027-06-30', { time: '09:00 인수', note: '제안서 09:00 / 기존 협의 10:00 대조 [6]' }),
+    R('transport', '렌터카 인수(세비야역)', '2027-06-30', { time: '09:30 인수', note: '09:30 인수로 수정 [6]' }),
     R('stay', 'Catalonia Ronda (Junior Suite)', '2027-06-30', { end: '2027-07-01', note: '론다 1박' }),
-    R('transport', '렌터카 반납(그라나다역)', '2027-07-01', { time: '18:00 반납' }),
+    R('transport', '렌터카 반납(그라나다역)', '2027-07-01', { time: '18:00 반납', note: '호텔 17:30 목표와 함께 지키는 방법은 [6] 참고' }),
     R('stay', 'Áurea Washington Irving (Double Room with View)', '2027-07-01', { end: '2027-07-04', note: '그라나다 3박' }),
-    R('ticket', '알함브라·나스르 궁전 일반권', '2027-07-02', { cost: 44.16, note: '시간권 필수·명의·여권 확인 [7]' }),
-    R('transport', '그라나다 → 팔마 항공 + 공항 렌터카', '2027-07-04', { time: '09:20 → 10:45', note: 'Uber 호출·차량 시간 변경 확인 [8]' }),
-    R('stay', 'Gran Hotel Sóller (Superior Balcony)', '2027-07-04', { end: '2027-07-05', note: '마요르카' }),
-    R('stay', 'Universal Hotel Don Leon (Junior Suite with Sun Deck)', '2027-07-05', { end: '2027-07-07', note: '마요르카' }),
-    R('transport', '팔마 → 바르셀로나 항공', '2027-07-07', { time: '13:25 → 14:25', note: '공항 12:00 반납 [11]' }),
+    R('ticket', '알함브라·나스르 궁전 (제안서 포함)', '2027-07-02', { note: '제안서 포함, 비교가 €44.16. 시간권 필수·명의·여권 확인 [7]' }),
+    R('transport', '그라나다 → 팔마 항공 + 공항 렌터카', '2027-07-04', { time: '09:20 → 10:45', note: '택시·항공. 렌터카 인수는 14:00 이후로 협의 [8]' }),
+    R('stay', 'Gran Hotel Sóller (Superior Balcony)', '2027-07-04', { end: '2027-07-05', note: '마요르카 소예르' }),
+    R('stay', 'Universal Hotel Don Leon (Junior Suite with Sun Deck)', '2027-07-05', { end: '2027-07-07', note: '마요르카. Universal Grand León & Spa' }),
+    R('transport', '팔마 → 바르셀로나 항공', '2027-07-07', { time: '13:25 → 14:25', note: '항공은 실제 항공권 확인*. 공항 12:00 반납 [11]' }),
     R('stay', 'Monument Hotel (Deluxe)', '2027-07-07', { end: '2027-07-10', note: '바르셀로나 3박' }),
-    R('tour', '가우디 투어·성가족성당', '2027-07-08', { cost: 52, note: '성당 포함(€52*). 투어비 포함·별도 단가 미기재 [9]' }),
-    R('tour', '몬세라트 결합권', '2027-07-09', { cost: 143, note: '교통 포함 자유방문. 현지 가이드·소년합창단 별도 [10]' }),
-    R('transport', '바르셀로나 → 인천 (국제선)', '2027-07-10', { time: '20:50 출발', note: '호텔→공항 픽업 포함. 집결 시각 별도 확인 [1]' })
+    R('tour', '가우디 투어·성가족성당 (제안서 포함)', '2027-07-08', { note: '투어 제안서 포함, 별도 단가 미기재. 성당 €52 비교 [9]' }),
+    R('tour', '몬세라트 통합권 (FGC·산악열차·합창)', '2027-07-09', { note: '통합권 가격 미확인. 합창 7/9 회차 확인 [10]' }),
+    R('transport', '바르셀로나 → 인천 (국제선)', '2027-07-10', { time: '20:50 출발', note: '시내 픽업·공항 이동 17:30 목표. 제안서 참고편 [1]' })
   ];
-  // 일정 쪽 장소 금액은 예약 쪽으로 일원화(이중 집계 방지)
-  var linkMap = [
-    ['도루 와인 산지 투어', '도루 와인 산지 투어'], ["Taylor's 셀러 투어·시음", "Taylor's 셀러 투어·시음"],
-    ['플라멩코 공연', '세비야 플라멩코 공연'], ['가우디 투어·성가족성당', '가우디 투어·성가족성당'],
-    ['몬세라트 수도원 · 대성전 · 박물관', '몬세라트 결합권'], ['알함브라·나스르 궁전', '알함브라·나스르 궁전 일반권']
-  ];
-  linkMap.forEach(function (m) {
-    var res = reservations.filter(function (r) { return r.title === m[1]; })[0];
-    days.forEach(function (d) {
-      d.places.forEach(function (p) {
-        if (p.name === m[0] && res) { p.cost = 0; p.memo = p.memo + ' (금액은 예약 탭에서 집계)'; res.placeId = p.id; res.dayIdx = days.indexOf(d); }
-      });
-    });
-  });
+  // 예약 ↔ 일정 장소 연동 (연동하면 앱이 예약 시각을 이동시간 표시에 반영하고, 비용은 예약 쪽으로 일원화)
+  function link(resTitle, placeName, dayNo, zeroCost) {
+    var res = reservations.filter(function (r) { return r.title === resTitle; })[0];
+    var pl = days[dayNo].places.filter(function (p) { return p.name === placeName; })[0];
+    if (res && pl) { res.placeId = pl.id; res.dayIdx = dayNo; if (zeroCost) pl.cost = 0; }
+  }
+  link('인천 → 리스본 (국제선)', '인천국제공항', 0);
+  link('리스보아 카드 48시간 (2인)', '리스보아 카드 48시간 수령·첫 사용', 1, true);
+  link('포르투 → 마드리드 (구간항공)', '포르투 공항', 6);
+  link('마드리드 → 코르도바 고속열차 1등석', '마드리드 아토차역', 9);
+  link('그라나다 → 팔마 항공 + 공항 렌터카', '호텔 → 공항 (택시)', 16);
+  link('알함브라·나스르 궁전 (제안서 포함)', '알함브라·나스르 궁전', 14);
+  link('가우디 투어·성가족성당 (제안서 포함)', '가우디 투어 (11:00 회차 희망)', 20);
+  link('몬세라트 통합권 (FGC·산악열차·합창)', '몬세라트 통합권 (FGC·산악열차·합창)', 21);
+  link('Sandeman 셀러 투어 (또는 Taylor\'s)', 'Sandeman 셀러 투어·시음', 4);
 
-  // 항공·교통 예약을 출발 장소에 연동 → 앱이 예약 시각을 이동시간 표시에 반영
-  [['인천 → 리스본 (국제선)', '인천국제공항', 0], ['포르투 → 마드리드 (구간항공)', '포르투 공항', 6],
-   ['그라나다 → 팔마 항공 + 공항 렌터카', '그라나다 호텔 → 공항(Uber)', 16], ['팔마 → 바르셀로나 항공', '팔마 공항(렌터카 반납)', 19]].forEach(function (m) {
-    var res = reservations.filter(function (r) { return r.title === m[0]; })[0];
-    var pl = days[m[2]].places.filter(function (p) { return p.name === m[1]; })[0];
-    if (res && pl) { res.placeId = pl.id; res.dayIdx = m[2]; }
-  });
-
-  var checklist = ['여권 (유효기간 확인)', '국제선 e-티켓', '해외 결제 가능한 카드', '유로 현금', '돼지코(유럽형 어댑터 C/F)', '국제운전면허증 (렌터카 6/30~7/1, 7/4~7/7)', '해외 로밍·유심', '상비약', '우산·모자·선크림 (여름)', '성당 방문용 복장 (어깨·무릎 가림)', '보조배터리', '큐알·바우처 캡처 저장']
+  var checklist = ['여권 (유효기간 확인)', '국제선 e-티켓', '해외 결제 가능한 카드', '유로 현금', '돼지코(유럽형 어댑터 C/F)', '국제운전면허증 (렌터카 6/30~7/1, 7/4~7/7)', '해외 로밍·유심', '상비약', '우산·모자·선크림 (여름)', '성당 방문용 복장 (어깨·무릎 가림)', '보조배터리', '큐알·바우처 캡처 저장', '알함브라 나스르 궁전 입장용 여권 원본', '성가족성당·구엘 공원 시간권 확인']
     .map(function (t) { return { id: id('c'), text: t, done: false }; });
 
   window.SAMPLE_TRIP = {
     id: 'sample-pt-es-24',
+    version: '2026-12-06',
+    sampleVersion: '2026-12-06',
     title: '(샘플) 2027 포르투갈·스페인 24일 · 06.18~07.11',
     currency: 'EUR', rate: 1600, budget: 0,
     start: '2027-06-18',
-    pdfBudget: { entry: 273, tour: 439, total: 712, note: '2인 잠정 예산: 입장료 €273 + 기존 투어·체험 €439부터 = €712부터. 선택·포함 항목, 결제 수수료, 일반 교통비 제외. 세비야 대성당은 온라인가 반영. 몬세라트는 결합권에 한 번만 반영. 아반자 왕복 운임 별도.' },
+    pdfBudget: {
+      entry: 332, tourText: '€162~166', total: 498, totalText: '€494~498부터',
+      note: '2인 참고 소계: 입장료 €332부터(포르투 산타 클라라 10, 마드리드 왕궁 36·프라도 30, 세고비아 알카사르 14, 코르도바 메스키타 30, 세비야 파라솔 32부터·알카사르 31, 론다 투우장 20, 말라가 대성당 20, 그라나다 왕실 예배당 14·산제로니모 16, 발데모사 25, MNAC 24, 구엘 저택 30) + 패스·투어 €162~166(리스보아 카드 102, 포트와인 셀러 46 또는 50, 세고비아 종탑 14). 몬세라트·와이너리 등 미확정, 제안서 포함권과 산트 파우 선택권(€12)은 합계에서 제외했습니다.'
+    },
     days: days, reservations: reservations, checklist: checklist, notes: notes, expenses: []
   };
 })();
@@ -1270,7 +1328,7 @@ function openForm(title,fields,onSave,extra){
   };
   return m;
 }
-function mkPlace(o){return Object.assign({id:gid('p'),name:'',cat:'sight',lat:0,lng:0,mode:'walk',time:'',cost:0,cur:'EUR',optional:false,paid:false,actual:null,memo:'',url:'',visited:false,rating:0,refs:[],important:false},o)}
+function mkPlace(o){return Object.assign({id:gid('p'),name:'',cat:'sight',lat:0,lng:0,mode:'walk',time:'',cost:0,cur:'EUR',optional:false,unconfirmed:false,paid:false,actual:null,memo:'',url:'',visited:false,rating:0,refs:[],important:false},o)}
 
 /* ===== 일정 탭 ===== */
 function viewPlan(t){
@@ -1309,7 +1367,7 @@ function dayCard(t,di){
       h+='<div class="seg"><select data-a="segMode" data-id="'+p.id+'" title="이동수단 변경">'+Object.keys(MODES).map(function(k2){return '<option value="'+k2+'"'+(p.mode===k2?' selected':'')+'>'+MODES[k2].i+' '+MODES[k2].n+'</option>'}).join('')+'</select><span class="m">'+segText(inf,p.mode)+'</span><a target="_blank" href="'+gDir(prev,p,p.mode)+'">길찾기(구글)</a></div>';
     }
     var linked=t.reservations.filter(function(r){return r.placeId===p.id});
-    h+='<div class="pl'+(p.visited?' done':'')+'" data-id="'+p.id+'"><div class="hd" title="끌어서 이동">⋮⋮</div><div class="num" style="background:'+cat.c+'">'+(k+1)+'</div><div class="sp"><div><span class="pn" data-a="focus" data-id="'+p.id+'">'+esc(p.name)+'</span>'+(p.important?' ⭐':'')+'<span class="tag">'+cat.i+' '+cat.n+'</span>'+(p.optional?'<span class="tag opt">선택</span>':'')+(p.visited&&p.rating?'<span class="tag opt">'+'★'.repeat(p.rating)+'</span>':'')+'</div>';
+    h+='<div class="pl'+(p.visited?' done':'')+'" data-id="'+p.id+'"><div class="hd" title="끌어서 이동">⋮⋮</div><div class="num" style="background:'+cat.c+'">'+(k+1)+'</div><div class="sp"><div><span class="pn" data-a="focus" data-id="'+p.id+'">'+esc(p.name)+'</span>'+(p.important?' ⭐':'')+'<span class="tag">'+cat.i+' '+cat.n+'</span>'+(p.optional?'<span class="tag opt">선택</span>':'')+(p.unconfirmed?'<span class="tag opt">가격 미확인</span>':'')+(p.visited&&p.rating?'<span class="tag opt">'+'★'.repeat(p.rating)+'</span>':'')+'</div>';
     h+='<div class="sub">'+(p.time?'🕒 '+esc(p.time)+' ':'')+(p.cost?'· '+fmt(p.cost,p.cur):'')+linked.map(function(r){return ' · <span class="tag res">🎫 '+esc(r.time||'예약됨')+'</span>'}).join('')+(p.refs&&p.refs.length?' · '+p.refs.map(function(n){return '<span class="ref" data-a="note" data-n="'+n+'">['+n+']</span>'}).join(' '):'')+'</div>';
     if(p.memo)h+='<div class="memo">'+esc(p.memo)+'</div>';
     h+='<div class="row" style="margin-top:6px;gap:4px"><button class="btn ib" title="수정" data-a="editPlace" data-id="'+p.id+'">✎</button><button class="btn ib" title="복사" data-a="copy" data-id="'+p.id+'">⧉</button><button class="btn ib" title="위로" data-a="up" data-id="'+p.id+'">▲</button><button class="btn ib" title="아래로" data-a="down" data-id="'+p.id+'">▼</button><button class="btn ib" title="'+(p.visited?'방문 취소':'방문 완료')+'" data-a="visit" data-id="'+p.id+'">'+(p.visited?'↩':'✔')+'</button><button class="btn ib" title="예약·바우처 추가" data-a="addRes" data-id="'+p.id+'">🎫</button><a class="btn ib" title="구글맵에서 열기" target="_blank" href="'+gSearch(p.name,p)+'">📍</a>'+(p.url?'<a class="btn ib" title="링크" target="_blank" href="'+esc(p.url)+'">🔗</a>':'')+'<button class="btn ib dan" title="삭제" data-a="delPlace" data-id="'+p.id+'">🗑</button></div></div></div>';
@@ -1367,7 +1425,7 @@ function viewBudget(t){
   var h='<div class="tiles" style="padding-top:12px"><div class="tile hero"><span>총 예산(EUR)</span><b data-a="setBudget" style="cursor:pointer">'+(t.budget?fmt(t.budget):'입력 ✎')+'</b><span>'+(t.budget?'≈ '+fmt(t.budget*t.rate,'KRW'):'')+'</span></div><div class="tile"><span>계획 금액</span><b>'+fmt(b.plan)+'</b><span>≈ '+fmt(b.plan*t.rate,'KRW')+'</span></div><div class="tile"><span>집행(지출 완료)</span><b>'+fmt(b.spent)+'</b><span>≈ '+fmt(b.spent*t.rate,'KRW')+'</span></div><div class="tile"><span>'+(t.budget?'예산 잔액':'계획 대비 잔여')+'</span><b style="color:'+((t.budget?left:b.plan-b.spent)<0?'var(--red)':'var(--teal)')+'">'+fmt(t.budget?left:b.plan-b.spent)+'</b></div></div>';
   var pct=t.budget?Math.min(100,b.spent/t.budget*100):(b.plan?Math.min(100,b.spent/b.plan*100):0);
   h+='<div class="bar"><i style="width:'+pct+'%"></i></div><div class="sub">집행률 '+pct.toFixed(0)+'% · 선택 항목 합계 '+fmt(b.opt)+' <label><input type="checkbox" data-a="incOpt"'+(ui.incOpt?' checked':'')+'> 선택 항목을 계획에 포함</label></div>';
-  if(t.pdfBudget)h+='<div class="card" style="margin-top:8px"><b>📄 PDF 잠정 예산(2인)</b><div class="sub">입장료 '+fmt(t.pdfBudget.entry)+' + 투어·체험 '+fmt(t.pdfBudget.tour)+' = '+fmt(t.pdfBudget.total)+'부터</div><div class="memo">'+esc(t.pdfBudget.note)+'</div><button class="btn" data-a="usePdfBudget" style="margin-top:4px">이 금액을 총 예산으로 설정</button></div>';
+  if(t.pdfBudget){var pb=t.pdfBudget;h+='<div class="card" style="margin-top:8px"><b>📄 PDF 참고 예산(2인)</b><div class="sub">입장료 '+fmt(pb.entry)+'부터 + 패스·투어 '+esc(pb.tourText||fmt(pb.tour))+' = '+esc(pb.totalText||fmt(pb.total)+'부터')+'</div><div class="memo">'+esc(pb.note)+'</div><button class="btn" data-a="usePdfBudget" style="margin-top:4px">이 금액('+fmt(pb.total)+')을 총 예산으로 설정</button></div>'}
   h+='<div class="row" style="margin:8px 0"><b>항목별 집행</b><span class="sp"></span><button class="btn pri" data-a="addExp">＋ 지출 추가</button></div>';
   h+='<table class="t"><tr><th>일자</th><th>항목</th><th>계획</th><th>집행</th></tr>';
   b.items.forEach(function(i){
@@ -1467,11 +1525,11 @@ function placeForm(p,di,isNew){
     {k:'lat',l:'위도',t:'number',v:p.lat||'',half:1},{k:'lng',l:'경도',t:'number',v:p.lng||'',half:1},
     {k:'refs',l:'확인 주석 번호 (쉼표로 구분, 예: 3,14)',v:(p.refs||[]).join(',')},
     {k:'memo',l:'메모',t:'textarea',v:p.memo},{k:'url',l:'링크(URL)',v:p.url},
-    {k:'optional',l:'선택 항목(예산 기본 제외)',t:'checkbox',v:p.optional},{k:'important',l:'⭐ 중요 장소',t:'checkbox',v:p.important},
+    {k:'optional',l:'선택 항목(예산 기본 제외)',t:'checkbox',v:p.optional},{k:'unconfirmed',l:'가격 미확인(금액 0원, 예산 제외)',t:'checkbox',v:p.unconfirmed},{k:'important',l:'⭐ 중요 장소',t:'checkbox',v:p.important},
     {k:'visited',l:'방문 완료',t:'checkbox',v:p.visited},{k:'rating',l:'평점 (0~5)',t:'number',v:p.rating||0}
   ],function(f){
     if(!f.name.trim()){toast('이름을 입력하세요');return false}
-    Object.assign(p,{name:f.name.trim(),cat:f.cat,time:f.time,mode:f.mode,cost:num(f.cost),cur:f.cur,lat:num(f.lat),lng:num(f.lng),memo:f.memo,url:f.url,optional:f.optional,important:f.important,visited:f.visited,rating:Math.max(0,Math.min(5,Math.round(num(f.rating)))),refs:String(f.refs).split(/[,\s]+/).map(Number).filter(Boolean)});
+    Object.assign(p,{name:f.name.trim(),cat:f.cat,time:f.time,mode:f.mode,cost:num(f.cost),cur:f.cur,lat:num(f.lat),lng:num(f.lng),memo:f.memo,url:f.url,optional:f.optional,unconfirmed:f.unconfirmed,important:f.important,visited:f.visited,rating:Math.max(0,Math.min(5,Math.round(num(f.rating)))),refs:String(f.refs).split(/[,\s]+/).map(Number).filter(Boolean)});
     var nd=parseInt(f.day,10);
     if(isNew){t.days[nd].places.push(p)}
     else if(nd!==di){var o=findPlace(p.id);t.days[o.d].places.splice(o.i,1);t.days[nd].places.push(p)}
@@ -1545,17 +1603,75 @@ function move(id,dir){
 }
 function exportTrip(){var t=trip(),o=clone(t);o.__type='single';o.__app='travel-planner-europe';dl(o,(t.title.replace(/[^\w가-힣]+/g,'_')||'trip')+'.json')}
 function dl(o,name){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function isSampleId(id){return /^[a-z]\d+$/.test(String(id||''))}
+function nname(x){return String(x||'').replace(/[\s·()（）\[\]]/g,'').toLowerCase()}
+/* 병합: 일정·예약·예산 계획·확인 주석은 새 내용으로 바꾸고, 내 기록(방문·평점·집행·바우처·체크·지출·직접 추가한 항목)은 이름이 같은 항목에 옮겨 유지합니다. */
+function mergeTrips(old,neu){
+  var res=clone(neu),st={places:0,newPlaces:0,carried:0,user:0,dropped:0,droppedRec:0,resCarried:0,userRes:0,chk:0,note:0,exp:(old.expenses||[]).length};
+  var pool={},idMap={},matched={};
+  old.days.forEach(function(d){d.places.forEach(function(p){var k=nname(p.name);(pool[k]=pool[k]||[]).push(p)})});
+  res.days.forEach(function(d){d.places.forEach(function(p){st.places++;var l=pool[nname(p.name)];
+    if(l&&l.length){var o=l.shift();matched[o.id]=1;idMap[o.id]=p.id;
+      if(o.visited||o.rating||o.paid||o.actual!=null){p.visited=o.visited;p.rating=o.rating;p.paid=o.paid;p.actual=o.actual;st.carried++}}
+    else st.newPlaces++})});
+  old.days.forEach(function(d,di){d.places.forEach(function(p){if(matched[p.id])return;
+    if(!isSampleId(p.id)){var c=clone(p);res.days[Math.min(di,res.days.length-1)].places.push(c);idMap[p.id]=c.id;st.user++}
+    else{st.dropped++;if(p.visited||p.rating||p.paid)st.droppedRec++}})});
+  var rp={};old.reservations.forEach(function(r){var k=nname(r.title);(rp[k]=rp[k]||[]).push(r)});
+  res.reservations.forEach(function(r){var l=rp[nname(r.title)];
+    if(l&&l.length){var o=l.shift();o._m=1;if(o.paid||o.actual!=null||o.voucher||o.done||o.link){r.paid=o.paid;r.actual=o.actual;r.voucher=o.voucher;r.done=o.done;if(o.link)r.link=o.link;st.resCarried++}}});
+  old.reservations.forEach(function(r){if(r._m||isSampleId(r.id))return;var c=clone(r);c.dayIdx=Math.min(c.dayIdx,res.days.length-1);if(c.endDayIdx!=null)c.endDayIdx=Math.min(c.endDayIdx,res.days.length-1);c.placeId=idMap[c.placeId]||null;res.reservations.push(c);st.userRes++});
+  old.reservations.forEach(function(r){delete r._m});
+  var cl={};old.checklist.forEach(function(c){cl[nname(c.text)]=c});
+  res.checklist.forEach(function(c){var o=cl[nname(c.text)];if(o){if(o.done){c.done=true;st.chk++}o._m=1}});
+  old.checklist.forEach(function(c){if(!c._m&&!isSampleId(c.id)){res.checklist.push(clone(c));st.chk++}delete c._m});
+  var nm={};old.notes.forEach(function(n){nm[n.n]=n});
+  res.notes.forEach(function(n){var o=nm[n.n];if(o&&o.done){n.done=true;st.note++}});
+  res.expenses=clone(old.expenses||[]).map(function(e){e.dayIdx=Math.min(e.dayIdx|0,res.days.length-1);return e});
+  res.id=old.id;res.title=old.title;res.rate=old.rate;res.usd=old.usd;res.budget=old.budget>0?old.budget:neu.budget;
+  return {trip:res,stat:st};
+}
+function statHtml(st,neu){
+  return '<ul style="margin:6px 0;padding-left:18px;line-height:1.7"><li><b>새로 갱신</b>: '+neu.days.length+'일 · 장소 '+st.places+'곳(새 장소 '+st.newPlaces+'곳) · 예약 '+neu.reservations.length+'건 · 확인 주석 '+neu.notes.length+'개</li>'+
+    '<li><b>내 기록 유지</b>: 방문·평점·집행 '+st.carried+'곳 · 예약 완료·바우처 '+st.resCarried+'건 · 체크한 준비물 '+st.chk+'개 · 체크한 주석 '+st.note+'개 · 지출 '+st.exp+'건</li>'+
+    '<li><b>직접 추가한 항목 유지</b>: 장소 '+st.user+'곳 · 예약 '+st.userRes+'건</li>'+
+    '<li><b>새 일정표에서 빠지는 기존 장소</b>: '+st.dropped+'곳'+(st.droppedRec?' <span style="color:#d64545">(그중 방문·평점 기록이 있던 '+st.droppedRec+'곳은 기록도 사라집니다)</span>':'')+'</li></ul>';
+}
+function chooseUpdate(ex,inc,o){
+  var pv=mergeTrips(ex,inc).stat;
+  var m=modal('<h2>'+esc(o.title)+'</h2><div class="sub">'+o.intro+'</div><div class="card" style="margin-top:8px"><b>병합 시 예상 결과</b>'+statHtml(pv,inc)+'</div>'+
+    '<div class="row" style="flex-direction:column;align-items:stretch;gap:7px"><button class="btn pri" data-u="merge">🔀 병합 — 일정은 새로, 내 기록은 유지 (권장)</button><button class="btn" data-u="replace">♻ 덮어쓰기 — 일정과 기록을 모두 새 파일로 교체</button><button class="btn" data-u="copy">📄 새 사본으로 추가 — 기존 여행은 그대로</button><button class="btn" data-u="later">'+(o.later||'취소')+'</button></div>');
+  m.onclick=function(e){var b=e.target.closest('[data-u]');if(!b)return;var u=b.dataset.u;m.remove();
+    if(u==='later'){if(o.onLater)o.onLater();return}
+    applyUpdate(u,ex,inc)};
+}
+function applyUpdate(mode,ex,inc){
+  var i=S.trips.indexOf(ex);
+  if(mode==='merge'){var r=mergeTrips(ex,inc);S.trips[i]=norm(r.trip);S.currentTripId=ex.id;
+    ui.day=Math.min(Math.max(ui.day,0),S.trips[i].days.length-1);save();render(true);
+    var m=modal('<h2>✅ 병합 업데이트 완료</h2>'+statHtml(r.stat,inc)+'<div class="row"><button class="btn pri" data-c="1">확인</button></div>');m.querySelector('[data-c]').onclick=function(){m.remove()}}
+  else if(mode==='replace'){inc.id=ex.id;S.trips[i]=norm(inc);S.currentTripId=ex.id;save();render(true);toast('덮어썼습니다')}
+  else{var c=clone(inc);c.id=gid('t');delete c.sampleVersion;S.trips.push(norm(c));S.currentTripId=c.id;ui.day=0;save();render(true);toast('새 사본으로 추가했습니다')}
+}
 function importData(txt,mode){
   var o;try{o=JSON.parse(txt)}catch(e){return toast('파일 형식이 올바르지 않습니다.')}
   if(o.__type==='full'&&Array.isArray(o.trips)){
     if(mode==='replace'){S={currentTripId:o.currentTripId,trips:o.trips.map(norm)}}
     else o.trips.forEach(function(t){t.id=gid('t');S.trips.push(norm(t))});
   }else if(o.days){
-    var ex=S.trips.filter(function(t){return t.id===o.id})[0];
-    if(ex&&mode==='replace'){S.trips[S.trips.indexOf(ex)]=norm(o);S.currentTripId=o.id}
-    else{o.id=gid('t');S.trips.push(norm(o));S.currentTripId=o.id}
+    var inc=norm(o),ex=S.trips.filter(function(t){return t.id===inc.id})[0];
+    if(ex){chooseUpdate(ex,inc,{title:'같은 여행이 이미 있습니다',intro:'「'+esc(ex.title)+'」와(과) 같은 여행입니다. 어떻게 불러올까요?'});return}
+    S.trips.push(inc);S.currentTripId=inc.id;
   }else return toast('여행 데이터가 아닙니다.');
   ui.day=0;save();render();toast('성공적으로 불러왔습니다!');
+}
+function checkSampleUpdate(manual){
+  var sm=window.SAMPLE_TRIP;if(!sm||!sm.version)return;
+  var ex=S.trips.filter(function(t){return t.id===sm.id})[0];
+  if(!ex){if(manual){var c=norm(clone(sm));S.trips.push(c);S.currentTripId=c.id;ui.day=0;save();render(true);toast('샘플을 추가했습니다')}return}
+  if(ex.sampleVersion===sm.version){if(manual)toast('이미 최신 일정표(v'+sm.version+')입니다');return}
+  if(!manual&&localStorage.getItem('tpSampleSeen')===sm.version)return;
+  chooseUpdate(ex,norm(clone(sm)),{title:'🆕 새 일정표가 있습니다 (v'+sm.version+')',intro:'앱에 새 일정표(상세 일정 반영 버전)가 들어 있습니다. 지금 쓰는 「'+esc(ex.title)+'」에 반영할까요? 나중에 「공유·가져오기 → 샘플 최신 일정표로 업데이트」에서 언제든 할 수 있습니다.',later:'나중에',onLater:function(){localStorage.setItem('tpSampleSeen',sm.version)}});
 }
 function b64u(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
@@ -1578,8 +1694,8 @@ function shareModal(){
     '<button class="btn pri" data-s="exp">📤 현재 여행만 내보내기 (.json)</button><button class="btn" data-s="full">📦 전체 백업 내보내기 (.json)</button>'+
     '<button class="btn" data-s="link">🔗 공유 링크 복사 (바우처 제외)</button><button class="btn" data-s="native">💬 파일+링크로 공유(휴대폰 공유창)</button>'+
     '<label class="f" style="margin:0">📥 가져오기 (.json) — 수정본·백업·공유 파일<input type="file" id="imp" accept=".json,application/json"></label>'+
-    '<label class="f chk" style="margin:0"><input type="checkbox" id="rep"> 같은 여행이 있으면 덮어쓰기 / 전체 백업은 전체 교체</label>'+
-    '<button class="btn" data-s="sample">🧳 샘플(포르투갈·스페인 24일) 새 사본으로 추가</button></div><div class="row"><button class="btn" data-s="close">닫기</button></div>');
+    '<label class="f chk" style="margin:0"><input type="checkbox" id="rep"> 전체 백업 파일은 기존 데이터를 모두 교체 (같은 여행 파일은 불러올 때 병합·덮어쓰기를 고릅니다)</label>'+
+    '<button class="btn pri" data-s="upd">🔄 샘플 최신 일정표로 업데이트 (병합·내 기록 유지)</button><button class="btn" data-s="sample">🧳 샘플(포르투갈·스페인 24일) 새 사본으로 추가</button></div><div class="row"><button class="btn" data-s="close">닫기</button></div>');
   m.onclick=function(e){
     var b=e.target.closest('[data-s]');if(!b)return;var s=b.dataset.s;
     if(s==='close')m.remove();
@@ -1588,6 +1704,7 @@ function shareModal(){
     else if(s==='link')shareLink().then(function(u){if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('링크를 복사했습니다 ('+u.length+'자)')},function(){prompt('링크를 복사하세요',u)});else prompt('링크를 복사하세요',u)}).catch(function(){toast('이 브라우저에서는 링크 공유를 지원하지 않습니다. 파일 내보내기를 사용하세요.')});
     else if(s==='native'){var t=trip(),f=new File([JSON.stringify(Object.assign(clone(t),{__type:'single'}),null,1)],'여행데이터.json',{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:t.title,text:t.title+' 여행 일정'}).catch(function(){});else{exportTrip();toast('이 기기는 공유창을 지원하지 않아 파일로 저장했습니다.')}}
+    else if(s==='upd'){m.remove();checkSampleUpdate(true)}
     else if(s==='sample'){if(window.SAMPLE_TRIP){var c=norm(clone(window.SAMPLE_TRIP));c.id=gid('t');S.trips.push(c);S.currentTripId=c.id;ui.day=0;save();render();m.remove();toast('샘플을 추가했습니다')}}
   };
   $('#imp',m).onchange=function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){importData(fr.result,$('#rep',m).checked?'replace':'add');m.remove()};fr.readAsText(f)};
@@ -1699,8 +1816,8 @@ document.addEventListener('toggle',function(e){var d=e.target;if(d.tagName==='DE
   grip.addEventListener('pointerup',function(e){if(!drag)return;drag=false;localStorage.setItem('tpMapH',Math.round(setH(e.clientY)))});
   window.addEventListener('resize',function(){if(map)map.invalidateSize()});
 })();
-load();initMap();render(true);readShareHash();
-window.__app={get S(){return S},render:render,reorderDays:reorderDays};
+load();initMap();render(true);readShareHash();setTimeout(checkSampleUpdate,400);
+window.__app={get S(){return S},render:render,reorderDays:reorderDays,checkSampleUpdate:checkSampleUpdate,mergeTrips:mergeTrips};
 })();
 </script>
 </body>

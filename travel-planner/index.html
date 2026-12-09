@@ -130,7 +130,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v6</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v7</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -350,7 +350,7 @@ function openForm(title,fields,onSave,extra){
   };
   return m;
 }
-function mkPlace(o){return Object.assign({id:gid('p'),name:'',cat:'sight',lat:0,lng:0,mode:'walk',time:'',cost:0,cur:'EUR',optional:false,paid:false,actual:null,memo:'',url:'',visited:false,rating:0,refs:[],important:false},o)}
+function mkPlace(o){return Object.assign({id:gid('p'),name:'',cat:'sight',lat:0,lng:0,mode:'walk',time:'',cost:0,cur:'EUR',optional:false,unconfirmed:false,paid:false,actual:null,memo:'',url:'',visited:false,rating:0,refs:[],important:false},o)}
 
 /* ===== 일정 탭 ===== */
 function viewPlan(t){
@@ -389,7 +389,7 @@ function dayCard(t,di){
       h+='<div class="seg"><select data-a="segMode" data-id="'+p.id+'" title="이동수단 변경">'+Object.keys(MODES).map(function(k2){return '<option value="'+k2+'"'+(p.mode===k2?' selected':'')+'>'+MODES[k2].i+' '+MODES[k2].n+'</option>'}).join('')+'</select><span class="m">'+segText(inf,p.mode)+'</span><a target="_blank" href="'+gDir(prev,p,p.mode)+'">길찾기(구글)</a></div>';
     }
     var linked=t.reservations.filter(function(r){return r.placeId===p.id});
-    h+='<div class="pl'+(p.visited?' done':'')+'" data-id="'+p.id+'"><div class="hd" title="끌어서 이동">⋮⋮</div><div class="num" style="background:'+cat.c+'">'+(k+1)+'</div><div class="sp"><div><span class="pn" data-a="focus" data-id="'+p.id+'">'+esc(p.name)+'</span>'+(p.important?' ⭐':'')+'<span class="tag">'+cat.i+' '+cat.n+'</span>'+(p.optional?'<span class="tag opt">선택</span>':'')+(p.visited&&p.rating?'<span class="tag opt">'+'★'.repeat(p.rating)+'</span>':'')+'</div>';
+    h+='<div class="pl'+(p.visited?' done':'')+'" data-id="'+p.id+'"><div class="hd" title="끌어서 이동">⋮⋮</div><div class="num" style="background:'+cat.c+'">'+(k+1)+'</div><div class="sp"><div><span class="pn" data-a="focus" data-id="'+p.id+'">'+esc(p.name)+'</span>'+(p.important?' ⭐':'')+'<span class="tag">'+cat.i+' '+cat.n+'</span>'+(p.optional?'<span class="tag opt">선택</span>':'')+(p.unconfirmed?'<span class="tag opt">가격 미확인</span>':'')+(p.visited&&p.rating?'<span class="tag opt">'+'★'.repeat(p.rating)+'</span>':'')+'</div>';
     h+='<div class="sub">'+(p.time?'🕒 '+esc(p.time)+' ':'')+(p.cost?'· '+fmt(p.cost,p.cur):'')+linked.map(function(r){return ' · <span class="tag res">🎫 '+esc(r.time||'예약됨')+'</span>'}).join('')+(p.refs&&p.refs.length?' · '+p.refs.map(function(n){return '<span class="ref" data-a="note" data-n="'+n+'">['+n+']</span>'}).join(' '):'')+'</div>';
     if(p.memo)h+='<div class="memo">'+esc(p.memo)+'</div>';
     h+='<div class="row" style="margin-top:6px;gap:4px"><button class="btn ib" title="수정" data-a="editPlace" data-id="'+p.id+'">✎</button><button class="btn ib" title="복사" data-a="copy" data-id="'+p.id+'">⧉</button><button class="btn ib" title="위로" data-a="up" data-id="'+p.id+'">▲</button><button class="btn ib" title="아래로" data-a="down" data-id="'+p.id+'">▼</button><button class="btn ib" title="'+(p.visited?'방문 취소':'방문 완료')+'" data-a="visit" data-id="'+p.id+'">'+(p.visited?'↩':'✔')+'</button><button class="btn ib" title="예약·바우처 추가" data-a="addRes" data-id="'+p.id+'">🎫</button><a class="btn ib" title="구글맵에서 열기" target="_blank" href="'+gSearch(p.name,p)+'">📍</a>'+(p.url?'<a class="btn ib" title="링크" target="_blank" href="'+esc(p.url)+'">🔗</a>':'')+'<button class="btn ib dan" title="삭제" data-a="delPlace" data-id="'+p.id+'">🗑</button></div></div></div>';
@@ -447,7 +447,7 @@ function viewBudget(t){
   var h='<div class="tiles" style="padding-top:12px"><div class="tile hero"><span>총 예산(EUR)</span><b data-a="setBudget" style="cursor:pointer">'+(t.budget?fmt(t.budget):'입력 ✎')+'</b><span>'+(t.budget?'≈ '+fmt(t.budget*t.rate,'KRW'):'')+'</span></div><div class="tile"><span>계획 금액</span><b>'+fmt(b.plan)+'</b><span>≈ '+fmt(b.plan*t.rate,'KRW')+'</span></div><div class="tile"><span>집행(지출 완료)</span><b>'+fmt(b.spent)+'</b><span>≈ '+fmt(b.spent*t.rate,'KRW')+'</span></div><div class="tile"><span>'+(t.budget?'예산 잔액':'계획 대비 잔여')+'</span><b style="color:'+((t.budget?left:b.plan-b.spent)<0?'var(--red)':'var(--teal)')+'">'+fmt(t.budget?left:b.plan-b.spent)+'</b></div></div>';
   var pct=t.budget?Math.min(100,b.spent/t.budget*100):(b.plan?Math.min(100,b.spent/b.plan*100):0);
   h+='<div class="bar"><i style="width:'+pct+'%"></i></div><div class="sub">집행률 '+pct.toFixed(0)+'% · 선택 항목 합계 '+fmt(b.opt)+' <label><input type="checkbox" data-a="incOpt"'+(ui.incOpt?' checked':'')+'> 선택 항목을 계획에 포함</label></div>';
-  if(t.pdfBudget)h+='<div class="card" style="margin-top:8px"><b>📄 PDF 잠정 예산(2인)</b><div class="sub">입장료 '+fmt(t.pdfBudget.entry)+' + 투어·체험 '+fmt(t.pdfBudget.tour)+' = '+fmt(t.pdfBudget.total)+'부터</div><div class="memo">'+esc(t.pdfBudget.note)+'</div><button class="btn" data-a="usePdfBudget" style="margin-top:4px">이 금액을 총 예산으로 설정</button></div>';
+  if(t.pdfBudget){var pb=t.pdfBudget;h+='<div class="card" style="margin-top:8px"><b>📄 PDF 참고 예산(2인)</b><div class="sub">입장료 '+fmt(pb.entry)+'부터 + 패스·투어 '+esc(pb.tourText||fmt(pb.tour))+' = '+esc(pb.totalText||fmt(pb.total)+'부터')+'</div><div class="memo">'+esc(pb.note)+'</div><button class="btn" data-a="usePdfBudget" style="margin-top:4px">이 금액('+fmt(pb.total)+')을 총 예산으로 설정</button></div>'}
   h+='<div class="row" style="margin:8px 0"><b>항목별 집행</b><span class="sp"></span><button class="btn pri" data-a="addExp">＋ 지출 추가</button></div>';
   h+='<table class="t"><tr><th>일자</th><th>항목</th><th>계획</th><th>집행</th></tr>';
   b.items.forEach(function(i){
@@ -547,11 +547,11 @@ function placeForm(p,di,isNew){
     {k:'lat',l:'위도',t:'number',v:p.lat||'',half:1},{k:'lng',l:'경도',t:'number',v:p.lng||'',half:1},
     {k:'refs',l:'확인 주석 번호 (쉼표로 구분, 예: 3,14)',v:(p.refs||[]).join(',')},
     {k:'memo',l:'메모',t:'textarea',v:p.memo},{k:'url',l:'링크(URL)',v:p.url},
-    {k:'optional',l:'선택 항목(예산 기본 제외)',t:'checkbox',v:p.optional},{k:'important',l:'⭐ 중요 장소',t:'checkbox',v:p.important},
+    {k:'optional',l:'선택 항목(예산 기본 제외)',t:'checkbox',v:p.optional},{k:'unconfirmed',l:'가격 미확인(금액 0원, 예산 제외)',t:'checkbox',v:p.unconfirmed},{k:'important',l:'⭐ 중요 장소',t:'checkbox',v:p.important},
     {k:'visited',l:'방문 완료',t:'checkbox',v:p.visited},{k:'rating',l:'평점 (0~5)',t:'number',v:p.rating||0}
   ],function(f){
     if(!f.name.trim()){toast('이름을 입력하세요');return false}
-    Object.assign(p,{name:f.name.trim(),cat:f.cat,time:f.time,mode:f.mode,cost:num(f.cost),cur:f.cur,lat:num(f.lat),lng:num(f.lng),memo:f.memo,url:f.url,optional:f.optional,important:f.important,visited:f.visited,rating:Math.max(0,Math.min(5,Math.round(num(f.rating)))),refs:String(f.refs).split(/[,\s]+/).map(Number).filter(Boolean)});
+    Object.assign(p,{name:f.name.trim(),cat:f.cat,time:f.time,mode:f.mode,cost:num(f.cost),cur:f.cur,lat:num(f.lat),lng:num(f.lng),memo:f.memo,url:f.url,optional:f.optional,unconfirmed:f.unconfirmed,important:f.important,visited:f.visited,rating:Math.max(0,Math.min(5,Math.round(num(f.rating)))),refs:String(f.refs).split(/[,\s]+/).map(Number).filter(Boolean)});
     var nd=parseInt(f.day,10);
     if(isNew){t.days[nd].places.push(p)}
     else if(nd!==di){var o=findPlace(p.id);t.days[o.d].places.splice(o.i,1);t.days[nd].places.push(p)}
@@ -625,17 +625,75 @@ function move(id,dir){
 }
 function exportTrip(){var t=trip(),o=clone(t);o.__type='single';o.__app='travel-planner-europe';dl(o,(t.title.replace(/[^\w가-힣]+/g,'_')||'trip')+'.json')}
 function dl(o,name){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function isSampleId(id){return /^[a-z]\d+$/.test(String(id||''))}
+function nname(x){return String(x||'').replace(/[\s·()（）\[\]]/g,'').toLowerCase()}
+/* 병합: 일정·예약·예산 계획·확인 주석은 새 내용으로 바꾸고, 내 기록(방문·평점·집행·바우처·체크·지출·직접 추가한 항목)은 이름이 같은 항목에 옮겨 유지합니다. */
+function mergeTrips(old,neu){
+  var res=clone(neu),st={places:0,newPlaces:0,carried:0,user:0,dropped:0,droppedRec:0,resCarried:0,userRes:0,chk:0,note:0,exp:(old.expenses||[]).length};
+  var pool={},idMap={},matched={};
+  old.days.forEach(function(d){d.places.forEach(function(p){var k=nname(p.name);(pool[k]=pool[k]||[]).push(p)})});
+  res.days.forEach(function(d){d.places.forEach(function(p){st.places++;var l=pool[nname(p.name)];
+    if(l&&l.length){var o=l.shift();matched[o.id]=1;idMap[o.id]=p.id;
+      if(o.visited||o.rating||o.paid||o.actual!=null){p.visited=o.visited;p.rating=o.rating;p.paid=o.paid;p.actual=o.actual;st.carried++}}
+    else st.newPlaces++})});
+  old.days.forEach(function(d,di){d.places.forEach(function(p){if(matched[p.id])return;
+    if(!isSampleId(p.id)){var c=clone(p);res.days[Math.min(di,res.days.length-1)].places.push(c);idMap[p.id]=c.id;st.user++}
+    else{st.dropped++;if(p.visited||p.rating||p.paid)st.droppedRec++}})});
+  var rp={};old.reservations.forEach(function(r){var k=nname(r.title);(rp[k]=rp[k]||[]).push(r)});
+  res.reservations.forEach(function(r){var l=rp[nname(r.title)];
+    if(l&&l.length){var o=l.shift();o._m=1;if(o.paid||o.actual!=null||o.voucher||o.done||o.link){r.paid=o.paid;r.actual=o.actual;r.voucher=o.voucher;r.done=o.done;if(o.link)r.link=o.link;st.resCarried++}}});
+  old.reservations.forEach(function(r){if(r._m||isSampleId(r.id))return;var c=clone(r);c.dayIdx=Math.min(c.dayIdx,res.days.length-1);if(c.endDayIdx!=null)c.endDayIdx=Math.min(c.endDayIdx,res.days.length-1);c.placeId=idMap[c.placeId]||null;res.reservations.push(c);st.userRes++});
+  old.reservations.forEach(function(r){delete r._m});
+  var cl={};old.checklist.forEach(function(c){cl[nname(c.text)]=c});
+  res.checklist.forEach(function(c){var o=cl[nname(c.text)];if(o){if(o.done){c.done=true;st.chk++}o._m=1}});
+  old.checklist.forEach(function(c){if(!c._m&&!isSampleId(c.id)){res.checklist.push(clone(c));st.chk++}delete c._m});
+  var nm={};old.notes.forEach(function(n){nm[n.n]=n});
+  res.notes.forEach(function(n){var o=nm[n.n];if(o&&o.done){n.done=true;st.note++}});
+  res.expenses=clone(old.expenses||[]).map(function(e){e.dayIdx=Math.min(e.dayIdx|0,res.days.length-1);return e});
+  res.id=old.id;res.title=old.title;res.rate=old.rate;res.usd=old.usd;res.budget=old.budget>0?old.budget:neu.budget;
+  return {trip:res,stat:st};
+}
+function statHtml(st,neu){
+  return '<ul style="margin:6px 0;padding-left:18px;line-height:1.7"><li><b>새로 갱신</b>: '+neu.days.length+'일 · 장소 '+st.places+'곳(새 장소 '+st.newPlaces+'곳) · 예약 '+neu.reservations.length+'건 · 확인 주석 '+neu.notes.length+'개</li>'+
+    '<li><b>내 기록 유지</b>: 방문·평점·집행 '+st.carried+'곳 · 예약 완료·바우처 '+st.resCarried+'건 · 체크한 준비물 '+st.chk+'개 · 체크한 주석 '+st.note+'개 · 지출 '+st.exp+'건</li>'+
+    '<li><b>직접 추가한 항목 유지</b>: 장소 '+st.user+'곳 · 예약 '+st.userRes+'건</li>'+
+    '<li><b>새 일정표에서 빠지는 기존 장소</b>: '+st.dropped+'곳'+(st.droppedRec?' <span style="color:#d64545">(그중 방문·평점 기록이 있던 '+st.droppedRec+'곳은 기록도 사라집니다)</span>':'')+'</li></ul>';
+}
+function chooseUpdate(ex,inc,o){
+  var pv=mergeTrips(ex,inc).stat;
+  var m=modal('<h2>'+esc(o.title)+'</h2><div class="sub">'+o.intro+'</div><div class="card" style="margin-top:8px"><b>병합 시 예상 결과</b>'+statHtml(pv,inc)+'</div>'+
+    '<div class="row" style="flex-direction:column;align-items:stretch;gap:7px"><button class="btn pri" data-u="merge">🔀 병합 — 일정은 새로, 내 기록은 유지 (권장)</button><button class="btn" data-u="replace">♻ 덮어쓰기 — 일정과 기록을 모두 새 파일로 교체</button><button class="btn" data-u="copy">📄 새 사본으로 추가 — 기존 여행은 그대로</button><button class="btn" data-u="later">'+(o.later||'취소')+'</button></div>');
+  m.onclick=function(e){var b=e.target.closest('[data-u]');if(!b)return;var u=b.dataset.u;m.remove();
+    if(u==='later'){if(o.onLater)o.onLater();return}
+    applyUpdate(u,ex,inc)};
+}
+function applyUpdate(mode,ex,inc){
+  var i=S.trips.indexOf(ex);
+  if(mode==='merge'){var r=mergeTrips(ex,inc);S.trips[i]=norm(r.trip);S.currentTripId=ex.id;
+    ui.day=Math.min(Math.max(ui.day,0),S.trips[i].days.length-1);save();render(true);
+    var m=modal('<h2>✅ 병합 업데이트 완료</h2>'+statHtml(r.stat,inc)+'<div class="row"><button class="btn pri" data-c="1">확인</button></div>');m.querySelector('[data-c]').onclick=function(){m.remove()}}
+  else if(mode==='replace'){inc.id=ex.id;S.trips[i]=norm(inc);S.currentTripId=ex.id;save();render(true);toast('덮어썼습니다')}
+  else{var c=clone(inc);c.id=gid('t');delete c.sampleVersion;S.trips.push(norm(c));S.currentTripId=c.id;ui.day=0;save();render(true);toast('새 사본으로 추가했습니다')}
+}
 function importData(txt,mode){
   var o;try{o=JSON.parse(txt)}catch(e){return toast('파일 형식이 올바르지 않습니다.')}
   if(o.__type==='full'&&Array.isArray(o.trips)){
     if(mode==='replace'){S={currentTripId:o.currentTripId,trips:o.trips.map(norm)}}
     else o.trips.forEach(function(t){t.id=gid('t');S.trips.push(norm(t))});
   }else if(o.days){
-    var ex=S.trips.filter(function(t){return t.id===o.id})[0];
-    if(ex&&mode==='replace'){S.trips[S.trips.indexOf(ex)]=norm(o);S.currentTripId=o.id}
-    else{o.id=gid('t');S.trips.push(norm(o));S.currentTripId=o.id}
+    var inc=norm(o),ex=S.trips.filter(function(t){return t.id===inc.id})[0];
+    if(ex){chooseUpdate(ex,inc,{title:'같은 여행이 이미 있습니다',intro:'「'+esc(ex.title)+'」와(과) 같은 여행입니다. 어떻게 불러올까요?'});return}
+    S.trips.push(inc);S.currentTripId=inc.id;
   }else return toast('여행 데이터가 아닙니다.');
   ui.day=0;save();render();toast('성공적으로 불러왔습니다!');
+}
+function checkSampleUpdate(manual){
+  var sm=window.SAMPLE_TRIP;if(!sm||!sm.version)return;
+  var ex=S.trips.filter(function(t){return t.id===sm.id})[0];
+  if(!ex){if(manual){var c=norm(clone(sm));S.trips.push(c);S.currentTripId=c.id;ui.day=0;save();render(true);toast('샘플을 추가했습니다')}return}
+  if(ex.sampleVersion===sm.version){if(manual)toast('이미 최신 일정표(v'+sm.version+')입니다');return}
+  if(!manual&&localStorage.getItem('tpSampleSeen')===sm.version)return;
+  chooseUpdate(ex,norm(clone(sm)),{title:'🆕 새 일정표가 있습니다 (v'+sm.version+')',intro:'앱에 새 일정표(상세 일정 반영 버전)가 들어 있습니다. 지금 쓰는 「'+esc(ex.title)+'」에 반영할까요? 나중에 「공유·가져오기 → 샘플 최신 일정표로 업데이트」에서 언제든 할 수 있습니다.',later:'나중에',onLater:function(){localStorage.setItem('tpSampleSeen',sm.version)}});
 }
 function b64u(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
@@ -658,8 +716,8 @@ function shareModal(){
     '<button class="btn pri" data-s="exp">📤 현재 여행만 내보내기 (.json)</button><button class="btn" data-s="full">📦 전체 백업 내보내기 (.json)</button>'+
     '<button class="btn" data-s="link">🔗 공유 링크 복사 (바우처 제외)</button><button class="btn" data-s="native">💬 파일+링크로 공유(휴대폰 공유창)</button>'+
     '<label class="f" style="margin:0">📥 가져오기 (.json) — 수정본·백업·공유 파일<input type="file" id="imp" accept=".json,application/json"></label>'+
-    '<label class="f chk" style="margin:0"><input type="checkbox" id="rep"> 같은 여행이 있으면 덮어쓰기 / 전체 백업은 전체 교체</label>'+
-    '<button class="btn" data-s="sample">🧳 샘플(포르투갈·스페인 24일) 새 사본으로 추가</button></div><div class="row"><button class="btn" data-s="close">닫기</button></div>');
+    '<label class="f chk" style="margin:0"><input type="checkbox" id="rep"> 전체 백업 파일은 기존 데이터를 모두 교체 (같은 여행 파일은 불러올 때 병합·덮어쓰기를 고릅니다)</label>'+
+    '<button class="btn pri" data-s="upd">🔄 샘플 최신 일정표로 업데이트 (병합·내 기록 유지)</button><button class="btn" data-s="sample">🧳 샘플(포르투갈·스페인 24일) 새 사본으로 추가</button></div><div class="row"><button class="btn" data-s="close">닫기</button></div>');
   m.onclick=function(e){
     var b=e.target.closest('[data-s]');if(!b)return;var s=b.dataset.s;
     if(s==='close')m.remove();
@@ -668,6 +726,7 @@ function shareModal(){
     else if(s==='link')shareLink().then(function(u){if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('링크를 복사했습니다 ('+u.length+'자)')},function(){prompt('링크를 복사하세요',u)});else prompt('링크를 복사하세요',u)}).catch(function(){toast('이 브라우저에서는 링크 공유를 지원하지 않습니다. 파일 내보내기를 사용하세요.')});
     else if(s==='native'){var t=trip(),f=new File([JSON.stringify(Object.assign(clone(t),{__type:'single'}),null,1)],'여행데이터.json',{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:t.title,text:t.title+' 여행 일정'}).catch(function(){});else{exportTrip();toast('이 기기는 공유창을 지원하지 않아 파일로 저장했습니다.')}}
+    else if(s==='upd'){m.remove();checkSampleUpdate(true)}
     else if(s==='sample'){if(window.SAMPLE_TRIP){var c=norm(clone(window.SAMPLE_TRIP));c.id=gid('t');S.trips.push(c);S.currentTripId=c.id;ui.day=0;save();render();m.remove();toast('샘플을 추가했습니다')}}
   };
   $('#imp',m).onchange=function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){importData(fr.result,$('#rep',m).checked?'replace':'add');m.remove()};fr.readAsText(f)};
@@ -779,8 +838,8 @@ document.addEventListener('toggle',function(e){var d=e.target;if(d.tagName==='DE
   grip.addEventListener('pointerup',function(e){if(!drag)return;drag=false;localStorage.setItem('tpMapH',Math.round(setH(e.clientY)))});
   window.addEventListener('resize',function(){if(map)map.invalidateSize()});
 })();
-load();initMap();render(true);readShareHash();
-window.__app={get S(){return S},render:render,reorderDays:reorderDays};
+load();initMap();render(true);readShareHash();setTimeout(checkSampleUpdate,400);
+window.__app={get S(){return S},render:render,reorderDays:reorderDays,checkSampleUpdate:checkSampleUpdate,mergeTrips:mergeTrips};
 })();
 </script>
 </body>
