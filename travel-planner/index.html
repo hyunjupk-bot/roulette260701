@@ -130,7 +130,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v5</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -240,7 +240,8 @@ function initMap(){
   map.on('baselayerchange',function(e){bases.forEach(function(b,i){if(b[1]===e.layer)bi=i});localStorage.setItem('tpBase',bi);auto=false});
   bases.forEach(function(b,i){b[1].on('tileerror',function(){
     if(!auto||i!==bi||++errN<6)return;errN=0;
-    var nx=(bi+1)%bases.length;if(nx===0){auto=false;return}
+    var nx=bi+1;
+    if(nx>=2){auto=false;toast('지도 바탕을 불러오지 못했습니다. 인터넷 연결이나 광고 차단·보안 프로그램을 확인하세요. (일정 입력은 그대로 쓸 수 있습니다)');return}
     map.removeLayer(bases[bi][1]);bi=nx;bases[bi][1].addTo(map);toast('지도 바탕을 불러오지 못해 「'+bases[bi][0]+'」로 바꿨습니다')})});
   layer=L.layerGroup().addTo(map);
   map.on('click',function(e){
