@@ -228,7 +228,20 @@ function initMap(){
     $('#map').appendChild(w);return;
   }
   map=L.map('map',{zoomControl:true}).setView([40.0,-3.7],5);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  // 지도 바탕: 파일(file://)로 열어도 막히지 않는 제공처를 기본으로 쓰고, 오류가 나면 다음 제공처로 자동 전환
+  var bases=[
+    ['CARTO 길거리',L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'})],
+    ['Esri 길거리',L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})],
+    ['OpenStreetMap',L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})]
+  ];
+  var bi=Math.max(0,Math.min(bases.length-1,parseInt(localStorage.getItem('tpBase'),10)||0)),errN=0,auto=true;
+  bases[bi][1].addTo(map);
+  var ctl={};bases.forEach(function(b){ctl[b[0]]=b[1]});L.control.layers(ctl,null,{position:'bottomleft'}).addTo(map);
+  map.on('baselayerchange',function(e){bases.forEach(function(b,i){if(b[1]===e.layer)bi=i});localStorage.setItem('tpBase',bi);auto=false});
+  bases.forEach(function(b,i){b[1].on('tileerror',function(){
+    if(!auto||i!==bi||++errN<6)return;errN=0;
+    var nx=(bi+1)%bases.length;if(nx===0){auto=false;return}
+    map.removeLayer(bases[bi][1]);bi=nx;bases[bi][1].addTo(map);toast('지도 바탕을 불러오지 못해 「'+bases[bi][0]+'」로 바꿨습니다')})});
   layer=L.layerGroup().addTo(map);
   map.on('click',function(e){
     if(!ui.clickAdd)return;
@@ -587,15 +600,18 @@ function dayForm(di){
   });
 }
 function searchPlaces(di){
-  var m=modal('<h2>장소 검색</h2><div class="row"><input id="q" placeholder="예: Sagrada Familia, 상조르즈 성" style="flex:1;padding:7px;border:1px solid #c9d1da;border-radius:6px"><button class="btn pri" id="go">검색</button></div><div id="res" class="sub" style="margin-top:8px">검색어를 입력하세요(OpenStreetMap 검색, 온라인 필요).</div><div class="row" style="margin-top:8px"><button class="btn" id="cl">닫기</button></div>');
+  var m=modal('<h2>장소 검색</h2><div class="row"><input id="q" placeholder="예: Sagrada Familia, 상조르즈 성" style="flex:1;padding:7px;border:1px solid #c9d1da;border-radius:6px"><button class="btn pri" id="go">검색</button></div><div id="res" class="sub" style="margin-top:8px">검색어를 입력하세요(온라인 필요).</div><div class="row" style="margin-top:8px"><button class="btn" id="cl">닫기</button></div>');
   var run=function(){
     var q=$('#q',m).value.trim();if(!q)return;$('#res',m).textContent='검색 중…';
-    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=ko&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){
+    var show=function(a){
       if(!a.length){$('#res',m).textContent='결과가 없습니다.';return}
-      $('#res',m).innerHTML=a.map(function(x,i){return '<div class="pl"><div class="sp"><b>'+esc(x.display_name.split(',')[0])+'</b><div class="sub">'+esc(x.display_name)+'</div></div><button class="btn pri" data-i="'+i+'">추가</button></div>'}).join('');
+      $('#res',m).innerHTML=a.map(function(x,i){return '<div class="pl"><div class="sp"><b>'+esc(x.name)+'</b><div class="sub">'+esc(x.desc)+'</div></div><button class="btn pri" data-i="'+i+'">추가</button></div>'}).join('');
       $('#res',m).onclick=function(e){var b=e.target.closest('button[data-i]');if(!b)return;var x=a[b.dataset.i];
-        trip().days[di].places.push(mkPlace({name:x.display_name.split(',')[0],lat:+(+x.lat).toFixed(6),lng:+(+x.lon).toFixed(6)}));save();render();map.setView([x.lat,x.lon],14);toast('추가했습니다. 수정에서 분류·시간·비용을 입력하세요');m.remove()};
-    }).catch(function(){$('#res',m).textContent='검색에 실패했습니다(오프라인이거나 서비스가 막혀 있음). 「직접 추가」나 지도 클릭 추가를 사용하세요.'});
+        trip().days[di].places.push(mkPlace({name:x.name,lat:+x.lat.toFixed(6),lng:+x.lng.toFixed(6)}));save();render();map.setView([x.lat,x.lng],14);toast('추가했습니다. 수정에서 분류·시간·비용을 입력하세요');m.remove()};
+    };
+    var viaPhoton=function(){return fetch('https://photon.komoot.io/api/?limit=6&q='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return (j.features||[]).map(function(f){var p=f.properties||{};return {name:p.name||p.street||q,desc:[p.street,p.city||p.county,p.state,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}})})};
+    var viaNom=function(){return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=ko&q='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){return a.map(function(x){return {name:x.display_name.split(',')[0],desc:x.display_name,lat:+x.lat,lng:+x.lon}})})};
+    viaPhoton().catch(viaNom).then(show).catch(function(){$('#res',m).textContent='검색에 실패했습니다(오프라인이거나 검색 서비스가 막혀 있음). 「직접 추가」나 지도 클릭 추가를 사용하세요.'});
   };
   $('#go',m).onclick=run;$('#q',m).onkeydown=function(e){if(e.key==='Enter')run()};$('#cl',m).onclick=function(){m.remove()};$('#q',m).focus();
 }
