@@ -219,7 +219,14 @@ function findPlace(id){var t=trip();for(var i=0;i<t.days.length;i++){var k=t.day
 
 /* ===== 지도 ===== */
 var map,layer,routeCache={},mapGen=0;
+var hasL=typeof L!=='undefined';
 function initMap(){
+  if(!hasL){
+    map={setView:function(){},getCenter:function(){return {lat:40,lng:-3.7}},invalidateSize:function(){},getContainer:function(){return document.body},fitBounds:function(){}};
+    var w=document.createElement('div');w.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#34465a;font-weight:600';
+    w.innerHTML='지도 라이브러리(lib 폴더)를 찾지 못했습니다.<br>일정 입력·예약·예산 등은 그대로 사용할 수 있습니다.<br>지도를 쓰려면 travel-planner 폴더 전체를 함께 두거나 <b>travel-planner.html</b>(단일 파일)을 여세요.';
+    $('#map').appendChild(w);return;
+  }
   map=L.map('map',{zoomControl:true}).setView([40.0,-3.7],5);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   layer=L.layerGroup().addTo(map);
@@ -233,7 +240,7 @@ function initMap(){
 }
 function pinIcon(n,col){return L.divIcon({className:'',html:'<div class="pin" style="background:'+col+'"><b>'+n+'</b></div>',iconSize:[26,26],iconAnchor:[13,26],popupAnchor:[0,-24]})}
 function renderMap(fit){
-  if(!map)return;layer.clearLayers();mapGen++;var gen=mapGen;
+  if(!map||!hasL)return;layer.clearLayers();mapGen++;var gen=mapGen;
   var t=trip(),idx=ui.day<0?t.days.map(function(_,i){return i}):[ui.day],all=[];
   idx.forEach(function(di){
     var d=t.days[di],col=DAYCOL[di%DAYCOL.length],prev=null;
@@ -494,7 +501,7 @@ function reorderDays(from,to){
   save();render(false);
 }
 function initSort(){
-  if(ui.tab!=='plan')return;
+  if(ui.tab!=='plan'||typeof Sortable==='undefined')return;
   var ch=$('#dchips');
   if(ch)Sortable.create(ch,{draggable:'.dchip',animation:150,delay:200,delayOnTouchOnly:true,ghostClass:'sortable-ghost',onEnd:function(e){if(e.oldDraggableIndex!==e.newDraggableIndex)reorderDays(e.oldDraggableIndex,e.newDraggableIndex)}});
   document.querySelectorAll('.places').forEach(function(el){
