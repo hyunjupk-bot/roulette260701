@@ -791,7 +791,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v5</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v6</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -1149,20 +1149,23 @@ function initMap(){
   }
   map=L.map('map',{zoomControl:true}).setView([40.0,-3.7],5);
   // 지도 바탕: 파일(file://)로 열어도 막히지 않는 제공처를 기본으로 쓰고, 오류가 나면 다음 제공처로 자동 전환
+  var esri=function(n){return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+n+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})};
   var bases=[
-    ['CARTO 길거리',L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'})],
-    ['Esri 길거리',L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'})],
-    ['OpenStreetMap',L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})]
+    ['Esri 길거리',esri('World_Street_Map')],
+    ['Esri 지형',esri('World_Topo_Map')],
+    ['Esri 위성',esri('World_Imagery')],
+    ['OpenTopoMap',L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{subdomains:'abc',maxZoom:17,attribution:'© OpenStreetMap, SRTM | © OpenTopoMap'})],
+    ['OpenStreetMap(웹주소로 배포 시)',L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})]
   ];
-  var bi=Math.max(0,Math.min(bases.length-1,parseInt(localStorage.getItem('tpBase'),10)||0)),errN=0,auto=true;
+  var FB=3; // 자동 전환 대상: Esri 길거리 → OpenTopoMap
+  var bi=Math.max(0,Math.min(bases.length-1,parseInt(localStorage.getItem('tpBase2'),10)||0)),errN=0,auto=true;
   bases[bi][1].addTo(map);
   var ctl={};bases.forEach(function(b){ctl[b[0]]=b[1]});L.control.layers(ctl,null,{position:'bottomleft'}).addTo(map);
-  map.on('baselayerchange',function(e){bases.forEach(function(b,i){if(b[1]===e.layer)bi=i});localStorage.setItem('tpBase',bi);auto=false});
+  map.on('baselayerchange',function(e){bases.forEach(function(b,i){if(b[1]===e.layer)bi=i});localStorage.setItem('tpBase2',bi);auto=false});
   bases.forEach(function(b,i){b[1].on('tileerror',function(){
     if(!auto||i!==bi||++errN<6)return;errN=0;
-    var nx=bi+1;
-    if(nx>=2){auto=false;toast('지도 바탕을 불러오지 못했습니다. 인터넷 연결이나 광고 차단·보안 프로그램을 확인하세요. (일정 입력은 그대로 쓸 수 있습니다)');return}
-    map.removeLayer(bases[bi][1]);bi=nx;bases[bi][1].addTo(map);toast('지도 바탕을 불러오지 못해 「'+bases[bi][0]+'」로 바꿨습니다')})});
+    if(bi===FB){auto=false;toast('지도 바탕을 불러오지 못했습니다. 인터넷 연결이나 광고 차단·보안 프로그램을 확인하세요. (일정 입력은 그대로 쓸 수 있습니다)');return}
+    map.removeLayer(bases[bi][1]);bi=FB;bases[bi][1].addTo(map);toast('지도 바탕을 불러오지 못해 「'+bases[bi][0]+'」로 바꿨습니다')})});
   layer=L.layerGroup().addTo(map);
   map.on('click',function(e){
     if(!ui.clickAdd)return;
