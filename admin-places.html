@@ -102,7 +102,7 @@
   <div class="msg err hide" id="noteWarn">DB에 <b>비고</b> 열이 아직 없어 비고는 저장되지 않습니다. Supabase SQL Editor에서 <code>alter table places add column if not exists note text;</code> 를 실행한 뒤 이 화면을 새로고침해 주세요.</div>
   <section class="card">
     <h2>① 엑셀로 한꺼번에 등록</h2>
-    <p class="d">경로당 시트와 캠핑장 시트가 나뉜 엑셀을 올리면 됩니다. 열 이름은 구분, 이름, 마을, 주소, 담당자, 연락처 등을 자동으로 알아봅니다. 같은 구분·이름이면 정보를 덮어씁니다.</p>
+    <p class="d">경로당·캠핑장(·단체·개인) 시트가 나뉜 엑셀을 올리면 됩니다. 단체·개인은 연락처와 주소가 꼭 있어야 합니다. 열 이름은 구분, 이름, 마을, 주소, 담당자, 연락처 등을 자동으로 알아봅니다. 같은 구분·이름이면 정보를 덮어씁니다.</p>
     <label class="drop" id="drop" for="file">
       <b>📄 엑셀 파일을 끌어다 놓거나 눌러서 선택</b>
       <small>.xlsx · .xls · .csv</small>
@@ -130,15 +130,33 @@
     <div class="msg hide" id="result"></div>
   </section>
 
+  <section class="card" id="addCard">
+    <h2>주문자 추가 (단체 · 개인)</h2>
+    <p class="d">경로당·캠핑장 외에 <b>단체나 개인</b>도 주문을 받을 수 있습니다. 한 번 등록하면 저장되고, 등록과 동시에 그분만의 <b>전용 주문 링크</b>가 만들어집니다. 이름·연락처·배달 주소는 꼭 필요합니다.</p>
+    <div class="tools" id="addType"><button type="button" data-t="단체" class="on">단체</button><button type="button" data-t="개인">개인</button></div>
+    <div class="editf" style="margin-top:6px">
+      <div class="wide"><label>이름 (필수) · 같은 이름이 있으면 "홍길동 (○○마을)"처럼 구분</label><input id="aName" type="text" maxlength="60"></div>
+      <div><label>연락처 (필수)</label><input id="aPhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div>
+      <div><label>담당자 (선택)</label><input id="aContact" type="text" maxlength="60"></div>
+      <div class="wide"><label>배달 주소 (필수)</label><input id="aAddr" type="text" maxlength="200" placeholder="예) 경주시 산내면 ○○리 123"></div>
+      <div class="wide"><label>비고 (선택)</label><input id="aNote" type="text" maxlength="200"></div>
+      <div class="em" id="aErr" style="display:none"></div>
+      <div class="bt"><button class="ok" id="aSave" type="button">등록하기</button></div>
+    </div>
+    <div class="msg hide" id="aResult"></div>
+  </section>
+
   <section class="card">
     <h2>등록된 장소</h2>
-    <p class="d">경로당·캠핑장마다 <b>전용 주문 링크</b>가 있습니다. 링크를 복사하거나 공유해서 카카오톡으로 보내면, 받은 분이 누르는 즉시 그 장소의 주문서가 열립니다. 링크가 새어 나갔다면 <b>재발급</b>으로 이전 링크를 무효로 만들 수 있습니다.</p>
+    <p class="d">경로당·캠핑장·단체·개인마다 <b>전용 주문 링크</b>가 있습니다. 링크를 복사하거나 공유해서 카카오톡으로 보내면, 받은 분이 누르는 즉시 그 장소의 주문서가 열립니다. 링크가 새어 나갔다면 <b>재발급</b>으로 이전 링크를 무효로 만들 수 있습니다.</p>
     <div class="chips" id="counts"></div>
     <input class="search" id="q" type="search" placeholder="이름·마을·담당자 검색">
     <div class="tools" id="tools">
       <button data-t="all" class="on">전체</button>
       <button data-t="경로당">경로당</button>
       <button data-t="캠핑장">캠핑장</button>
+      <button data-t="단체">단체</button>
+      <button data-t="개인">개인</button>
       <button data-t="nophone">연락처 없음</button>
       <button data-t="off">사용 중지</button>
     </div>
@@ -231,8 +249,8 @@ function parsePhone(raw){
   if (!nums.length) return {phone:null, warn: none ? '연락처 없음' : '연락처 형식을 알 수 없음'};
   return {phone: fmtPhone(nums[0]), warn: nums.length>1 ? '번호가 여러 개: 첫 번째만 사용' : ''};
 }
-function typeOfSheet(v){ const t=cleanText(v); if(t.includes('경로')) return '경로당'; if(t.includes('캠핑')) return '캠핑장'; return null; }
-function typeOfCell(v){ const t=cleanText(v).replace(/\s/g,''); if(/^(경로당|경로)$/.test(t)) return '경로당'; if(/^(캠핑장|캠핑|야영장)$/.test(t)) return '캠핑장'; return null; }
+function typeOfSheet(v){ const t=cleanText(v); if(t.includes('경로')) return '경로당'; if(t.includes('캠핑')) return '캠핑장'; if(t.includes('단체')) return '단체'; if(t.includes('개인')) return '개인'; return null; }
+function typeOfCell(v){ const t=cleanText(v).replace(/\s/g,''); if(/^(경로당|경로)$/.test(t)) return '경로당'; if(/^(캠핑장|캠핑|야영장)$/.test(t)) return '캠핑장'; if(t==='단체') return '단체'; if(t==='개인') return '개인'; return null; }
 
 /* ---------- 엑셀 읽기 ---------- */
 function parseWorkbook(wb){
@@ -244,7 +262,7 @@ function parseWorkbook(wb){
     if (!h){ problems.push(`시트 "${sn}": 이름(장소명) 열을 찾지 못해 건너뜀`); return; }
     const sheetType = typeOfSheet(sn);
     const hasTypeCol = h.m.type!=null && rows.slice(h.i+1).some(r=>typeOfCell(r[h.m.type]));
-    if (!sheetType && !hasTypeCol){ problems.push(`시트 "${sn}"는 구분을 알 수 없어 건너뜀 (시트 이름에 경로당/캠핑장이 있거나 구분 열이 필요)`); return; }
+    if (!sheetType && !hasTypeCol){ problems.push(`시트 "${sn}"는 구분을 알 수 없어 건너뜀 (시트 이름에 경로당/캠핑장/단체/개인이 있거나 구분 열이 필요)`); return; }
     let n=0;
     for (let i=h.i+1;i<rows.length;i++){
       const r = rows[i]; if (!r || r.every(c=>cleanText(c)==='')) continue;
@@ -261,7 +279,8 @@ function parseWorkbook(wb){
       rec.village = village || null; rec.address = addr || null;
       rec.contact_name = cleanText(g('contact')) || null;
       const p = parsePhone(g('phone')); rec.phone = p.phone; if (p.warn) rec.notes.push(p.warn);
-      if (!rec.type) rec.errors.push('구분(경로당/캠핑장)을 알 수 없음');
+      if (!rec.type) rec.errors.push('구분(경로당/캠핑장/단체/개인)을 알 수 없음');
+      if ((rec.type==='단체'||rec.type==='개인') && name){ if(!rec.phone) rec.errors.push('단체·개인은 연락처가 꼭 필요함'); if(!rec.address) rec.errors.push('단체·개인은 배달 주소가 꼭 필요함'); }
       if (!name) rec.errors.push('이름이 비어 있음');
       out.push(rec); n++;
     }
@@ -309,7 +328,7 @@ function showPreview(fileName, res){
   $('fileInfo').textContent = `${fileName} · 읽은 행 ${res.recs.length}개`;
   const chips = $('chips'); chips.innerHTML='';
   const add = (t,c)=>chips.appendChild(el('span',{className:'chip '+(c||'')},t));
-  add(`경로당 ${cnt('경로당')}곳`,'ok'); add(`캠핑장 ${cnt('캠핑장')}곳`,'ok');
+  add(`경로당 ${cnt('경로당')}곳`,'ok'); add(`캠핑장 ${cnt('캠핑장')}곳`,'ok'); if(cnt('단체')) add(`단체 ${cnt('단체')}곳`,'ok'); if(cnt('개인')) add(`개인 ${cnt('개인')}명`,'ok');
   add(`신규 ${ok.filter(r=>r.mode==='new').length}`); add(`덮어쓰기 ${ok.filter(r=>r.mode==='upd').length}`);
   const errN = res.recs.filter(r=>r.errors.length).length, skipN = res.recs.filter(r=>r.skip).length;
   const warnN = ok.filter(r=>r.notes.length).length;
@@ -366,7 +385,7 @@ $('cancel').onclick = ()=>{ parsed=null; $('previewCard').classList.add('hide');
 /* ---------- 등록 ---------- */
 $('go').onclick = async () => {
   const ok = parsed.recs.filter(r=>!r.errors.length && !r.skip);
-  const seq = {경로당:0, 캠핑장:0};
+  const seq = {경로당:0, 캠핑장:0, 단체:0, 개인:0};
   const payload = ok.map(r => { const o = {type:r.type, name:r.name, village:r.village, address:r.address, contact_name:r.contact_name, phone:r.phone, sort_order:++seq[r.type]}; if (noteCol) o.note = r.note; return o; });
   $('go').disabled = true; $('cancel').disabled = true;
   $('barWrap').classList.remove('hide'); $('bar').style.width='0';
@@ -389,7 +408,7 @@ $('tpl').onclick = () => {
   const head = ['이름','마을','주소','담당자','연락처','비고'];
   const ex = ['(예시) 삭제 후 입력','○○리','산내면 ○○로 1','홍길동','010-0000-0000','주말만 운영 등'];
   const wb = XLSX.utils.book_new();
-  ['경로당','캠핑장'].forEach(n=>{
+  ['경로당','캠핑장','단체','개인'].forEach(n=>{
     const ws = XLSX.utils.aoa_to_sheet([head,ex]);
     ws['!cols'] = [{wch:22},{wch:12},{wch:28},{wch:12},{wch:16},{wch:24}];
     XLSX.utils.book_append_sheet(wb, ws, n);
@@ -455,6 +474,7 @@ function editForm(p){
     if (rawPhone && !UI.phoneOk(rawPhone)) { em.textContent = '연락처 형식이 올바르지 않습니다. 예) 054-751-1234, 010-1234-5678'; em.style.display='block'; return; }
     payload.phone = rawPhone ? UI.fmtPhone(rawPhone) : null;
     ['contact_name','village','address'].forEach(k => payload[k] = inputs[k].value.trim() || null);
+    if ((p.type==='단체'||p.type==='개인') && (!payload.phone || !payload.address)) { em.textContent = '단체·개인은 연락처와 배달 주소를 비울 수 없습니다.'; em.style.display='block'; return; }
     if (noteCol) payload.note = inputs.note.value.trim() || null;
     em.style.display='none'; ok.disabled = true;
     const { error } = await sb.from('places').update(payload).eq('id', p.id);
@@ -513,6 +533,9 @@ function renderList(){
   const c = $('counts'); c.innerHTML='';
   c.appendChild(el('span',{className:'chip ok'},`경로당 ${act.filter(p=>p.type==='경로당').length}곳`));
   c.appendChild(el('span',{className:'chip ok'},`캠핑장 ${act.filter(p=>p.type==='캠핑장').length}곳`));
+  const nGrp = act.filter(p=>p.type==='단체').length, nInd = act.filter(p=>p.type==='개인').length;
+  if (nGrp) c.appendChild(el('span',{className:'chip ok'},`단체 ${nGrp}곳`));
+  if (nInd) c.appendChild(el('span',{className:'chip ok'},`개인 ${nInd}명`));
   const noPhone = act.filter(p=>!p.phone).length;
   if (noPhone) c.appendChild(el('span',{className:'chip warn'},`연락처 없음 ${noPhone}곳 (전용 링크로만 직접 주문 가능)`));
   const k = $('q').value.trim();
@@ -524,6 +547,7 @@ function renderList(){
     const d = el('div',{className:'pl'+(p.active?'':' off')});
     const info = el('div',{className:'inf'}); info.appendChild(el('b',null,p.name));
     info.appendChild(el('small',null,[p.type,p.village,p.contact_name,p.phone].filter(Boolean).join(' · ')));
+    if ((p.type==='단체'||p.type==='개인') && p.address) info.appendChild(el('small',null,'배달 주소: '+p.address));
     if (p.note) info.appendChild(el('small',null,'비고: '+p.note));
     const b = el('button',{className:'sw',type:'button'},p.active?'사용 중지':'다시 사용');
     b.onclick = async()=>{ b.disabled=true; const {error}=await sb.from('places').update({active:!p.active}).eq('id',p.id); if(error){alert('변경하지 못했습니다: '+error.message);} await loadPlaces(); };
@@ -553,6 +577,35 @@ document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tools button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on'); filterT=b.dataset.t; renderList();
 });
+
+/* ---------- 주문자 추가 (단체·개인) ---------- */
+let addType = '단체';
+document.querySelectorAll('#addType button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#addType button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); addType = b.dataset.t;
+});
+$('aSave').onclick = async () => {
+  const err = t => { const e=$('aErr'); e.textContent=t||''; e.style.display=t?'block':'none'; };
+  const name=$('aName').value.trim(), tel=$('aPhone').value.trim(), addr=$('aAddr').value.trim();
+  $('aResult').className='msg hide';
+  if (!name) return err('이름을 입력해 주세요.');
+  if (!UI.phoneOk(tel)) return err('연락처 형식이 올바르지 않습니다. 예) 010-1234-5678');
+  if (!addr) return err('배달 주소를 입력해 주세요.');
+  const same = places.filter(p => p.name.replace(/\s+/g,'') === name.replace(/\s+/g,''));
+  if (same.length && !confirm(`'${name}' 이름이 이미 ${same.length}건 등록되어 있습니다.\n다른 사람이면 "${name} (마을이름)"처럼 구분해서 등록하세요.\n그래도 새로 등록할까요?`)) return;
+  err(''); $('aSave').disabled = true;
+  const row = { type:addType, name, phone:UI.fmtPhone(tel), address:addr, contact_name:$('aContact').value.trim()||null, active:true };
+  const note = $('aNote').value.trim(); if (noteCol && note) row.note = note;
+  const sel = 'id,type,name,order_token' ;
+  const { data, error } = await sb.from('places').insert(row).select(tokenCol ? sel : 'id,type,name').single();
+  $('aSave').disabled = false;
+  if (error) return err('등록하지 못했습니다: ' + error.message);
+  ['aName','aPhone','aContact','aAddr','aNote'].forEach(i => $(i).value='');
+  const r = $('aResult'); r.className='msg ok'; r.textContent = `${data.name} (${data.type}) 등록 완료 · 저장되었습니다. 아래 '등록된 장소'에서 전용 주문 링크를 복사·공유하세요.`;
+  toast(`${data.name} 등록 완료`);
+  await loadPlaces();
+  filterT = addType; document.querySelectorAll('#tools button').forEach(x=>x.classList.toggle('on', x.dataset.t===filterT)); $('q').value = data.name; renderList();
+};
 
 await loadSettings();
 await loadPlaces();

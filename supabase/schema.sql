@@ -47,7 +47,7 @@ insert into settings(key, value) values ('unit_price', '5000')
 ------------------------------------------------------------------
 create table if not exists places (
   id           uuid primary key default gen_random_uuid(),
-  type         text not null check (type in ('경로당','캠핑장')),
+  type         text not null check (type in ('경로당','캠핑장','단체','개인')),
   name         text not null,
   village      text,                 -- 마을/지역 (배달 순서 묶음용)
   address      text,
@@ -62,6 +62,15 @@ create table if not exists places (
 
 -- 이미 만들어진 DB 를 위한 보완 (여러 번 실행해도 안전)
 alter table places add column if not exists note text;
+
+-- 주문자 구분에 '단체', '개인' 추가 + 단체·개인은 이름·연락처·배달 주소가 반드시 있어야 함
+alter table places drop constraint if exists places_type_check;
+alter table places add constraint places_type_check check (type in ('경로당','캠핑장','단체','개인'));
+alter table places drop constraint if exists places_group_info_check;
+alter table places add constraint places_group_info_check check (
+  type in ('경로당','캠핑장')
+  or (nullif(btrim(name),'') is not null and nullif(btrim(phone),'') is not null and nullif(btrim(address),'') is not null)
+);
 
 -- 전화번호는 숫자만 비교
 create or replace function digits(t text) returns text
@@ -330,7 +339,8 @@ drop function if exists public_places();
 create or replace function public_places()
 returns table(id uuid, type text, name text, has_phone boolean)
 language sql stable security definer set search_path = public as $$
-  select id, type, name, digits(phone) <> '' from places where active order by type, sort_order, name;
+  -- 단체·개인은 공개 목록에 나오지 않음(개인정보): 각자 전용 링크로만 주문
+  select id, type, name, digits(phone) <> '' from places where active and type in ('경로당','캠핑장') order by type, sort_order, name;
 $$;
 
 -- 화면에 필요한 공개 설정(단가, 관리자 연락처)
@@ -470,6 +480,45 @@ begin
   return query select * from _orders_of(p_place);
 end $$;
 
+-- (내부용) 장소의 가장 최근 주문 (반려는 제외): 주문서 자동 채우기에 사용
+create or replace function _last_order(p_place uuid)
+returns table(qty int, mode text, repeat_dow int, repeat_cycle text, memo text, last_delivery date, ordered_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select o.qty, o.mode, o.repeat_dow::int, o.repeat_cycle, o.memo,
+         case when o.mode = 'once' then o.delivery_date
+              else (select max(d.delivery_date) from deliveries d where d.order_id = o.id and d.status <> '취소') end,
+         o.created_at
+  from orders o
+  where o.place_id = p_place and o.status in ('접수대기','확정','종료')
+  order by o.created_at desc limit 1;
+$$;
+
+-- 지난 주문 확인 (전용 링크)
+create or replace function last_order_by_token(p_token text)
+returns table(qty int, mode text, repeat_dow int, repeat_cycle text, memo text, last_delivery date, ordered_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+declare pid uuid;
+begin
+  select id into pid from places where order_token = p_token and active;
+  if pid is null then raise exception '이 링크는 더 이상 사용할 수 없습니다'; end if;
+  return query select * from _last_order(pid);
+end $$;
+
+-- 지난 주문 확인 (일반 주소): 장소 + 연락처가 맞을 때만
+create or replace function last_order(p_place uuid, p_phone text)
+returns table(qty int, mode text, repeat_dow int, repeat_cycle text, memo text, last_delivery date, ordered_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not _phone_order_enabled() then
+    raise exception '이 주소에서는 조회할 수 없습니다. 카카오톡으로 받은 주문 링크로 접속해 주세요.';
+  end if;
+  if not exists (select 1 from places where id = p_place and active
+                 and digits(phone) <> '' and digits(phone) = digits(p_phone)) then
+    raise exception '등록된 연락처와 일치하지 않습니다';
+  end if;
+  return query select * from _last_order(p_place);
+end $$;
+
 -- 내 주문 확인 (전용 링크)
 create or replace function lookup_orders_by_token(p_token text)
 returns table(order_id uuid, created_at timestamptz, qty int, mode text,
@@ -533,6 +582,8 @@ grant execute on function public_info()                            to anon, auth
 grant execute on function place_by_token(text)                     to anon, authenticated;
 grant execute on function submit_order_by_token(text,int,text,date,int,text,date,text,text) to anon, authenticated;
 grant execute on function lookup_orders_by_token(text)             to anon, authenticated;
+grant execute on function last_order_by_token(text)                to anon, authenticated;
+grant execute on function last_order(uuid,text)                    to anon, authenticated;
 grant execute on function regenerate_order_token(uuid)             to authenticated;
 grant execute on function submit_order(uuid,text,int,text,date,int,text,date,text) to anon, authenticated;
 grant execute on function lookup_orders(uuid,text)                 to anon, authenticated;
