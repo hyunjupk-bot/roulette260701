@@ -697,6 +697,9 @@ main{flex:1;display:flex;min-height:0;position:relative}
 /* 일자 칩 */
 .stick{position:sticky;top:0;z-index:3;background:linear-gradient(var(--sand) 85%,rgba(244,239,231,0));padding:10px 0 8px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chips::-webkit-scrollbar{height:8px}.chips::-webkit-scrollbar-thumb{background:#c9bfae;border-radius:8px}.chips::-webkit-scrollbar-track{background:rgba(0,0,0,.05);border-radius:8px}
+.chipwrap{display:flex;align-items:center;gap:4px}.chipwrap .chips{flex:1;min-width:0;scroll-behavior:smooth}
+.chipnav{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:12px;line-height:1;padding:0}.chipnav:hover{border-color:var(--coral);color:var(--coral)}
 .chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;transition:.15s;user-select:none}
 .chip:hover{border-color:var(--coral)}.chip.on{background:var(--coral);color:#fff;border-color:var(--coral);box-shadow:0 3px 10px rgba(242,107,77,.4)}
 .chip.add{border-style:dashed;color:var(--coral)}
@@ -791,7 +794,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v7</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v8</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -1332,9 +1335,9 @@ function mkPlace(o){return Object.assign({id:gid('p'),name:'',cat:'sight',lat:0,
 
 /* ===== 일정 탭 ===== */
 function viewPlan(t){
-  var h='<div class="stick"><div class="chips" id="dchips"><span class="chip'+(ui.day<0?' on':'')+'" data-a="day" data-i="-1">전체</span>';
+  var h='<div class="stick"><div class="chipwrap"><button class="chipnav" data-a="chipL" title="왼쪽으로">◀</button><div class="chips" id="dchips"><span class="chip'+(ui.day<0?' on':'')+'" data-a="day" data-i="-1">전체</span>';
   t.days.forEach(function(d,i){h+='<span class="chip dchip'+(ui.day===i?' on':'')+'" data-a="day" data-i="'+i+'" title="'+esc(d.title)+' (끌어서 순서 변경)">'+dlabel(t,i)+'</span>'});
-  h+='<span class="chip add" data-a="addDay">＋ 일자</span></div>';
+  h+='<span class="chip add" data-a="addDay">＋ 일자</span></div><button class="chipnav" data-a="chipR" title="오른쪽으로">▶</button></div>';
   h+='<div class="row" style="margin-top:6px"><select id="flt" class="sel">'+[['all','전체 보기'],['imp','⭐ 중요'],['mass','⛪ 미사·성당'],['food','🍽 식당'],['sight','📸 관광·투어'],['opt','선택 항목']].map(function(o){return '<option value="'+o[0]+'"'+(ui.filter===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><span class="sub">⋮⋮ 끌어서 순서·일자 이동 · 핀도 끌어서 보정</span></div></div>';
   (ui.day<0?t.days.map(function(_,i){return i}):[ui.day]).forEach(function(i){
     if(ui.day<0)h+='<div class="dsep">'+dlabel(t,i)+'</div>';
@@ -1498,6 +1501,12 @@ function reorderDays(from,to){
 function initSort(){
   if(ui.tab!=='plan'||typeof Sortable==='undefined')return;
   var ch=$('#dchips');
+  if(ch&&!ch._w){ch._w=1;
+    ch.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ch.style.scrollBehavior='auto';ch.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+    ch.addEventListener('scroll',function(){ui.chipX=ch.scrollLeft})}
+  if(ch){ch.style.scrollBehavior='auto';ch.scrollLeft=ui.chipX||0;var on=ch.querySelector('.chip.on');
+    if(on){var l=on.offsetLeft-ch.offsetLeft,r=l+on.offsetWidth;if(l<ch.scrollLeft)ch.scrollLeft=l-8;else if(r>ch.scrollLeft+ch.clientWidth)ch.scrollLeft=r-ch.clientWidth+8}
+    ch.style.scrollBehavior=''}
   if(ch)Sortable.create(ch,{draggable:'.dchip',animation:150,delay:200,delayOnTouchOnly:true,ghostClass:'sortable-ghost',onEnd:function(e){if(e.oldDraggableIndex!==e.newDraggableIndex)reorderDays(e.oldDraggableIndex,e.newDraggableIndex)}});
   document.querySelectorAll('.places').forEach(function(el){
     Sortable.create(el,{group:'pl',draggable:'.pl',handle:'.hd',animation:150,ghostClass:'sortable-ghost',disabled:ui.filter!=='all',onEnd:function(e){
@@ -1749,6 +1758,7 @@ document.addEventListener('click',function(e){
   if(el.tagName==='INPUT')return; // 체크박스·입력은 change에서 처리
   switch(a){
     case 'day':ui.day=i;render();break;
+    case 'chipL':case 'chipR':var cc=$('#dchips');if(cc)cc.scrollBy({left:(a==='chipL'?-1:1)*Math.max(200,cc.clientWidth*0.7),behavior:'smooth'});break;
     case 'goDay':ui.tab='plan';ui.day=i;render();break;
     case 'addDay':var last=t.days[t.days.length-1];t.days.push({date:last.date?addDays(last.date,1):'',title:'',move:{mode:'walk',time:'',note:''},hotel:last.hotel?Object.assign({},last.hotel):null,places:[],refs:[]});ui.day=t.days.length-1;save();render();break;
     case 'delDay':if(t.days.length<2)return toast('마지막 일자는 삭제할 수 없습니다');if(confirm(dlabel(t,i)+' 일정을 삭제할까요? (장소 '+t.days[i].places.length+'곳 포함)')){t.days.splice(i,1);t.reservations.forEach(function(r){if(r.dayIdx>i)r.dayIdx--;else if(r.dayIdx===i)r.dayIdx=Math.max(0,i-1);if(r.endDayIdx!=null){if(r.endDayIdx>i)r.endDayIdx--;else if(r.endDayIdx===i)r.endDayIdx=null}});ui.day=Math.min(ui.day,t.days.length-1);save();render()}break;
