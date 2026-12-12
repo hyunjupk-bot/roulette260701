@@ -450,11 +450,17 @@ const idbPut=(s,k,v)=>idb(s,'readwrite',o=>o.put(v,k));
 const idbDel=(s,k)=>idb(s,'readwrite',o=>o.delete(k));
 
 /* ---------- 라이브러리 ---------- */
-let tracks=[],root=null;
+let tracks=[],root=null,libLocked=false;
+async function writeLibFile(name,list){const fh=await root.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(JSON.stringify({version:1,tracks:list},null,1));await w.close()}
+async function readLibFile(name){try{const f=await(await root.getFileHandle(name)).getFile();return{ok:true,tracks:JSON.parse(await f.text()).tracks||[]}}catch(e){return{ok:false,missing:e.name==='NotFoundError'}}}
+function readCache(name){try{const c=JSON.parse(localStorage.getItem('drum.cache')||'null');return c&&c.name===name&&Array.isArray(c.tracks)?c.tracks:[]}catch{return[]}}
 const byId=id=>tracks.find(t=>t.id===id);
 async function saveLib(){
   try{
-    if(root){const fh=await root.getFileHandle('drumlib.json',{create:true});const w=await fh.createWritable();await w.write(JSON.stringify({version:1,tracks},null,1));await w.close()}
+    if(root){
+      if(libLocked){toast('목록 파일을 읽지 못해 저장하지 않았습니다. 폴더 접근을 다시 허용해 주세요');return}
+      try{localStorage.setItem('drum.cache',JSON.stringify({name:root.name,tracks}))}catch{}
+      await writeLibFile('drumlib.json',tracks)}
     else localStorage.setItem('drum.tracks',JSON.stringify(tracks));
   }catch(e){toast('라이브러리 저장 실패: '+e.message)}
   if(typeof rcSendLib==='function')rcSendLib();
@@ -509,9 +515,19 @@ async function scanRoot(){
   return added;
 }
 async function loadFolder(){
-  let lib=[];
-  try{const f=await(await root.getFileHandle('drumlib.json')).getFile();lib=JSON.parse(await f.text()).tracks||[]}catch{}
-  tracks=lib;const n=await scanRoot();if(n||!lib.length)await saveLib();
+  let lib=[];libLocked=false;
+  const r=await readLibFile('drumlib.json');
+  if(r.ok)lib=r.tracks;
+  else{
+    const b=await readLibFile('drumlib.bak.json');
+    if(b.ok){lib=b.tracks;toast('곡 목록을 백업 파일에서 복구했습니다')}
+    else if(r.missing){lib=readCache(root.name)}
+    else libLocked=true; /* 읽기 오류: 기존 목록 파일을 덮어쓰지 않는다 */
+  }
+  tracks=lib;
+  let n=0;try{n=await scanRoot()}catch{}
+  if(!libLocked&&(n||!r.ok))await saveLib();
+  if(!libLocked&&r.ok&&lib.length){try{await writeLibFile('drumlib.bak.json',lib)}catch{}}
   $('#permBanner').style.display='none';
   $('#folderState').innerHTML='📁 <b>'+esc(root.name)+'</b> 연결됨 · 곡 '+tracks.length+'개';
   restoreState();renderAll();
@@ -609,7 +625,9 @@ $('#qClear').onclick=()=>{queue=[];qi=-1;renderQueue()};
 /* ---------- 재생 ---------- */
 async function playTrack(t){
   if(!t)return;initAudio();stopCount();
-  let f;try{f=await getFile(t)}catch(e){toast('파일을 열 수 없습니다: '+t.title+' (폴더 연결을 확인하세요)');return}
+  let f;try{f=await getFile(t)}catch(e){
+    if(root&&e&&e.name==='NotAllowedError'||(root&&(await root.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'))){try{if(await root.requestPermission({mode:'readwrite'})==='granted'){await loadFolder();const t2=byId(t.id);if(t2)return playTrack?playTrack(t2):undefined}}catch{}}
+    toast('파일을 열 수 없습니다: '+t.title+' (폴더 연결을 확인하세요)');return}
   if(objUrl)URL.revokeObjectURL(objUrl);
   objUrl=URL.createObjectURL(f);au.src=objUrl;cur=t;
   $('#npTitle').textContent=$('#mTitle').textContent=t.title;$('#npSub').textContent=$('#mSub').textContent=[t.singer,t.player,catLabel(t.category)].filter(Boolean).join(' · ');
@@ -1037,11 +1055,13 @@ $('#btnPerm').onclick=async()=>{
 };
 (async function boot(){
   buildDots();syncMetBtn();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
   try{
     const h=await idbGet('kv','root');
     if(h){root=h;
       if(await h.queryPermission({mode:'readwrite'})==='granted'){await loadFolder();return}
-      $('#permBanner').style.display='flex';$('#folderState').textContent='📁 '+h.name+' · 접근 허용 필요';renderAll();return;
+      tracks=readCache(h.name);
+      $('#permBanner').style.display='flex';$('#folderState').textContent='📁 '+h.name+' · 접근 허용 필요 (곡 '+tracks.length+'개는 안전하게 보관 중)';restoreState();renderAll();return;
     }
   }catch{}
   loadLocal();
