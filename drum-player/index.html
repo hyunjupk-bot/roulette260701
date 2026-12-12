@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>드럼 반주기</title>
+<meta name="theme-color" content="#14161c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#14161c;--panel:#1d2029;--panel2:#252936;--line:#2f3445;--tx:#eceef5;--mut:#9aa1b5;--ac:#ff7a1a;--ac2:#ffb347;--ok:#3ddc97;--red:#ff4d5e}
 *{box-sizing:border-box}
@@ -235,6 +241,7 @@ body.isrec .bdg.rec{display:block}
   <h1>드럼 반주기 <small>Drum Backing Player</small></h1>
   <span class="sp"></span>
   <span id="folderState">폴더 미연결 · 이 브라우저에 임시 저장</span>
+  <button id="btnInstall" class="pri" style="display:none" title="이 컴퓨터에 앱으로 설치">⬇ 앱 설치</button>
   <button id="btnFolder">📁 음원 폴더 연결</button>
   <button id="btnAdd" class="pri">＋ 음원 등록</button>
   <button id="btnGroup" title="가수별/연주자별 폴더를 모든 곡에 대해 생성">🗂 가수·연주자 폴더 정리</button>
@@ -880,6 +887,14 @@ function drawEq(){
   for(let i=0;i<160;i++){const y=yOf(Math.max(-12,Math.min(12,eqMag[i])));i?g.lineTo(xOf(EQ_PTS[i]),y):g.moveTo(xOf(EQ_PTS[i]),y)}
   g.stroke();g.shadowBlur=0;
 }
+
+/* ---------- PWA: 앱 설치 · 오프라인 ---------- */
+let installEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('#btnInstall').style.display=''});
+window.addEventListener('appinstalled',()=>{installEv=null;$('#btnInstall').style.display='none';toast('앱이 설치되었습니다')});
+$('#btnInstall').onclick=async()=>{if(!installEv)return;installEv.prompt();await installEv.userChoice;installEv=null;$('#btnInstall').style.display='none'};
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)$('#btnInstall').style.display='none';
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- 폴더 · 부팅 ---------- */
 $('#btnFolder').onclick=connectFolder;
