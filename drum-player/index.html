@@ -24,7 +24,7 @@ header h1 small{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
 header .sp{flex:1}
 #folderState{font-size:12px;color:var(--mut)}
 #folderState b{color:var(--ok)}
-main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(430px,1.15fr);gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
+main{padding-bottom:180px!important;display:grid;grid-template-columns:minmax(340px,1fr) minmax(430px,1.15fr);gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
 @media(max-width:980px){main{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
 .card h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -87,9 +87,108 @@ dialog h3{margin:0 0 12px}
 .banner{background:#3a210c;border:1px solid var(--ac);border-radius:10px;padding:10px 14px;margin:12px 20px 0;display:none;align-items:center;gap:10px}
 .hint{color:var(--mut);font-size:12px}
 .chk{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13px}
+
+/* ===== 3D 버튼 덱 ===== */
+.deck{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;padding:26px 20px 8px;max-width:1500px;margin:0 auto}
+.dk{position:relative;width:128px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;color:var(--mut);border-radius:0}
+.dk:hover{border:0}
+.dk .cap{width:104px;height:92px;border-radius:24px;display:grid;place-items:center;
+  background:linear-gradient(165deg,#4a5169 0%,#272b3a 52%,#181b25 100%);
+  box-shadow:0 8px 0 #090a0e,0 16px 26px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -8px 12px rgba(0,0,0,.5);
+  transition:transform .09s,box-shadow .09s,filter .15s}
+.dk:hover .cap{filter:brightness(1.15)}
+.dk:active .cap,.dk.on .cap{transform:translateY(6px)}
+.dk:active .cap{box-shadow:0 2px 0 #090a0e,0 5px 12px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.2),inset 0 -8px 12px rgba(0,0,0,.5)}
+.dk.on .cap{background:linear-gradient(165deg,#7a4318 0%,#43230b 55%,#281507 100%);
+  box-shadow:0 2px 0 #090a0e,0 6px 14px rgba(0,0,0,.5),0 0 26px rgba(255,122,26,.55),inset 0 0 0 2px var(--ac),inset 0 2px 0 rgba(255,220,170,.35),inset 0 -8px 12px rgba(0,0,0,.45)}
+.dk b{font-size:14px;font-weight:700;letter-spacing:-.3px;margin-top:2px}
+.dk.on b{color:var(--ac2)}
+.ic{width:64px;height:64px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.6))}
+.bdg{position:absolute;top:-8px;right:6px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:var(--ac);color:#1a1000;font:800 12px/26px system-ui;text-align:center;font-style:normal;box-shadow:0 3px 8px #000a;z-index:2}
+.bdg:empty{display:none}
+.bdg.rec{min-width:0;width:18px;height:18px;padding:0;background:var(--red);animation:bl 1s infinite;display:none;top:-4px;right:12px}
+body.isrec .bdg.rec{display:block}
+.card h2 .ic{width:34px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.panel.hidden{display:none}
+.side{position:sticky;top:12px;align-self:start}
+@media(max-width:980px){.side{position:static}.dk{width:96px}.dk .cap{width:84px;height:76px}.ic{width:50px;height:50px}}
+/* ===== 이퀄라이저 ===== */
+#eqCv{width:100%;height:170px;display:block;background:radial-gradient(#1a1d27,#0f1116);border:1px solid var(--line);border-radius:12px}
+.eqbands{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}
+.band{display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(#20242f,#12141a);border:1px solid var(--line);border-radius:12px;padding:8px 0 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.band .db{font-size:11px;color:var(--ac2);font-variant-numeric:tabular-nums;height:14px}
+.band .fq{font-size:11px;color:var(--mut)}
+.fader{position:relative;width:34px;height:150px;touch-action:none;cursor:ns-resize;outline:0}
+.fader:focus-visible .knob{box-shadow:0 0 0 2px var(--ac),0 4px 6px #000a}
+.fader .slot{position:absolute;left:14px;top:0;width:6px;height:150px;border-radius:3px;background:linear-gradient(90deg,#05060a,#232735);box-shadow:inset 0 1px 3px #000}
+.fader .zero{position:absolute;left:5px;width:24px;top:75px;height:1px;background:#4a516a}
+.fader .knob{position:absolute;left:2px;width:30px;height:18px;border-radius:6px;background:linear-gradient(#f4f6fb,#aab1c4 45%,#6d7488);box-shadow:0 4px 6px #000a,inset 0 1px 0 #fff}
+.fader .knob::after{content:"";position:absolute;left:4px;right:4px;top:8px;height:2px;background:var(--ac);border-radius:1px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border-radius:99px;padding:5px 12px;font-size:13px}
+.chip.on{background:var(--ac);color:#1a1000;border-color:var(--ac);font-weight:700}
+.mini{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 2px}
+.dots.mini{margin:0}.dots.mini i{width:12px;height:12px}
+.rwin{position:fixed;left:16px;bottom:16px;width:310px;z-index:60;background:rgba(29,32,41,.96);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.6),0 0 0 1px rgba(255,122,26,.15)}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;font-weight:700;cursor:pointer;border-radius:14px 14px 0 0;background:linear-gradient(#2a2f3e,#1d2029)}
+.rhead small{color:var(--mut);font-weight:400;margin-left:4px}
+.rbody{max-height:min(42vh,380px);overflow:auto;padding:4px 6px 8px}
+.rwin.min .rbody{display:none}
+.rwin.min .rhead{border-radius:14px}
+.rwin .trk{padding:6px 6px}
+.rwin .empty{padding:14px 6px;font-size:13px}
+@media(max-width:700px){.rwin{width:calc(100vw - 32px)}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <radialGradient id="gDisc" cx=".35" cy=".3"><stop offset="0" stop-color="#7a829b"/><stop offset="1" stop-color="#1b1e28"/></radialGradient>
+ <linearGradient id="gOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff6a0a"/></linearGradient>
+ <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fb"/><stop offset=".5" stop-color="#aab1c4"/><stop offset="1" stop-color="#6d7488"/></linearGradient>
+ <linearGradient id="gPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b536b"/><stop offset="1" stop-color="#1a1d27"/></linearGradient>
+ <radialGradient id="gRed" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9aa4"/><stop offset="1" stop-color="#d11f33"/></radialGradient>
+ <radialGradient id="gGlass" cx=".35" cy=".3"><stop offset="0" stop-color="#e3f0ff" stop-opacity=".7"/><stop offset="1" stop-color="#6b93c8" stop-opacity=".3"/></radialGradient>
+</defs>
+<symbol id="ic-disc" viewBox="0 0 64 64">
+ <circle cx="30" cy="30" r="25" fill="url(#gDisc)"/><circle cx="30" cy="30" r="20" fill="none" stroke="#3a4054" stroke-width=".8"/><circle cx="30" cy="30" r="15.5" fill="none" stroke="#3a4054" stroke-width=".8"/>
+ <path d="M10 17A24 24 0 0 1 28 6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="30" cy="30" r="10" fill="url(#gOr)"/><circle cx="30" cy="30" r="2.6" fill="#14161c"/>
+ <path d="M52 52L60 60" stroke="#c9cfe0" stroke-width="5.5" stroke-linecap="round"/>
+ <circle cx="46" cy="46" r="10" fill="url(#gGlass)" stroke="url(#gMetal)" stroke-width="3.4"/>
+</symbol>
+<symbol id="ic-eq" viewBox="0 0 64 64">
+ <rect x="4" y="5" width="56" height="54" rx="10" fill="url(#gPanel)" stroke="#6a7292" stroke-width="1.2"/>
+ <rect x="14.5" y="11" width="5" height="42" rx="2.5" fill="#07080c"/><rect x="29.5" y="11" width="5" height="42" rx="2.5" fill="#07080c"/><rect x="44.5" y="11" width="5" height="42" rx="2.5" fill="#07080c"/>
+ <rect x="15.5" y="33" width="3" height="19" rx="1.5" fill="url(#gOr)"/><rect x="30.5" y="22" width="3" height="30" rx="1.5" fill="url(#gOr)"/><rect x="45.5" y="40" width="3" height="12" rx="1.5" fill="url(#gOr)"/>
+ <rect x="10" y="27" width="14" height="9" rx="3" fill="url(#gMetal)" stroke="#555c72" stroke-width=".6"/><rect x="25" y="16" width="14" height="9" rx="3" fill="url(#gMetal)" stroke="#555c72" stroke-width=".6"/><rect x="40" y="35" width="14" height="9" rx="3" fill="url(#gMetal)" stroke="#555c72" stroke-width=".6"/>
+ <rect x="12" y="31" width="10" height="1.4" fill="#ff7a1a"/><rect x="27" y="20" width="10" height="1.4" fill="#ff7a1a"/><rect x="42" y="39" width="10" height="1.4" fill="#ff7a1a"/>
+</symbol>
+<symbol id="ic-met" viewBox="0 0 64 64">
+ <path d="M23 5H41L56 56H8Z" fill="url(#gOr)" stroke="#a24a08" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M27 11H37L47 51H17Z" fill="#1b1e28"/>
+ <path d="M24 7H30L16 55H10Z" fill="#fff" opacity=".2"/>
+ <path d="M32 49L40 15" stroke="#eceef5" stroke-width="2.6" stroke-linecap="round"/>
+ <rect x="34.5" y="21" width="10" height="7" rx="2" fill="url(#gMetal)" transform="rotate(14 39 24)"/>
+ <circle cx="32" cy="49" r="3.2" fill="#ffd27a"/>
+ <rect x="5" y="55" width="54" height="6" rx="3" fill="#7a2f06"/>
+</symbol>
+<symbol id="ic-queue" viewBox="0 0 64 64">
+ <rect x="6" y="41" width="52" height="15" rx="6" fill="url(#gPanel)" stroke="#6a7292" stroke-width="1"/>
+ <rect x="6" y="24" width="52" height="15" rx="6" fill="url(#gPanel)" stroke="#6a7292" stroke-width="1"/>
+ <rect x="6" y="7" width="52" height="15" rx="6" fill="url(#gOr)" stroke="#a24a08" stroke-width="1"/>
+ <path d="M14 10.5V19.5L22 15Z" fill="#fff"/><rect x="28" y="12" width="22" height="4" rx="2" fill="#fff" opacity=".85"/>
+ <circle cx="16" cy="31.5" r="3" fill="#9aa1b5"/><rect x="28" y="29.5" width="22" height="4" rx="2" fill="#9aa1b5"/>
+ <circle cx="16" cy="48.5" r="3" fill="#9aa1b5"/><rect x="28" y="46.5" width="16" height="4" rx="2" fill="#9aa1b5"/>
+</symbol>
+<symbol id="ic-mic" viewBox="0 0 64 64">
+ <rect x="22" y="3" width="20" height="33" rx="10" fill="url(#gMetal)" stroke="#6d7488" stroke-width="1"/>
+ <path d="M22 13H42M22 19H42M22 25H42" stroke="#6d7488" stroke-opacity=".7"/>
+ <path d="M13 27V31A19 19 0 0 0 51 31V27" fill="none" stroke="url(#gMetal)" stroke-width="4.5" stroke-linecap="round"/>
+ <rect x="29.5" y="49" width="5" height="9" fill="#aab1c4"/><rect x="19" y="57" width="26" height="5" rx="2.5" fill="url(#gMetal)"/>
+ <circle cx="53" cy="9" r="6" fill="url(#gRed)" stroke="#8f1424" stroke-width="1"/>
+</symbol>
+</svg>
 <header>
   <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="22" ry="9" fill="#ff7a1a"/><rect x="10" y="30" width="44" height="10" fill="#ffb347"/><ellipse cx="32" cy="30" rx="22" ry="9" fill="#fff4e0"/><path d="M8 6 L30 24 M56 6 L34 24" stroke="#eceef5" stroke-width="4" stroke-linecap="round"/></svg>
   <h1>드럼 반주기 <small>Drum Backing Player</small></h1>
@@ -98,14 +197,21 @@ dialog h3{margin:0 0 12px}
   <button id="btnFolder">📁 음원 폴더 연결</button>
   <button id="btnAdd" class="pri">＋ 음원 등록</button>
   <button id="btnGroup" title="가수별/연주자별 폴더를 모든 곡에 대해 생성">🗂 가수·연주자 폴더 정리</button>
-  <button id="btnRecent">🕘 최근 연주곡</button>
+  <button id="btnRecent" title="좌측 하단 최근 연주곡 창 접기/펼치기">🕘 최근 연주곡</button>
 </header>
 <div class="banner" id="permBanner"><span>저장된 음원 폴더에 다시 접근하려면 허용이 필요합니다.</span><button id="btnPerm" class="pri">폴더 접근 허용</button></div>
 
+<nav class="deck" id="deck">
+  <button class="dk on" data-p="songs" title="곡 선택 (1)"><span class="cap"><svg class="ic"><use href="#ic-disc"/></svg></span><b>곡 선택</b></button>
+  <button class="dk" data-p="eq" title="이퀄라이저 (2)"><i class="bdg" id="bdEq"></i><span class="cap"><svg class="ic"><use href="#ic-eq"/></svg></span><b>이퀄라이저</b></button>
+  <button class="dk" data-p="met" title="메트로놈 (3)"><i class="bdg" id="bdMet"></i><span class="cap"><svg class="ic"><use href="#ic-met"/></svg></span><b>메트로놈</b></button>
+  <button class="dk" data-p="queue" title="연주 대기곡 (4)"><i class="bdg" id="bdQ"></i><span class="cap"><svg class="ic"><use href="#ic-queue"/></svg></span><b>연주 대기곡</b></button>
+  <button class="dk" data-p="rec" title="녹음 (5)"><i class="bdg rec"></i><span class="cap"><svg class="ic"><use href="#ic-mic"/></svg></span><b>녹음</b></button>
+</nav>
 <main>
-<section>
-  <div class="card">
-    <h2>🔎 연주곡 찾기</h2>
+<section class="panels">
+  <div class="panel" id="p-songs"><div class="card">
+    <h2><svg class="ic"><use href="#ic-disc"/></svg> 곡 선택 · 연주곡 찾기</h2>
     <div class="searchrow">
       <input type="text" id="q" placeholder="초성(ㄱㅅ), 곡명, 가수, 연주자로 검색" autocomplete="off">
       <button id="btnVoice" title="음성으로 검색">🎤</button>
@@ -115,30 +221,16 @@ dialog h3{margin:0 0 12px}
     </div>
     <div id="list"></div>
   </div>
-</section>
-
-<section>
-  <div class="card">
-    <div class="now-top">
-      <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#252936"/><ellipse cx="48" cy="58" rx="28" ry="11" fill="#ff7a1a"/><rect x="20" y="44" width="56" height="14" fill="#ffb347"/><ellipse cx="48" cy="44" rx="28" ry="11" fill="#fff4e0"/><path d="M14 10 L44 36 M82 10 L52 36" stroke="#eceef5" stroke-width="5" stroke-linecap="round"/></svg>
-      <div style="min-width:0"><div id="npTitle">곡을 선택하세요</div><div id="npSub">목록에서 곡을 눌러 연주 · ＋로 대기곡 추가</div></div>
-    </div>
-    <canvas id="vis"></canvas>
-    <input type="range" id="seek" min="0" max="1000" value="0">
-    <div class="time"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
-    <div class="ctl">
-      <button id="bPrev" title="이전 대기곡">⏮</button>
-      <button id="bBack" title="5초 뒤로">−5</button>
-      <button id="bPlay" class="big">▶</button>
-      <button id="bFwd" title="5초 앞으로">+5</button>
-      <button id="bNext" title="다음 대기곡">⏭</button>
-    </div>
-    <div class="row"><label>음원 볼륨</label><input type="range" id="vol" min="0" max="100" value="80"></div>
-    <div class="row"><label>재생 속도</label><input type="range" id="speed" min="50" max="130" value="100" style="flex:1"><span id="speedV" style="width:48px;text-align:right">1.00x</span></div>
-  </div>
-
-  <div class="card">
-    <h2>🥁 메트로놈 <span class="cnt hint">앱 내장 · 곡 BPM에 자동 동기</span></h2>
+</div>
+  <div class="panel hidden" id="p-eq"><div class="card">
+    <h2><svg class="ic"><use href="#ic-eq"/></svg> 이퀄라이저 <span class="cnt"><label class="chk"><input type="checkbox" id="eqOn" checked> 사용</label></span></h2>
+    <canvas id="eqCv"></canvas>
+    <div class="eqbands" id="eqBands"></div>
+    <div class="chips" id="eqPre"></div>
+    <div class="row"><button id="eqReset" class="sm">초기화</button><span class="hint">음원 전체에 적용되며 녹음 믹스에도 반영됩니다. 슬라이더를 더블클릭하면 0dB로 돌아갑니다.<br>‘드럼 자리 비우기’는 드럼 대역을 줄여 내가 연주할 자리를 만드는 효과이며, 드럼을 완전히 없애지는 못합니다.</span></div>
+  </div></div>
+  <div class="panel hidden" id="p-met"><div class="card">
+    <h2><svg class="ic"><use href="#ic-met"/></svg> 메트로놈 <span class="cnt hint">앱 내장 · 곡 BPM에 자동 동기</span></h2>
     <div class="dots" id="dots"></div>
     <div class="grid2">
       <div><div class="bpmbig"><span id="bpmShow">--</span> <small>BPM</small></div></div>
@@ -160,14 +252,16 @@ dialog h3{margin:0 0 12px}
     <div class="hint">곡이 시작될 때 첫 박이 맞지 않으면, 첫 박 위치에서 일시정지 후 [지금]을 눌러 맞추세요. BPM·박자·첫 박은 곡별로 저장됩니다.</div>
   </div>
 
-  <div class="card">
-    <h2>📋 연주 대기곡 <span class="cnt"><span id="qCnt">0</span> / 10</span></h2>
+  </div>
+  <div class="panel hidden" id="p-queue"><div class="card">
+    <h2><svg class="ic"><use href="#ic-queue"/></svg> 연주 대기곡 <span class="cnt"><span id="qCnt">0</span> / 10</span></h2>
     <ul id="queue"></ul>
     <div class="row"><button id="qClear" class="sm">대기곡 비우기</button><span class="hint">곡이 끝나면 다음 대기곡이 자동 재생됩니다.</span></div>
   </div>
 
-  <div class="card" id="recCard">
-    <h2>🎙 녹음 (믹싱기 + 반주) <span class="recdot"></span><span class="cnt" id="recTime">00:00</span></h2>
+  </div>
+  <div class="panel hidden" id="p-rec"><div class="card" id="recCard">
+    <h2><svg class="ic"><use href="#ic-mic"/></svg> 녹음 (믹싱기 + 반주) <span class="recdot"></span><span class="cnt" id="recTime">00:00</span></h2>
     <div class="row"><label>입력 장치</label><select id="inDev" style="flex:1"><option value="">기본 입력 장치</option></select><button id="bDev" class="sm">장치 새로고침</button></div>
     <div class="row"><label>입력 볼륨</label><input type="range" id="inGain" min="0" max="200" value="100"></div>
     <div class="meter"><i id="inMeter"></i></div>
@@ -179,6 +273,30 @@ dialog h3{margin:0 0 12px}
     <div id="takes"></div>
     <div class="hint">믹싱기를 USB 오디오 인터페이스로 연결하면 입력 장치로 나타납니다. 반주와 입력이 합쳐져 하나의 파일로 저장됩니다.</div>
   </div>
+</div>
+</section>
+<section class="side">
+  <div class="card">
+    <div class="now-top">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#252936"/><ellipse cx="48" cy="58" rx="28" ry="11" fill="#ff7a1a"/><rect x="20" y="44" width="56" height="14" fill="#ffb347"/><ellipse cx="48" cy="44" rx="28" ry="11" fill="#fff4e0"/><path d="M14 10 L44 36 M82 10 L52 36" stroke="#eceef5" stroke-width="5" stroke-linecap="round"/></svg>
+      <div style="min-width:0"><div id="npTitle">곡을 선택하세요</div><div id="npSub">목록에서 곡을 눌러 연주 · ＋로 대기곡 추가</div></div>
+    </div>
+    <canvas id="vis"></canvas>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <div class="time"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    <div class="mini"><div class="dots mini" id="dotsMini"></div><span class="badge" id="bpmMini">BPM -</span></div>
+    <div class="ctl">
+      <button id="bPrev" title="이전 대기곡">⏮</button>
+      <button id="bBack" title="5초 뒤로">−5</button>
+      <button id="bPlay" class="big">▶</button>
+      <button id="bFwd" title="5초 앞으로">+5</button>
+      <button id="bNext" title="다음 대기곡">⏭</button>
+    </div>
+    <div class="row"><label>음원 볼륨</label><input type="range" id="vol" min="0" max="100" value="80"></div>
+    <div class="row"><label>재생 속도</label><input type="range" id="speed" min="50" max="130" value="100" style="flex:1"><span id="speedV" style="width:48px;text-align:right">1.00x</span></div>
+  </div>
+
+  
 </section>
 </main>
 
@@ -208,12 +326,11 @@ dialog h3{margin:0 0 12px}
   <div class="dlgbtn"><button id="eDel" style="margin-right:auto;color:var(--red)">라이브러리에서 제거</button><button id="eCancel">취소</button><button id="eSave" class="pri">저장</button></div>
 </dialog>
 
-<!-- 최근 연주곡 -->
-<dialog id="recentDlg">
-  <h3>🕘 최근 연주곡 (최대 10곡)</h3>
-  <div id="recentList"></div>
-  <div class="dlgbtn"><button id="recentClear" style="margin-right:auto">기록 지우기</button><button id="recentClose" class="pri">닫기</button></div>
-</dialog>
+<!-- 최근 연주곡: 좌측 하단 플로팅 창 -->
+<aside id="recentWin" class="rwin" aria-label="최근 연주곡">
+  <div class="rhead"><span>🕘 최근 연주곡 <small id="rCnt">0/10</small></span><span><button id="recentClear" class="sm" title="기록 지우기">지우기</button> <button id="recentClose" class="sm" title="접기/펼치기">▾</button></span></div>
+  <div id="recentList" class="rbody"></div>
+</aside>
 
 <audio id="au" preload="auto"></audio>
 <div id="toast"></div>
@@ -341,22 +458,27 @@ async function connectFolder(){
 /* ---------- 오디오 ---------- */
 const au=$('#au');au.preservesPitch=true;
 let ctx,musicGain,clickGain,analyser,recDest,micStream,micSrc,micGain,micAn,monGain;
+const EQ_F=[31,62,125,250,500,1000,2000,4000,8000,16000];
+let eqAn,eqOut,eqNodes=[];
 function initAudio(){
   if(ctx){ctx.state==='suspended'&&ctx.resume();return}
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   const src=ctx.createMediaElementSource(au);
-  musicGain=ctx.createGain();src.connect(musicGain);musicGain.connect(ctx.destination);
+  musicGain=ctx.createGain();musicGain.connect(ctx.destination);
+  let prev=src;eqNodes=EQ_F.map((f,i)=>{const b=ctx.createBiquadFilter();b.type=i===0?'lowshelf':i===9?'highshelf':'peaking';b.frequency.value=f;b.Q.value=1.1;prev.connect(b);prev=b;return b});
+  eqOut=ctx.createGain();prev.connect(eqOut);eqOut.connect(musicGain);
+  eqAn=ctx.createAnalyser();eqAn.fftSize=2048;eqAn.smoothingTimeConstant=.8;musicGain.connect(eqAn);
   analyser=ctx.createAnalyser();analyser.fftSize=128;musicGain.connect(analyser);
   recDest=ctx.createMediaStreamDestination();musicGain.connect(recDest);
   clickGain=ctx.createGain();clickGain.connect(ctx.destination);
-  applyVol();
+  applyVol();applyEq();
 }
 function applyVol(){if(!ctx)return;musicGain.gain.value=$('#vol').value/100;clickGain.gain.value=($('#clickVol').value/100)*1.2}
 $('#vol').oninput=applyVol;$('#clickVol').oninput=applyVol;
 
 /* ---------- 상태 ---------- */
 let cur=null,queue=[],qi=-1,recents=[],objUrl=null;
-function persist(){localStorage.setItem('drum.queue',JSON.stringify(queue));localStorage.setItem('drum.recents',JSON.stringify(recents))}
+function persist(){localStorage.setItem('drum.queue',JSON.stringify(queue));localStorage.setItem('drum.recents',JSON.stringify(recents));if(typeof renderRecent==='function')renderRecent()}
 function restoreState(){
   try{queue=JSON.parse(localStorage.getItem('drum.queue')||'[]').filter(byId).slice(0,MAXQ)}catch{queue=[]}
   try{recents=JSON.parse(localStorage.getItem('drum.recents')||'[]').filter(r=>byId(r.id)).slice(0,MAXR)}catch{recents=[]}
@@ -385,7 +507,7 @@ function renderList(){
   el.innerHTML=Object.keys(g).sort(coll.compare).map(k=>`<details ${q||Object.keys(g).length<4?'open':''}><summary>${view==='folder'?'📂':view==='singer'?'🎤':'🥁'} ${esc(k)}<span class="n">${g[k].length}곡</span></summary>${g[k].map(trkRow).join('')}</details>`).join('');
 }
 function renderQueue(){
-  $('#qCnt').textContent=queue.length;
+  $('#qCnt').textContent=queue.length;$('#bdQ').textContent=queue.length||'';
   $('#queue').innerHTML=queue.map((id,i)=>{const t=byId(id);return `<li class="${i===qi?'cur':i<qi?'done':''}" data-i="${i}"><span class="no">${i+1}</span><span class="nm" data-a="qplay">${esc(t.title)} <span class="hint">${esc(t.singer)}</span></span>${t.bpm?`<span class="badge">${t.bpm}</span>`:''}<button class="sm" data-a="up">▲</button><button class="sm" data-a="down">▼</button><button class="sm" data-a="del">✕</button></li>`}).join('')||'<li class="hint" style="border:0;background:none">목록에서 ＋를 눌러 연주 순서를 만드세요 (최대 10곡)</li>';
   persist();
 }
@@ -459,9 +581,9 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXT
 
 /* ---------- 메트로놈 ---------- */
 const curBpm=()=>+$('#bpm').value||0,curBpb=()=>+$('#bpb').value||4,curOff=()=>+$('#offset').value||0;
-function showBpm(){const b=curBpm();$('#bpmShow').textContent=b?Math.round(b*au.playbackRate*100)/100:'--';buildDots()}
-function buildDots(){const n=curBpb();if($('#dots').children.length!==n)$('#dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===0?'acc':''}"></i>`).join('')}
-function flash(i,delay){setTimeout(()=>{const d=[...$('#dots').children];d.forEach(x=>x.classList.remove('on'));d[i]?.classList.add('on')},Math.max(0,delay))}
+function showBpm(){const b=curBpm();const e=b?Math.round(b*au.playbackRate*100)/100:0;$('#bpmShow').textContent=e||'--';$('#bpmMini').textContent=e?e+' BPM':'BPM -';$('#bdMet').textContent=b?Math.round(b):'';buildDots()}
+function buildDots(){const n=curBpb();document.querySelectorAll('.dots').forEach(c=>{if(c.children.length!==n)c.innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===0?'acc':''}"></i>`).join('')})}
+function flash(i,delay){setTimeout(()=>{document.querySelectorAll('.dots').forEach(c=>{const d=[...c.children];d.forEach(x=>x.classList.remove('on'));d[i]?.classList.add('on')})},Math.max(0,delay))}
 function click(when,accent){
   if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();
   o.frequency.value=accent?1500:1000;o.type='square';
@@ -497,6 +619,7 @@ setInterval(()=>{
 },25);
 
 /* ---------- 비주얼라이저 ---------- */
+let panel='songs';
 const cv=$('#vis'),cc=cv.getContext('2d');
 function draw(){
   requestAnimationFrame(draw);
@@ -510,6 +633,7 @@ function draw(){
     const g=cc.createLinearGradient(0,h-bh,0,h);g.addColorStop(0,'#ffb347');g.addColorStop(1,'#ff7a1a');
     cc.fillStyle=g;cc.fillRect(i*bw+2,h-bh,bw-4,bh);
   }
+  if(panel==='eq')drawEq();
   if(micAn){const a=new Uint8Array(micAn.fftSize);micAn.getByteTimeDomainData(a);let m=0;for(const x of a)m=Math.max(m,Math.abs(x-128));$('#inMeter').style.width=Math.min(100,m/128*140)+'%'}
 }
 draw();
@@ -580,14 +704,18 @@ $('#eDel').onclick=async()=>{
 
 /* ---------- 최근 연주곡 ---------- */
 function renderRecent(){
+  $('#rCnt').textContent=recents.filter(r=>byId(r.id)).length+'/10';
   $('#recentList').innerHTML=recents.map((r,i)=>{const t=byId(r.id);if(!t)return '';const d=new Date(r.at);
     return `<div class="trk" data-id="${t.id}"><span class="no" style="width:22px;color:var(--mut)">${i+1}</span><div class="inf" data-a="play"><div class="t">${esc(t.title)}</div><div class="s">${esc(t.singer)} · ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div></div><button class="sm" data-a="play">▶</button><button class="sm" data-a="q">＋</button></div>`}).join('')||'<div class="empty">아직 연주한 곡이 없습니다.</div>';
 }
-$('#btnRecent').onclick=()=>{renderRecent();$('#recentDlg').showModal()};
-$('#recentClose').onclick=()=>$('#recentDlg').close();
-$('#recentClear').onclick=()=>{recents=[];persist();renderRecent()};
+function setRecentMin(m){$('#recentWin').classList.toggle('min',m);$('#recentClose').textContent=m?'▴':'▾';localStorage.setItem('drum.rmin',m?'1':'0')}
+$('#btnRecent').onclick=()=>setRecentMin(!$('#recentWin').classList.contains('min'));
+$('#recentClose').onclick=e=>{e.stopPropagation();$('#btnRecent').onclick()};
+$('.rhead').onclick=()=>$('#btnRecent').onclick();
+$('#recentClear').onclick=e=>{e.stopPropagation();recents=[];persist()};
+setRecentMin(localStorage.getItem('drum.rmin')==='1'||(localStorage.getItem('drum.rmin')===null&&innerWidth<980));
 $('#recentList').onclick=e=>{const row=e.target.closest('.trk');if(!row)return;const t=byId(row.dataset.id),a=e.target.closest('[data-a]')?.dataset.a;
-  if(a==='play'){qi=-1;$('#recentDlg').close();playTrack(t)}else if(a==='q')addQueue(t.id)};
+  if(a==='play'){qi=-1;playTrack(t)}else if(a==='q')addQueue(t.id)};
 
 /* ---------- 음성 검색 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -632,7 +760,7 @@ $('#bRec').onclick=async()=>{
   mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   const label=cur?cur.title:'연주';
   mr.onstop=async()=>{
-    clearInterval(recTick);$('#recCard').classList.remove('recording');$('#bRec').textContent='● 녹음 시작';
+    clearInterval(recTick);document.body.classList.remove('isrec');$('#recCard').classList.remove('recording');$('#bRec').textContent='● 녹음 시작';
     const blob=new Blob(chunks,{type:mt}),ext=mt.includes('mp4')?'m4a':mt.includes('ogg')?'ogg':'webm';
     const d=new Date(),p=n=>String(n).padStart(2,'0');
     const name=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())} ${safe(label)}.${ext}`;
@@ -642,11 +770,78 @@ $('#bRec').onclick=async()=>{
     $('#takes').insertAdjacentHTML('afterbegin',`<div class="take"><span>${esc(name)}</span><audio controls src="${url}"></audio><a href="${url}" download="${esc(name)}"><button class="sm">다운로드</button></a><span class="hint">${esc(saved)}</span></div>`);
     toast('녹음이 완료되었습니다');
   };
-  mr.start(1000);recT0=Date.now();$('#recCard').classList.add('recording');$('#bRec').textContent='■ 녹음 정지';
+  mr.start(1000);recT0=Date.now();document.body.classList.add('isrec');$('#recCard').classList.add('recording');$('#bRec').textContent='■ 녹음 정지';
   recTick=setInterval(()=>{const s=Math.floor((Date.now()-recT0)/1000);$('#recTime').textContent=p2(s/60|0)+':'+p2(s%60)},250);
   if($('#recAuto').checked&&cur&&au.paused)startPlayback();
 };
 const p2=n=>String(n).padStart(2,'0');
+
+/* ---------- 패널 전환 ---------- */
+function showPanel(p){
+  panel=p;document.querySelectorAll('.dk').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!=='p-'+p));
+  if(p==='eq')initAudio();
+}
+$('#deck').onclick=e=>{const b=e.target.closest('.dk');if(b)showPanel(b.dataset.p)};
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const k='12345'.indexOf(e.key);if(k>=0)showPanel(['songs','eq','met','queue','rec'][k])});
+
+/* ---------- 이퀄라이저 (10밴드) ---------- */
+const EQ_PRE={'플랫':[0,0,0,0,0,0,0,0,0,0],'드럼 강조':[2,3,1,-1,-1,1,3,4,3,1],'드럼 자리 비우기':[-5,-6,-4,-1,0,0,-3,-4,-4,-3],'저음 강조':[6,5,3,1,0,0,0,0,0,0],'보컬 선명':[-2,-2,-1,0,1,3,4,3,1,0],'라이브(V)':[4,3,1,-1,-2,-1,1,3,4,3]};
+const FH=150,KH=18;
+let eqVals=null,eqOn=localStorage.getItem('drum.eqOn')!=='0';
+try{eqVals=JSON.parse(localStorage.getItem('drum.eq')||'null')}catch{}
+if(!Array.isArray(eqVals)||eqVals.length!==10)eqVals=Array(10).fill(0);
+function applyEq(){
+  if(!eqNodes.length)return;
+  eqNodes.forEach((b,i)=>b.gain.value=eqOn?eqVals[i]:0);
+  eqOut.gain.value=eqOn?Math.pow(10,-Math.max(0,...eqVals)/40):1;
+}
+function renderEq(){
+  document.querySelectorAll('.fader').forEach(f=>{const i=+f.dataset.i;f.querySelector('.knob').style.top=((12-eqVals[i])/24*(FH-KH))+'px';f.parentNode.querySelector('.db').textContent=(eqVals[i]>0?'+':'')+eqVals[i]});
+  [...$('#eqPre').children].forEach(c=>c.classList.toggle('on',JSON.stringify(EQ_PRE[c.dataset.n])===JSON.stringify(eqVals)));
+  $('#bdEq').textContent=(eqOn&&eqVals.some(v=>v))?'ON':'';
+  $('#eqOn').checked=eqOn;
+}
+function saveEq(){localStorage.setItem('drum.eq',JSON.stringify(eqVals));localStorage.setItem('drum.eqOn',eqOn?'1':'0');applyEq();renderEq()}
+function setBand(i,v){eqVals[i]=Math.max(-12,Math.min(12,v));saveEq()}
+(function buildEq(){
+  const fl=f=>f>=1000?(f/1000)+'k':f;
+  $('#eqBands').innerHTML=EQ_F.map((f,i)=>`<div class="band"><span class="db">0</span><div class="fader" data-i="${i}" tabindex="0" role="slider" aria-valuemin="-12" aria-valuemax="12" aria-label="${f}Hz"><div class="slot"></div><div class="zero"></div><div class="knob"></div></div><span class="fq">${fl(f)}</span></div>`).join('');
+  $('#eqPre').innerHTML=Object.keys(EQ_PRE).map(n=>`<button class="chip" data-n="${n}">${n}</button>`).join('');
+  const setY=(f,e)=>{const r=f.getBoundingClientRect();setBand(+f.dataset.i,Math.round((12-((e.clientY-r.top-KH/2)/(FH-KH))*24)*2)/2)};
+  const bands=$('#eqBands');
+  bands.addEventListener('pointerdown',e=>{const f=e.target.closest('.fader');if(!f)return;f.setPointerCapture(e.pointerId);f._d=true;f.focus();setY(f,e)});
+  bands.addEventListener('pointermove',e=>{const f=e.target.closest('.fader');if(f&&f._d)setY(f,e)});
+  bands.addEventListener('pointerup',e=>{const f=e.target.closest('.fader');if(f)f._d=false});
+  bands.addEventListener('dblclick',e=>{const f=e.target.closest('.fader');if(f)setBand(+f.dataset.i,0)});
+  bands.addEventListener('keydown',e=>{const f=e.target.closest('.fader');if(!f)return;const i=+f.dataset.i;
+    if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();setBand(i,eqVals[i]+.5)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();setBand(i,eqVals[i]-.5)}else if(e.key==='0'){setBand(i,0)}});
+  $('#eqPre').onclick=e=>{const c=e.target.closest('.chip');if(c){eqVals=[...EQ_PRE[c.dataset.n]];saveEq()}};
+  $('#eqReset').onclick=()=>{eqVals=Array(10).fill(0);saveEq()};
+  $('#eqOn').onchange=()=>{eqOn=$('#eqOn').checked;saveEq()};
+  renderEq();
+})();
+const EQ_PTS=Float32Array.from({length:160},(_,i)=>20*Math.pow(1000,i/159));
+const eqMag=new Float32Array(160),eqPh=new Float32Array(160),eqTmp=new Float32Array(160);
+function drawEq(){
+  const c=$('#eqCv'),g=c.getContext('2d'),dpr=devicePixelRatio||1,w=c.clientWidth*dpr,h=c.clientHeight*dpr;
+  if(!w)return;if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;
+  g.clearRect(0,0,w,h);const pad=10*dpr,yOf=db=>h/2-(db/12)*(h/2-pad);
+  g.font=`${10*dpr}px system-ui`;g.fillStyle='#9aa1b5';g.lineWidth=1;g.strokeStyle='#4a516a';
+  for(const db of [-12,-6,0,6,12]){g.globalAlpha=db===0?.9:.35;g.beginPath();g.moveTo(0,yOf(db));g.lineTo(w,yOf(db));g.stroke();g.globalAlpha=1;g.fillText((db>0?'+':'')+db+'dB',4*dpr,yOf(db)-3*dpr)}
+  const xOf=f=>Math.log(f/20)/Math.log(1000)*w;
+  for(const f of EQ_F){g.globalAlpha=.25;g.beginPath();g.moveTo(xOf(f),0);g.lineTo(xOf(f),h);g.stroke();g.globalAlpha=1}
+  if(eqAn&&!au.paused){
+    const n=eqAn.frequencyBinCount,d=new Uint8Array(n),nyq=ctx.sampleRate/2;eqAn.getByteFrequencyData(d);
+    g.fillStyle='rgba(255,179,71,.3)';
+    for(let x=0;x<w;x+=3*dpr){const f=20*Math.pow(1000,x/w),v=d[Math.min(n-1,Math.round(f/nyq*n))]/255;g.fillRect(x,h-v*h,2*dpr,v*h)}
+  }
+  eqMag.fill(0);
+  eqNodes.forEach(b=>{b.getFrequencyResponse(EQ_PTS,eqTmp,eqPh);for(let i=0;i<160;i++)eqMag[i]+=20*Math.log10(eqTmp[i])});
+  g.strokeStyle='#ff7a1a';g.lineWidth=2.6*dpr;g.shadowColor='#ff7a1a';g.shadowBlur=10*dpr;g.beginPath();
+  for(let i=0;i<160;i++){const y=yOf(Math.max(-12,Math.min(12,eqMag[i])));i?g.lineTo(xOf(EQ_PTS[i]),y):g.moveTo(xOf(EQ_PTS[i]),y)}
+  g.stroke();g.shadowBlur=0;
+}
 
 /* ---------- 폴더 · 부팅 ---------- */
 $('#btnFolder').onclick=connectFolder;
@@ -658,7 +853,6 @@ $('#btnGroup').onclick=async()=>{
 $('#btnPerm').onclick=async()=>{
   try{if(await root.requestPermission({mode:'readwrite'})==='granted')await loadFolder()}catch(e){toast('권한 요청 실패: '+e.message)}
 };
-$('#recentDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 (async function boot(){
   buildDots();
   try{
