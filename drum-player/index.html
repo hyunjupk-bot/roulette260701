@@ -450,11 +450,17 @@ const idbPut=(s,k,v)=>idb(s,'readwrite',o=>o.put(v,k));
 const idbDel=(s,k)=>idb(s,'readwrite',o=>o.delete(k));
 
 /* ---------- 라이브러리 ---------- */
-let tracks=[],root=null;
+let tracks=[],root=null,libLocked=false;
+async function writeLibFile(name,list){const fh=await root.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(JSON.stringify({version:1,tracks:list},null,1));await w.close()}
+async function readLibFile(name){try{const f=await(await root.getFileHandle(name)).getFile();return{ok:true,tracks:JSON.parse(await f.text()).tracks||[]}}catch(e){return{ok:false,missing:e.name==='NotFoundError'}}}
+function readCache(name){try{const c=JSON.parse(localStorage.getItem('drum.cache')||'null');return c&&c.name===name&&Array.isArray(c.tracks)?c.tracks:[]}catch{return[]}}
 const byId=id=>tracks.find(t=>t.id===id);
 async function saveLib(){
   try{
-    if(root){const fh=await root.getFileHandle('drumlib.json',{create:true});const w=await fh.createWritable();await w.write(JSON.stringify({version:1,tracks},null,1));await w.close()}
+    if(root){
+      if(libLocked){toast('목록 파일을 읽지 못해 저장하지 않았습니다. 폴더 접근을 다시 허용해 주세요');return}
+      try{localStorage.setItem('drum.cache',JSON.stringify({name:root.name,tracks}))}catch{}
+      await writeLibFile('drumlib.json',tracks)}
     else localStorage.setItem('drum.tracks',JSON.stringify(tracks));
   }catch(e){toast('라이브러리 저장 실패: '+e.message)}
   if(typeof rcSendLib==='function')rcSendLib();
@@ -494,37 +500,82 @@ async function ensureCopies(t){
 }
 async function scanRoot(){
   const known=new Set(tracks.map(t=>t.path.join('/')));let added=0;
-  for await(const [n1,h1] of root.entries()){
-    if(h1.kind!=='directory'||SKIP_DIRS.includes(n1))continue;
-    for await(const [n2,h2] of h1.entries()){
-      if(h2.kind!=='directory')continue;
-      for await(const [n3,h3] of h2.entries()){
-        if(h3.kind!=='file'||!/\.mp3$/i.test(n3))continue;
-        if(known.has([n1,n2,n3].join('/')))continue;
-        const base=n3.replace(/\.mp3$/i,'');const [title,singer]=base.split(' - ');
-        tracks.push({id:uid(),title:title||base,singer:singer||'',player:'',category:n2,bpm:0,bpb:4,offset:0,initial:n1,path:[n1,n2,n3],src:'fs',added:Date.now()});added++;
+  /* 폴더 안 어느 깊이든 mp3를 찾는다 (연주녹음·가수별·연주자별·숨김 폴더 제외) */
+  async function walk(dir,trail){
+    if(trail.length>8)return;
+    for await(const [name,h] of dir.entries()){
+      if(h.kind==='directory'){
+        if(name.startsWith('.')||(trail.length===0&&SKIP_DIRS.includes(name)))continue;
+        await walk(h,[...trail,name]);continue;
       }
+      if(!/\.mp3$/i.test(name))continue;
+      const path=[...trail,name];
+      if(known.has(path.join('/')))continue;
+      const base=name.replace(/\.mp3$/i,'');const [title,singer]=base.split(' - ');
+      const t=title||base;
+      tracks.push({id:uid(),title:t,singer:singer||'',player:'',category:trail.length?trail[trail.length-1]:'미분류',bpm:0,bpb:4,offset:0,initial:initialFolder(t),path,src:'fs',added:Date.now()});
+      known.add(path.join('/'));added++;
     }
   }
+  await walk(root,[]);
   return added;
 }
 async function loadFolder(){
-  let lib=[];
-  try{const f=await(await root.getFileHandle('drumlib.json')).getFile();lib=JSON.parse(await f.text()).tracks||[]}catch{}
-  tracks=lib;const n=await scanRoot();if(n||!lib.length)await saveLib();
+  let lib=[];libLocked=false;
+  const r=await readLibFile('drumlib.json');
+  if(r.ok)lib=r.tracks;
+  else{
+    const b=await readLibFile('drumlib.bak.json');
+    if(b.ok){lib=b.tracks;toast('곡 목록을 백업 파일에서 복구했습니다')}
+    else if(r.missing){lib=readCache(root.name)}
+    else libLocked=true; /* 읽기 오류: 기존 목록 파일을 덮어쓰지 않는다 */
+  }
+  tracks=lib;
+  let n=0;try{n=await scanRoot()}catch{}
+  if(!libLocked&&(n||!r.ok))await saveLib();
+  if(!libLocked&&r.ok&&lib.length){try{await writeLibFile('drumlib.bak.json',lib)}catch{}}
   $('#permBanner').style.display='none';
   $('#folderState').innerHTML='📁 <b>'+esc(root.name)+'</b> 연결됨 · 곡 '+tracks.length+'개';
   restoreState();renderAll();
 }
+/* 폴더 연결 전에 브라우저에 임시 저장해 둔 곡을 폴더로 옮긴다 */
+async function migrateLocal(){
+  let old=[];try{old=JSON.parse(localStorage.getItem('drum.tracks')||'[]')}catch{}
+  old=old.filter(t=>t&&t.src==='idb'&&!byId(t.id));
+  if(!old.length)return;
+  if(!confirm('이 브라우저에 임시로 저장된 곡 '+old.length+'개가 있습니다.\n연결한 폴더로 옮길까요? (옮기면 삭제되어도 폴더에 남습니다)'))return;
+  let ok=0;
+  for(const t of old){
+    try{
+      const blob=await idbGet('blobs',t.id);if(!blob)throw new Error('파일 없음');
+      const p=t.path&&t.path.length===3?t.path:[t.initial||'ㄱ',t.category||'미치도록쉬운드럼',safe(t.title)+'.mp3'];
+      t.path=await writeToFolder(p,blob);t.src='fs';await ensureCopies(t);tracks.push(t);ok++;
+    }catch(e){toast('옮기기 실패: '+t.title+' — '+e.message)}
+  }
+  await saveLib();
+  if(ok){localStorage.setItem('drum.tracks.migrated',localStorage.getItem('drum.tracks'));localStorage.removeItem('drum.tracks')}
+  renderAll();$('#folderState').innerHTML='📁 <b>'+esc(root.name)+'</b> 연결됨 · 곡 '+tracks.length+'개';toast(ok+'곡을 폴더로 옮겼습니다');
+}
 function loadLocal(){
   try{tracks=JSON.parse(localStorage.getItem('drum.tracks')||'[]')}catch{tracks=[]}
-  $('#folderState').textContent='폴더 미연결 · 이 브라우저에 임시 저장 (곡 '+tracks.length+'개)';
+  $('#folderState').textContent='⚠ 폴더 미연결 · 브라우저 임시 저장 (곡 '+tracks.length+'개, 브라우저가 지우면 사라질 수 있음)';
   restoreState();renderAll();
 }
 async function connectFolder(){
   if(!window.showDirectoryPicker){toast('이 브라우저는 폴더 연결을 지원하지 않습니다. Chrome/Edge를 사용하세요.');return}
-  try{root=await showDirectoryPicker({mode:'readwrite',id:'drumroot'});await idbPut('kv','root',root);await loadFolder();toast('폴더를 연결했습니다')}
-  catch(e){if(e.name!=='AbortError')toast('폴더 연결 실패: '+e.message)}
+  let h;
+  try{h=await showDirectoryPicker({mode:'readwrite',id:'drumroot'})}
+  catch(e){if(e.name!=='AbortError')alert('폴더 선택 실패: '+e.message+'\n\n문서·바탕화면·다운로드 폴더 자체나 드라이브 루트는 브라우저가 막습니다. 그 안에 새 폴더(예: 드럼음원)를 만들어 선택해 주세요.');return}
+  /* 1) 실제로 쓸 수 있는 폴더인지 시험 */
+  try{const tf=await h.getFileHandle('.drum-write-test',{create:true});const w=await tf.createWritable();await w.write('ok');await w.close();await h.removeEntry('.drum-write-test')}
+  catch(e){alert('이 폴더에는 파일을 저장할 수 없습니다 ('+e.name+').\n\n문서·바탕화면·다운로드 폴더 자체는 브라우저가 막습니다. 그 안에 새 폴더(예: 드럼음원)를 만든 뒤 선택하고, 편집 허용 질문에는 [변경 사항 저장]을 눌러 주세요.');return}
+  /* 2) 다음 실행 때도 기억되는지 확인 */
+  try{await idbPut('kv','root',h);const back=await idbGet('kv','root');if(!back||!(await back.isSameEntry(h)))throw new Error('기억 실패')}
+  catch(e){alert('폴더는 열었지만 이 창에서는 폴더를 기억하지 못합니다 ('+e.message+').\nChrome/Edge 일반 창에서 열어 연결해 주세요. 지금은 이번 실행 동안만 사용됩니다.')}
+  root=h;
+  await loadFolder();
+  await migrateLocal();
+  toast('폴더를 연결했습니다 — 저장 위치: '+root.name)
 }
 
 /* ---------- 오디오 ---------- */
@@ -609,7 +660,9 @@ $('#qClear').onclick=()=>{queue=[];qi=-1;renderQueue()};
 /* ---------- 재생 ---------- */
 async function playTrack(t){
   if(!t)return;initAudio();stopCount();
-  let f;try{f=await getFile(t)}catch(e){toast('파일을 열 수 없습니다: '+t.title+' (폴더 연결을 확인하세요)');return}
+  let f;try{f=await getFile(t)}catch(e){
+    if(root&&e&&e.name==='NotAllowedError'||(root&&(await root.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'))){try{if(await root.requestPermission({mode:'readwrite'})==='granted'){await loadFolder();const t2=byId(t.id);if(t2)return playTrack?playTrack(t2):undefined}}catch{}}
+    toast('파일을 열 수 없습니다: '+t.title+' (폴더 연결을 확인하세요)');return}
   if(objUrl)URL.revokeObjectURL(objUrl);
   objUrl=URL.createObjectURL(f);au.src=objUrl;cur=t;
   $('#npTitle').textContent=$('#mTitle').textContent=t.title;$('#npSub').textContent=$('#mSub').textContent=[t.singer,t.player,catLabel(t.category)].filter(Boolean).join(' · ');
@@ -1037,11 +1090,13 @@ $('#btnPerm').onclick=async()=>{
 };
 (async function boot(){
   buildDots();syncMetBtn();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
   try{
     const h=await idbGet('kv','root');
     if(h){root=h;
       if(await h.queryPermission({mode:'readwrite'})==='granted'){await loadFolder();return}
-      $('#permBanner').style.display='flex';$('#folderState').textContent='📁 '+h.name+' · 접근 허용 필요';renderAll();return;
+      tracks=readCache(h.name);
+      $('#permBanner').style.display='flex';$('#folderState').textContent='📁 '+h.name+' · 접근 허용 필요 (곡 '+tracks.length+'개는 안전하게 보관 중)';restoreState();renderAll();return;
     }
   }catch{}
   loadLocal();
