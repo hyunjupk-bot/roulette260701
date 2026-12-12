@@ -133,7 +133,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v9</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v10</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -768,7 +768,7 @@ function synApply(id,data,rev){
   syn.state='ok';syn.at=Date.now();synStatus();
 }
 function synPoll(){
-  if(!synCfg()||document.hidden||document.querySelector('.modal'))return;
+  if(!synCfg()||document.hidden||document.querySelector('.modal:not(.synm)'))return;
   Object.keys(syn.links).forEach(function(id){var l=syn.links[id];if(l.d)return;
     synRpc('room_rev',{p_code:l.code}).then(function(rev){syn.state='ok';
       if(rev!=null&&rev>l.rev&&!l.d)return synRpc('room_get',{p_code:l.code}).then(function(rows){var r=rows&&rows[0];if(r&&!syn.links[id].d)synApply(id,r.data,r.rev)});
@@ -783,7 +783,7 @@ function synStart(){
 function synStatus(){
   var b=$('#synBtn');if(!b)return;var l=syn.links[S&&S.currentTripId];
   b.classList.toggle('on',!!l);b.querySelector('.lbl').textContent=l?(l.d?' 동기화 중…':syn.state==='err'?' 연결 확인':' 함께 쓰는 중'):' 함께 쓰기';
-  var e=$('#synState');if(e)e.textContent=!l?'':syn.state==='err'?'⚠ 서버에 연결하지 못했습니다. 인터넷을 확인하면 자동으로 다시 시도합니다.':l.d?'저장 중…':'✅ 동기화됨'+(syn.at?' · '+new Date(syn.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'');
+  var e=$('#synState');if(e)e.textContent=!l?'':syn.state==='err'?'⚠ 서버에 연결하지 못했습니다. 인터넷을 확인하면 자동으로 다시 시도합니다.':l.d?'저장 중…':'✅ 동기화됨 (버전 '+l.rev+')'+(syn.at?' · '+new Date(syn.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'');
 }
 function synLink(code){return location.href.split('#')[0]+'#join='+code}
 function synJoin(code){
@@ -804,7 +804,7 @@ function syncModal(){
   '<div class="sub">비유하면 <b>코드가 열쇠인 공동 사물함</b>입니다. 한 사람이 고치면 5초 안에 상대 화면에도 나타납니다.</div><div class="row" style="flex-direction:column;align-items:stretch;gap:7px;margin:10px 0"><button class="btn pri" data-y="create">➕ 이 여행을 공유 코드로 만들기 (「'+esc(t.title)+'」)</button></div>'+
     '<div class="card"><b>상대방이 만든 코드로 참여</b><div class="row" style="margin-top:6px"><input id="jcode" class="sel" placeholder="예: ABCD-EFGH-JKMN" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn pri" data-y="join">참여</button></div></div>';
   var m=modal('<h2>👥 함께 쓰기 (실시간 동기화)</h2>'+body+'<div class="row" style="margin-top:8px"><button class="btn" data-y="close">닫기</button></div>');
-  synStatus();
+  m.classList.add('synm');synStatus();
   m.onclick=function(e){var b=e.target.closest('[data-y]');if(!b)return;var y=b.dataset.y;
     if(y==='close')m.remove();
     else if(y==='create'){var code=synNewCode();syn.links[t.id]={code:code,rev:0,d:0};synSave();
@@ -812,7 +812,9 @@ function syncModal(){
     else if(y==='join'){var v=$('#jcode',m).value;m.remove();synJoin(v)}
     else if(y==='copylink'||y==='copycode'){var txt=y==='copylink'?synLink(l.code):synShow(l.code);
       if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast('복사했습니다')},function(){prompt('복사하세요',txt)});else prompt('복사하세요',txt)}
-    else if(y==='now'){l.d=1;synFlush();setTimeout(function(){syn.links[t.id]&&synRpc('room_get',{p_code:l.code}).then(function(rows){var r=rows&&rows[0];if(r&&r.rev>syn.links[t.id].rev)synApply(t.id,r.data,r.rev);toast('동기화했습니다')})},600)}
+    else if(y==='now'){var L=syn.links[t.id];if(L.d){synFlush();toast('내 변경을 올리는 중입니다');return}
+      synRpc('room_get',{p_code:L.code}).then(function(rows){var r=rows&&rows[0];if(!r)return toast('서버에서 이 코드를 찾지 못했습니다');
+        if(r.rev>L.rev){synApply(t.id,r.data,r.rev);toast('상대방의 최신 내용을 가져왔습니다')}else toast('이미 최신입니다');synStatus()}).catch(function(){syn.state='err';synStatus();toast('서버에 연결하지 못했습니다')})}
     else if(y==='unlink'){if(confirm('이 기기에서만 연결을 해제합니다. 일정은 이 기기에 그대로 남고, 서버의 공유 여행은 그대로입니다.')){delete syn.links[t.id];synSave();m.remove();synStatus();toast('연결을 해제했습니다')}}
   };
 }
