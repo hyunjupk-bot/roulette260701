@@ -516,15 +516,44 @@ async function loadFolder(){
   $('#folderState').innerHTML='📁 <b>'+esc(root.name)+'</b> 연결됨 · 곡 '+tracks.length+'개';
   restoreState();renderAll();
 }
+/* 폴더 연결 전에 브라우저에 임시 저장해 둔 곡을 폴더로 옮긴다 */
+async function migrateLocal(){
+  let old=[];try{old=JSON.parse(localStorage.getItem('drum.tracks')||'[]')}catch{}
+  old=old.filter(t=>t&&t.src==='idb'&&!byId(t.id));
+  if(!old.length)return;
+  if(!confirm('이 브라우저에 임시로 저장된 곡 '+old.length+'개가 있습니다.\n연결한 폴더로 옮길까요? (옮기면 삭제되어도 폴더에 남습니다)'))return;
+  let ok=0;
+  for(const t of old){
+    try{
+      const blob=await idbGet('blobs',t.id);if(!blob)throw new Error('파일 없음');
+      const p=t.path&&t.path.length===3?t.path:[t.initial||'ㄱ',t.category||'미치도록쉬운드럼',safe(t.title)+'.mp3'];
+      t.path=await writeToFolder(p,blob);t.src='fs';await ensureCopies(t);tracks.push(t);ok++;
+    }catch(e){toast('옮기기 실패: '+t.title+' — '+e.message)}
+  }
+  await saveLib();
+  if(ok){localStorage.setItem('drum.tracks.migrated',localStorage.getItem('drum.tracks'));localStorage.removeItem('drum.tracks')}
+  renderAll();$('#folderState').innerHTML='📁 <b>'+esc(root.name)+'</b> 연결됨 · 곡 '+tracks.length+'개';toast(ok+'곡을 폴더로 옮겼습니다');
+}
 function loadLocal(){
   try{tracks=JSON.parse(localStorage.getItem('drum.tracks')||'[]')}catch{tracks=[]}
-  $('#folderState').textContent='폴더 미연결 · 이 브라우저에 임시 저장 (곡 '+tracks.length+'개)';
+  $('#folderState').textContent='⚠ 폴더 미연결 · 브라우저 임시 저장 (곡 '+tracks.length+'개, 브라우저가 지우면 사라질 수 있음)';
   restoreState();renderAll();
 }
 async function connectFolder(){
   if(!window.showDirectoryPicker){toast('이 브라우저는 폴더 연결을 지원하지 않습니다. Chrome/Edge를 사용하세요.');return}
-  try{root=await showDirectoryPicker({mode:'readwrite',id:'drumroot'});await idbPut('kv','root',root);await loadFolder();toast('폴더를 연결했습니다')}
-  catch(e){if(e.name!=='AbortError')toast('폴더 연결 실패: '+e.message)}
+  let h;
+  try{h=await showDirectoryPicker({mode:'readwrite',id:'drumroot'})}
+  catch(e){if(e.name!=='AbortError')alert('폴더 선택 실패: '+e.message+'\n\n문서·바탕화면·다운로드 폴더 자체나 드라이브 루트는 브라우저가 막습니다. 그 안에 새 폴더(예: 드럼음원)를 만들어 선택해 주세요.');return}
+  /* 1) 실제로 쓸 수 있는 폴더인지 시험 */
+  try{const tf=await h.getFileHandle('.drum-write-test',{create:true});const w=await tf.createWritable();await w.write('ok');await w.close();await h.removeEntry('.drum-write-test')}
+  catch(e){alert('이 폴더에는 파일을 저장할 수 없습니다 ('+e.name+').\n\n문서·바탕화면·다운로드 폴더 자체는 브라우저가 막습니다. 그 안에 새 폴더(예: 드럼음원)를 만든 뒤 선택하고, 편집 허용 질문에는 [변경 사항 저장]을 눌러 주세요.');return}
+  /* 2) 다음 실행 때도 기억되는지 확인 */
+  try{await idbPut('kv','root',h);const back=await idbGet('kv','root');if(!back||!(await back.isSameEntry(h)))throw new Error('기억 실패')}
+  catch(e){alert('폴더는 열었지만 이 창에서는 폴더를 기억하지 못합니다 ('+e.message+').\nChrome/Edge 일반 창에서 열어 연결해 주세요. 지금은 이번 실행 동안만 사용됩니다.')}
+  root=h;
+  await loadFolder();
+  await migrateLocal();
+  toast('폴더를 연결했습니다 — 저장 위치: '+root.name)
 }
 
 /* ---------- 오디오 ---------- */
