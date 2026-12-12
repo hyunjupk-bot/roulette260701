@@ -95,6 +95,8 @@ dialog h3{margin:0 0 12px}
 .chk{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13px}
 
 /* ===== 3D 버튼 덱 ===== */
+.hbtn{display:inline-flex;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;background:#12141a}
+.hbtn:hover{border-color:var(--ac)}
 .deck{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;padding:26px 20px 8px;max-width:1500px;margin:0 auto}
 .dk{position:relative;width:128px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;color:var(--mut);border-radius:0}
 .dk:hover{border:0}
@@ -246,6 +248,7 @@ body.isrec .bdg.rec{display:block}
   <button id="btnAdd" class="pri">＋ 음원 등록</button>
   <button id="btnGroup" title="가수별/연주자별 폴더를 모든 곡에 대해 생성">🗂 가수·연주자 폴더 정리</button>
   <button id="btnRemote" title="휴대폰을 리모컨으로 연결">📱 리모컨</button>
+  <a href="help.html" class="hbtn" id="btnHelp" title="사용 설명서" target="_blank" rel="noopener">📖 사용법</a>
   <button id="btnRecent" title="좌측 하단 최근 연주곡 창 접기/펼치기">🕘 최근 연주곡</button>
 </header>
 <div class="banner" id="permBanner"><span>저장된 음원 폴더에 다시 접근하려면 허용이 필요합니다.</span><button id="btnPerm" class="pri">폴더 접근 허용</button></div>
