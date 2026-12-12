@@ -38,6 +38,15 @@ main{flex:1;display:flex;min-height:0;position:relative}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .chips::-webkit-scrollbar{height:8px}.chips::-webkit-scrollbar-thumb{background:#c9bfae;border-radius:8px}.chips::-webkit-scrollbar-track{background:rgba(0,0,0,.05);border-radius:8px}
 .chipwrap{display:flex;align-items:center;gap:4px}.chipwrap .chips{flex:1;min-width:0;scroll-behavior:smooth}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gcard{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;color:inherit;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:.15s}
+.gcard:hover{border-color:var(--coral);transform:translateY(-2px)}
+.gcard img{width:100%;height:170px;object-fit:cover;object-position:top;background:#eee}
+.gcard .gt{padding:9px 11px;display:flex;flex-direction:column;gap:2px}.gpdf{justify-content:center}.gicon{font-size:42px;text-align:center;padding:26px 0 8px;background:#f7efe6}
+.gview{position:fixed;inset:0;z-index:50;background:rgba(15,20,28,.92);display:flex;flex-direction:column}
+.gview .gbox{flex:1;overflow:auto;padding:0 8px 16px;text-align:center;-webkit-overflow-scrolling:touch}.gview img{width:100%;max-width:860px;height:auto;cursor:zoom-in}
+.gview .gcap{color:#fff;padding:12px 56px 8px 14px;font-weight:700;font-size:14px}
+.gclose{position:absolute;top:8px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:17px;cursor:pointer;z-index:2}
 .hb.on{background:#1f9d6b;color:#fff}.chipnav{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:12px;line-height:1;padding:0}.chipnav:hover{border-color:var(--coral);color:var(--coral)}
 .chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;transition:.15s;user-select:none}
 .chip:hover{border-color:var(--coral)}.chip.on{background:var(--coral);color:#fff;border-color:var(--coral);box-shadow:0 3px 10px rgba(242,107,77,.4)}
@@ -133,7 +142,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v10</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v11</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -357,6 +366,33 @@ function openForm(title,fields,onSave,extra){
 }
 function mkPlace(o){return Object.assign({id:gid('p'),name:'',cat:'sight',lat:0,lng:0,mode:'walk',time:'',cost:0,cur:'EUR',optional:false,unconfirmed:false,paid:false,actual:null,memo:'',url:'',visited:false,rating:0,refs:[],important:false},o)}
 
+/* ===== 가이드 탭 (인포그래픽 이미지 모음) ===== */
+var GUIDES=[
+ ['hotel','🏨','호텔 가이드','10곳 숙박 · 객실 · 사이트','guides/hotel.webp'],
+ ['wr','🍷','레드와인 가이드','도시별 주문 추천','guides/wine-red.webp'],
+ ['ww','🥂','화이트와인 가이드','도시별 주문 추천','guides/wine-white.webp'],
+ ['beer','🍺','맥주 가이드','도시별 대표 맥주·안주','guides/beer.webp'],
+ ['m1','⛪','미사 순례 1부','1~12일 포르투갈·안달루시아','guides/mass-part1.webp'],
+ ['m2','⛪','미사 순례 2부','13~22일 안달루시아·마요르카·카탈루냐','guides/mass-part2.webp']
+];
+function viewGuide(){
+  var h='<div class="sub" style="margin:6px 0 10px">카드를 누르면 크게 열리고, 이미지를 누르면 확대/축소됩니다. 몬세라트 상세 일정은 일정 탭 22일차의 확인 주석 [17]에도 정리돼 있습니다.</div><div class="ggrid">';
+  GUIDES.forEach(function(g,i){h+='<div class="gcard" data-a="guide" data-i="'+i+'"><img loading="lazy" src="'+g[4]+'" alt="'+esc(g[2])+'" onerror="this.style.display=\'none\'"><div class="gt"><b>'+g[1]+' '+esc(g[2])+'</b><span class="sub">'+esc(g[3])+'</span></div></div>'});
+  h+='<a class="gcard gpdf" href="guides/montserrat.pdf" target="_blank" rel="noopener"><div class="gicon">🏔</div><div class="gt"><b>몬세라트 당일치기 가이드 (PDF)</b><span class="sub">바르셀로나 → 몬세라트 · 5쪽 · 새 탭에서 열기</span></div></a></div>';
+  return h;
+}
+function openGuide(i){
+  var g=GUIDES[i];if(!g)return;
+  var o=document.createElement('div');o.className='gview';
+  o.innerHTML='<button class="gclose" title="닫기">✕</button><div class="gcap">'+g[1]+' '+esc(g[2])+' · 이미지를 누르면 확대/축소</div><div class="gbox"><img src="'+g[4]+'" alt="'+esc(g[2])+'"></div>';
+  var im=o.querySelector('img'),z=false;
+  im.onclick=function(){z=!z;im.style.width=z?'220%':'';im.style.maxWidth=z?'none':''};
+  im.onerror=function(){o.querySelector('.gbox').innerHTML='<div style="color:#fff;padding:20px">이미지를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</div>'};
+  o.querySelector('.gclose').onclick=function(){o.remove();document.removeEventListener('keydown',kd)};
+  var kd=function(e){if(e.key==='Escape'){o.remove();document.removeEventListener('keydown',kd)}};
+  document.addEventListener('keydown',kd);document.body.appendChild(o);
+}
+
 /* ===== 일정 탭 ===== */
 function viewPlan(t){
   var h='<div class="stick"><div class="chipwrap"><button class="chipnav" data-a="chipL" title="왼쪽으로">◀</button><div class="chips" id="dchips"><span class="chip'+(ui.day<0?' on':'')+'" data-a="day" data-i="-1">전체</span>';
@@ -503,12 +539,12 @@ function viewStats(t){
 }
 
 /* ===== 렌더 ===== */
-var TABS=[['plan','🗺 일정'],['res','🏨 예약'],['list','✅ 준비물'],['stats','📊 통계'],['budget','💶 예산']];
+var TABS=[['plan','🗺 일정'],['res','🏨 예약'],['list','✅ 준비물'],['stats','📊 통계'],['budget','💶 예산'],['guide','📚 가이드']];
 function render(fit){renderHeader();renderTabs();renderBody();renderMap(fit)}
 function renderHeader(){var sel=$('#tripSel');sel.innerHTML=S.trips.map(function(t){return '<option value="'+esc(t.id)+'"'+(t.id===S.currentTripId?' selected':'')+'>'+esc(t.title)+'</option>'}).join('')}
 function renderTabs(){$('#tabs').innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(ui.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')}
 function renderBody(){
-  var t=trip(),b=$('#body'),st=b.scrollTop,v={plan:viewPlan,res:viewRes,list:viewList,stats:viewStats,budget:viewBudget}[ui.tab];
+  var t=trip(),b=$('#body'),st=b.scrollTop,v={plan:viewPlan,res:viewRes,list:viewList,stats:viewStats,budget:viewBudget,guide:viewGuide}[ui.tab];
   b.innerHTML=v(t);b.scrollTop=st;initSort();
 }
 function reorderDays(from,to){
@@ -868,6 +904,7 @@ document.addEventListener('click',function(e){
     case 'editPlace':var o=findPlace(id);placeForm(o.p,o.d,false);break;
     case 'delPlace':var o2=findPlace(id);if(confirm('「'+o2.p.name+'」을(를) 삭제할까요?')){t.days[o2.d].places.splice(o2.i,1);t.reservations.forEach(function(r){if(r.placeId===id)r.placeId=null});save();render(false)}break;
     case 'up':move(id,-1);break;case 'down':move(id,1);break;
+    case 'guide':openGuide(i);break;
     case 'catMode':ui.catMode=el.dataset.v==='cost'?'cost':'n';renderBody();break;
     case 'copy':var oc=findPlace(id),nv2=prompt('복사할 일자 번호를 입력하세요 (1~'+t.days.length+')\n비워두면 같은 일자 바로 아래에 복사합니다','');if(nv2===null)break;
       var td=nv2.trim()?Math.min(t.days.length,Math.max(1,parseInt(nv2,10)||oc.d+1))-1:oc.d,cp=clone(oc.p);cp.id=gid('p');cp.visited=false;cp.rating=0;cp.paid=false;cp.actual=null;
