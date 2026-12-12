@@ -83,7 +83,7 @@ dialog h3{margin:0 0 12px}
 .addrow{display:grid;grid-template-columns:2fr 1.3fr 1.3fr 70px;gap:6px;margin-top:8px}
 .addrow .path{grid-column:1/-1;font-size:12px;color:var(--mut)}
 .dlgbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:99px;display:none;z-index:99;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:99px;display:none;z-index:99;max-width:90vw}
 .banner{background:#3a210c;border:1px solid var(--ac);border-radius:10px;padding:10px 14px;margin:12px 20px 0;display:none;align-items:center;gap:10px}
 .hint{color:var(--mut);font-size:12px}
 .chk{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13px}
@@ -113,7 +113,7 @@ body.isrec .bdg.rec{display:block}
 .side{position:sticky;top:12px;align-self:start}
 @media(max-width:980px){.side{position:static}.dk{width:96px}.dk .cap{width:84px;height:76px}.ic{width:50px;height:50px}}
 /* ===== 이퀄라이저 ===== */
-#eqCv{width:100%;height:170px;display:block;background:radial-gradient(#1a1d27,#0f1116);border:1px solid var(--line);border-radius:12px}
+#eqCv{width:100%;height:120px;display:block;background:radial-gradient(#1a1d27,#0f1116);border:1px solid var(--line);border-radius:12px}
 .eqbands{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}
 .band{display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(#20242f,#12141a);border:1px solid var(--line);border-radius:12px;padding:8px 0 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .band .db{font-size:11px;color:var(--ac2);font-variant-numeric:tabular-nums;height:14px}
@@ -129,15 +129,41 @@ body.isrec .bdg.rec{display:block}
 .chip.on{background:var(--ac);color:#1a1000;border-color:var(--ac);font-weight:700}
 .mini{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 2px}
 .dots.mini{margin:0}.dots.mini i{width:12px;height:12px}
-.rwin{position:fixed;left:16px;bottom:16px;width:310px;z-index:60;background:rgba(29,32,41,.96);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.6),0 0 0 1px rgba(255,122,26,.15)}
-.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;font-weight:700;cursor:pointer;border-radius:14px 14px 0 0;background:linear-gradient(#2a2f3e,#1d2029)}
-.rhead small{color:var(--mut);font-weight:400;margin-left:4px}
-.rbody{max-height:min(42vh,380px);overflow:auto;padding:4px 6px 8px}
-.rwin.min .rbody{display:none}
-.rwin.min .rhead{border-radius:14px}
-.rwin .trk{padding:6px 6px}
-.rwin .empty{padding:14px 6px;font-size:13px}
-@media(max-width:700px){.rwin{width:calc(100vw - 32px)}}
+
+.logo{height:52px;width:auto}
+.empty img{width:170px;opacity:.9}
+.dk .cap{width:96px;height:84px}
+.ic{width:58px;height:58px}
+.deck{padding-top:20px}
+.panel.hidden{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px 14px}
+.mbar{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin:4px 0 14px}
+.mbar .mplay{background:var(--ac);border-color:var(--ac);color:#1a1000;min-width:48px;font-size:18px}
+.mtitle{display:flex;flex-direction:column;min-width:0;width:34%;line-height:1.25}
+.mtitle b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtitle span{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar input[type=range]{flex:1}.mt{color:var(--mut);font-size:12px;width:38px;text-align:center}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:clamp(320px,calc(100vh - 450px),620px)}
+.slot{min-height:0;min-width:0;display:flex}
+.slot>.panel{flex:1;min-width:0;min-height:0;display:flex}
+.slot .card{flex:1;margin:0;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:auto}
+.slot .card>*{flex-shrink:0}
+#p-songs .card{overflow:hidden}
+#list{flex:1 1 0!important;min-height:0;max-height:none}
+#queue{flex:1 1 0!important;min-height:0;overflow:auto}
+#recentList{flex:1 1 0!important;min-height:0;overflow:auto}
+#p-player .now-top img{height:96px;width:auto;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+#p-player canvas#vis{height:110px}
+.metstrip{position:sticky;bottom:10px;z-index:30;margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(#272b3a,#1b1e28);border:1px solid #3a4054;border-radius:16px;padding:10px 18px;box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.metstrip .ic{width:40px;height:40px}
+.ms-l{display:flex;align-items:center;gap:14px}
+.ms-l .bpmbig{min-width:80px;text-align:left;font-size:30px}.ms-l .bpmbig small{margin-left:5px}
+.ms-l .dots{margin:0}
+.ms-c{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap;justify-content:center;min-width:0}
+.ms-c label,.ms-r label{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;white-space:nowrap}
+.ms-c input[type=number]{width:66px;padding:5px 7px}.ms-c select{width:auto;padding:5px 8px}.ms-c input[type=range]{width:70px}.ms-l .dots i{width:14px;height:14px}.ms-l .dots{gap:6px}
+.ms-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:980px){.stage{grid-template-columns:1fr;height:auto}.slot{height:480px}.dk{width:92px}.dk .cap{width:80px;height:72px}.ic{width:48px;height:48px}.mtitle{width:26%}}
 </style>
 </head>
 <body>
@@ -188,9 +214,24 @@ body.isrec .bdg.rec{display:block}
  <rect x="29.5" y="49" width="5" height="9" fill="#aab1c4"/><rect x="19" y="57" width="26" height="5" rx="2.5" fill="url(#gMetal)"/>
  <circle cx="53" cy="9" r="6" fill="url(#gRed)" stroke="#8f1424" stroke-width="1"/>
 </symbol>
+<symbol id="ic-play" viewBox="0 0 64 64">
+ <circle cx="32" cy="32" r="28" fill="url(#gMetal)" stroke="#6d7488" stroke-width="1"/>
+ <circle cx="32" cy="32" r="22" fill="url(#gDisc)"/>
+ <path d="M26 19V45L47 32Z" fill="url(#gOr)" stroke="#a24a08" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M9 22A26 26 0 0 1 28 6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="9" cy="54" r="4" fill="url(#gMetal)"/><circle cx="55" cy="54" r="4" fill="url(#gMetal)"/>
+</symbol>
+<symbol id="ic-recent" viewBox="0 0 64 64">
+ <circle cx="32" cy="32" r="28" fill="url(#gMetal)" stroke="#6d7488" stroke-width="1"/>
+ <circle cx="32" cy="32" r="22" fill="#1b1e28"/>
+ <rect x="30.5" y="12" width="3" height="5" rx="1.2" fill="#9aa1b5"/><rect x="30.5" y="47" width="3" height="5" rx="1.2" fill="#9aa1b5"/><rect x="12" y="30.5" width="5" height="3" rx="1.2" fill="#9aa1b5"/><rect x="47" y="30.5" width="5" height="3" rx="1.2" fill="#9aa1b5"/>
+ <path d="M32 32V18" stroke="#eceef5" stroke-width="3" stroke-linecap="round"/><path d="M32 32L42 38" stroke="url(#gOr)" stroke-width="3.4" stroke-linecap="round"/>
+ <circle cx="32" cy="32" r="3.4" fill="#ffd27a"/>
+ <path d="M9 22A26 26 0 0 1 28 6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+</symbol>
 </svg>
 <header>
-  <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="22" ry="9" fill="#ff7a1a"/><rect x="10" y="30" width="44" height="10" fill="#ffb347"/><ellipse cx="32" cy="30" rx="22" ry="9" fill="#fff4e0"/><path d="M8 6 L30 24 M56 6 L34 24" stroke="#eceef5" stroke-width="4" stroke-linecap="round"/></svg>
+  <img src="drum-kit.svg" class="logo" alt="">
   <h1>드럼 반주기 <small>Drum Backing Player</small></h1>
   <span class="sp"></span>
   <span id="folderState">폴더 미연결 · 이 브라우저에 임시 저장</span>
@@ -203,14 +244,21 @@ body.isrec .bdg.rec{display:block}
 
 <nav class="deck" id="deck">
   <button class="dk on" data-p="songs" title="곡 선택 (1)"><span class="cap"><svg class="ic"><use href="#ic-disc"/></svg></span><b>곡 선택</b></button>
-  <button class="dk" data-p="eq" title="이퀄라이저 (2)"><i class="bdg" id="bdEq"></i><span class="cap"><svg class="ic"><use href="#ic-eq"/></svg></span><b>이퀄라이저</b></button>
-  <button class="dk" data-p="met" title="메트로놈 (3)"><i class="bdg" id="bdMet"></i><span class="cap"><svg class="ic"><use href="#ic-met"/></svg></span><b>메트로놈</b></button>
-  <button class="dk" data-p="queue" title="연주 대기곡 (4)"><i class="bdg" id="bdQ"></i><span class="cap"><svg class="ic"><use href="#ic-queue"/></svg></span><b>연주 대기곡</b></button>
-  <button class="dk" data-p="rec" title="녹음 (5)"><i class="bdg rec"></i><span class="cap"><svg class="ic"><use href="#ic-mic"/></svg></span><b>녹음</b></button>
+  <button class="dk" data-p="player" title="연주곡 설정 (2)"><span class="cap"><svg class="ic"><use href="#ic-play"/></svg></span><b>연주곡 설정</b></button>
+  <button class="dk" data-p="eq" title="이퀄라이저 (3)"><i class="bdg" id="bdEq"></i><span class="cap"><svg class="ic"><use href="#ic-eq"/></svg></span><b>이퀄라이저</b></button>
+  <button class="dk on" data-t="met" title="메트로놈 켜기/끄기 (4)"><i class="bdg" id="bdMet"></i><span class="cap"><svg class="ic"><use href="#ic-met"/></svg></span><b>메트로놈</b></button>
+  <button class="dk" data-p="recent" title="최근 연주곡 (5)"><span class="cap"><svg class="ic"><use href="#ic-recent"/></svg></span><b>최근 연주곡</b></button>
+  <button class="dk" data-p="rec" title="녹음 (6)"><i class="bdg rec"></i><span class="cap"><svg class="ic"><use href="#ic-mic"/></svg></span><b>녹음</b></button>
 </nav>
-<main>
-<section class="panels">
-  <div class="panel" id="p-songs"><div class="card">
+<div class="wrap">
+  <div class="mbar">
+    <button id="mPrev" class="sm" title="이전">⏮</button><button id="mPlay" class="mplay" title="재생/정지 (Space)">▶</button><button id="mNext" class="sm" title="다음">⏭</button>
+    <div class="mtitle"><b id="mTitle">곡을 선택하세요</b><span id="mSub"></span></div>
+    <span id="mCur" class="mt">0:00</span><input type="range" id="mSeek" min="0" max="1000" value="0"><span id="mDur" class="mt">0:00</span>
+  </div>
+  <div class="stage">
+    <div class="slot">
+      <div class="panel" id="p-songs"><div class="card">
     <h2><svg class="ic"><use href="#ic-disc"/></svg> 곡 선택 · 연주곡 찾기</h2>
     <div class="searchrow">
       <input type="text" id="q" placeholder="초성(ㄱㅅ), 곡명, 가수, 연주자로 검색" autocomplete="off">
@@ -222,45 +270,40 @@ body.isrec .bdg.rec{display:block}
     <div id="list"></div>
   </div>
 </div>
-  <div class="panel hidden" id="p-eq"><div class="card">
+      <div class="panel hidden" id="p-player">
+  <div class="card">
+    <div class="now-top">
+      <img src="drum-kit.svg" alt="">
+      <div style="min-width:0"><div id="npTitle">곡을 선택하세요</div><div id="npSub">목록에서 곡을 눌러 연주 · ＋로 대기곡 추가</div></div>
+    </div>
+    <canvas id="vis"></canvas>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <div class="time"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    <div class="ctl">
+      <button id="bPrev" title="이전 대기곡">⏮</button>
+      <button id="bBack" title="5초 뒤로">−5</button>
+      <button id="bPlay" class="big">▶</button>
+      <button id="bFwd" title="5초 앞으로">+5</button>
+      <button id="bNext" title="다음 대기곡">⏭</button>
+    </div>
+    <div class="row"><label>음원 볼륨</label><input type="range" id="vol" min="0" max="100" value="80"></div>
+    <div class="row"><label>재생 속도</label><input type="range" id="speed" min="50" max="130" value="100" style="flex:1"><span id="speedV" style="width:48px;text-align:right">1.00x</span></div>
+  </div>
+
+  
+</div>
+      <div class="panel hidden" id="p-eq"><div class="card">
     <h2><svg class="ic"><use href="#ic-eq"/></svg> 이퀄라이저 <span class="cnt"><label class="chk"><input type="checkbox" id="eqOn" checked> 사용</label></span></h2>
     <canvas id="eqCv"></canvas>
     <div class="eqbands" id="eqBands"></div>
     <div class="chips" id="eqPre"></div>
     <div class="row"><button id="eqReset" class="sm">초기화</button><span class="hint">음원 전체에 적용되며 녹음 믹스에도 반영됩니다. 슬라이더를 더블클릭하면 0dB로 돌아갑니다.<br>‘드럼 자리 비우기’는 드럼 대역을 줄여 내가 연주할 자리를 만드는 효과이며, 드럼을 완전히 없애지는 못합니다.</span></div>
   </div></div>
-  <div class="panel hidden" id="p-met"><div class="card">
-    <h2><svg class="ic"><use href="#ic-met"/></svg> 메트로놈 <span class="cnt hint">앱 내장 · 곡 BPM에 자동 동기</span></h2>
-    <div class="dots" id="dots"></div>
-    <div class="grid2">
-      <div><div class="bpmbig"><span id="bpmShow">--</span> <small>BPM</small></div></div>
-      <div class="row" style="margin:0">
-        <input type="number" id="bpm" min="20" max="300" placeholder="BPM 입력" style="flex:1">
-        <button id="bTap" class="sm">탭 템포</button>
-      </div>
-    </div>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="metOn" checked> 곡 재생 시 메트로놈</label>
-      <label class="chk"><input type="checkbox" id="countIn" checked> 카운트인(1마디)</label>
-      <button id="bFree" class="sm">단독 실행</button>
-    </div>
-    <div class="grid2">
-      <div class="row"><label>박자</label><select id="bpb"><option value="2">2박</option><option value="3">3박</option><option value="4" selected>4박</option><option value="5">5박</option><option value="6">6박</option><option value="7">7박</option></select></div>
-      <div class="row"><label>첫 박(초)</label><input type="number" id="offset" step="0.01" min="0" value="0" style="flex:1"><button id="bOffNow" class="sm" title="현재 재생 위치를 첫 박으로 지정">지금</button></div>
-    </div>
-    <div class="row"><label>클릭 볼륨</label><input type="range" id="clickVol" min="0" max="100" value="70"></div>
-    <div class="hint">곡이 시작될 때 첫 박이 맞지 않으면, 첫 박 위치에서 일시정지 후 [지금]을 눌러 맞추세요. BPM·박자·첫 박은 곡별로 저장됩니다.</div>
-  </div>
-
-  </div>
-  <div class="panel hidden" id="p-queue"><div class="card">
-    <h2><svg class="ic"><use href="#ic-queue"/></svg> 연주 대기곡 <span class="cnt"><span id="qCnt">0</span> / 10</span></h2>
-    <ul id="queue"></ul>
-    <div class="row"><button id="qClear" class="sm">대기곡 비우기</button><span class="hint">곡이 끝나면 다음 대기곡이 자동 재생됩니다.</span></div>
-  </div>
-
-  </div>
-  <div class="panel hidden" id="p-rec"><div class="card" id="recCard">
+      <div class="panel hidden" id="p-recent"><div class="card">
+    <h2><svg class="ic"><use href="#ic-recent"/></svg> 최근 연주곡 <span class="cnt"><span id="rCnt">0/10</span> <button id="recentClear" class="sm">기록 지우기</button></span></h2>
+    <div id="recentList"></div>
+  </div></div>
+      <div class="panel hidden" id="p-rec"><div class="card" id="recCard">
     <h2><svg class="ic"><use href="#ic-mic"/></svg> 녹음 (믹싱기 + 반주) <span class="recdot"></span><span class="cnt" id="recTime">00:00</span></h2>
     <div class="row"><label>입력 장치</label><select id="inDev" style="flex:1"><option value="">기본 입력 장치</option></select><button id="bDev" class="sm">장치 새로고침</button></div>
     <div class="row"><label>입력 볼륨</label><input type="range" id="inGain" min="0" max="200" value="100"></div>
@@ -274,31 +317,30 @@ body.isrec .bdg.rec{display:block}
     <div class="hint">믹싱기를 USB 오디오 인터페이스로 연결하면 입력 장치로 나타납니다. 반주와 입력이 합쳐져 하나의 파일로 저장됩니다.</div>
   </div>
 </div>
-</section>
-<section class="side">
-  <div class="card">
-    <div class="now-top">
-      <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#252936"/><ellipse cx="48" cy="58" rx="28" ry="11" fill="#ff7a1a"/><rect x="20" y="44" width="56" height="14" fill="#ffb347"/><ellipse cx="48" cy="44" rx="28" ry="11" fill="#fff4e0"/><path d="M14 10 L44 36 M82 10 L52 36" stroke="#eceef5" stroke-width="5" stroke-linecap="round"/></svg>
-      <div style="min-width:0"><div id="npTitle">곡을 선택하세요</div><div id="npSub">목록에서 곡을 눌러 연주 · ＋로 대기곡 추가</div></div>
     </div>
-    <canvas id="vis"></canvas>
-    <input type="range" id="seek" min="0" max="1000" value="0">
-    <div class="time"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
-    <div class="mini"><div class="dots mini" id="dotsMini"></div><span class="badge" id="bpmMini">BPM -</span></div>
-    <div class="ctl">
-      <button id="bPrev" title="이전 대기곡">⏮</button>
-      <button id="bBack" title="5초 뒤로">−5</button>
-      <button id="bPlay" class="big">▶</button>
-      <button id="bFwd" title="5초 앞으로">+5</button>
-      <button id="bNext" title="다음 대기곡">⏭</button>
-    </div>
-    <div class="row"><label>음원 볼륨</label><input type="range" id="vol" min="0" max="100" value="80"></div>
-    <div class="row"><label>재생 속도</label><input type="range" id="speed" min="50" max="130" value="100" style="flex:1"><span id="speedV" style="width:48px;text-align:right">1.00x</span></div>
+    <div class="slot"><div class="panel" id="p-queue"><div class="card">
+    <h2><svg class="ic"><use href="#ic-queue"/></svg> 연주 대기곡 <span class="cnt"><span id="qCnt">0</span> / 10</span></h2>
+    <ul id="queue"></ul>
+    <div class="row"><button id="qClear" class="sm">대기곡 비우기</button><span class="hint">곡이 끝나면 다음 대기곡이 자동 재생됩니다.</span></div>
   </div>
 
-  
-</section>
-</main>
+  </div></div>
+  </div>
+  <section class="metstrip" id="metstrip" aria-label="메트로놈">
+    <div class="ms-l"><svg class="ic"><use href="#ic-met"/></svg><div class="bpmbig"><span id="bpmShow">--</span><small>BPM</small></div><div class="dots" id="dots"></div></div>
+    <div class="ms-c">
+      <label>BPM <input type="number" id="bpm" min="20" max="300" placeholder="입력"></label><button id="bTap" class="sm">탭 템포</button>
+      <label>박자 <select id="bpb"><option value="2">2박</option><option value="3">3박</option><option value="4" selected>4박</option><option value="5">5박</option><option value="6">6박</option><option value="7">7박</option></select></label>
+      <label>첫 박(초) <input type="number" id="offset" step="0.01" min="0" value="0"></label><button id="bOffNow" class="sm" title="현재 재생 위치를 첫 박으로 지정">지금</button>
+      <label>클릭 <input type="range" id="clickVol" min="0" max="100" value="70"></label>
+    </div>
+    <div class="ms-r">
+      <label class="chk"><input type="checkbox" id="metOn" checked> 메트로놈 연동</label>
+      <label class="chk"><input type="checkbox" id="countIn" checked> 카운트인</label>
+      <button id="bFree" class="sm">단독 실행</button>
+    </div>
+  </section>
+</div>
 
 <!-- 음원 등록 -->
 <dialog id="addDlg">
@@ -326,11 +368,7 @@ body.isrec .bdg.rec{display:block}
   <div class="dlgbtn"><button id="eDel" style="margin-right:auto;color:var(--red)">라이브러리에서 제거</button><button id="eCancel">취소</button><button id="eSave" class="pri">저장</button></div>
 </dialog>
 
-<!-- 최근 연주곡: 좌측 하단 플로팅 창 -->
-<aside id="recentWin" class="rwin" aria-label="최근 연주곡">
-  <div class="rhead"><span>🕘 최근 연주곡 <small id="rCnt">0/10</small></span><span><button id="recentClear" class="sm" title="기록 지우기">지우기</button> <button id="recentClose" class="sm" title="접기/펼치기">▾</button></span></div>
-  <div id="recentList" class="rbody"></div>
-</aside>
+
 
 <audio id="au" preload="auto"></audio>
 <div id="toast"></div>
@@ -507,7 +545,7 @@ function renderList(){
   el.innerHTML=Object.keys(g).sort(coll.compare).map(k=>`<details ${q||Object.keys(g).length<4?'open':''}><summary>${view==='folder'?'📂':view==='singer'?'🎤':'🥁'} ${esc(k)}<span class="n">${g[k].length}곡</span></summary>${g[k].map(trkRow).join('')}</details>`).join('');
 }
 function renderQueue(){
-  $('#qCnt').textContent=queue.length;$('#bdQ').textContent=queue.length||'';
+  $('#qCnt').textContent=queue.length;
   $('#queue').innerHTML=queue.map((id,i)=>{const t=byId(id);return `<li class="${i===qi?'cur':i<qi?'done':''}" data-i="${i}"><span class="no">${i+1}</span><span class="nm" data-a="qplay">${esc(t.title)} <span class="hint">${esc(t.singer)}</span></span>${t.bpm?`<span class="badge">${t.bpm}</span>`:''}<button class="sm" data-a="up">▲</button><button class="sm" data-a="down">▼</button><button class="sm" data-a="del">✕</button></li>`}).join('')||'<li class="hint" style="border:0;background:none">목록에서 ＋를 눌러 연주 순서를 만드세요 (최대 10곡)</li>';
   persist();
 }
@@ -540,7 +578,7 @@ async function playTrack(t){
   let f;try{f=await getFile(t)}catch(e){toast('파일을 열 수 없습니다: '+t.title+' (폴더 연결을 확인하세요)');return}
   if(objUrl)URL.revokeObjectURL(objUrl);
   objUrl=URL.createObjectURL(f);au.src=objUrl;cur=t;
-  $('#npTitle').textContent=t.title;$('#npSub').textContent=[t.singer,t.player,catLabel(t.category)].filter(Boolean).join(' · ');
+  $('#npTitle').textContent=$('#mTitle').textContent=t.title;$('#npSub').textContent=$('#mSub').textContent=[t.singer,t.player,catLabel(t.category)].filter(Boolean).join(' · ');
   $('#bpm').value=t.bpm||'';$('#bpb').value=t.bpb||4;$('#offset').value=t.offset||0;showBpm();
   recents=recents.filter(r=>r.id!==t.id);recents.unshift({id:t.id,at:Date.now()});recents=recents.slice(0,MAXR);
   persist();renderList();renderQueue();metReset();
@@ -563,14 +601,16 @@ function togglePlay(){
   if(counting){stopCount();upd();return}
   au.paused?startPlayback():au.pause();
 }
-const upd=()=>{$('#bPlay').textContent=(!au.paused||counting)?'⏸':'▶'};
+const upd=()=>{const t=(!au.paused||counting)?'⏸':'▶';$('#bPlay').textContent=t;$('#mPlay').textContent=t};
 au.onplay=upd;au.onpause=upd;
 au.onended=()=>{upd();if(qi>=0&&qi+1<queue.length){qi++;playTrack(byId(queue[qi]))}else renderQueue()};
-au.onloadedmetadata=()=>$('#tDur').textContent=fmt(au.duration);
-au.ontimeupdate=()=>{$('#tCur').textContent=fmt(au.currentTime);if(!seeking&&au.duration)$('#seek').value=au.currentTime/au.duration*1000};
+au.onloadedmetadata=()=>{$('#tDur').textContent=fmt(au.duration);$('#mDur').textContent=fmt(au.duration)};
+au.ontimeupdate=()=>{$('#tCur').textContent=$('#mCur').textContent=fmt(au.currentTime);if(!seeking&&au.duration)$('#seek').value=$('#mSeek').value=au.currentTime/au.duration*1000};
 let seeking=false;
 $('#seek').oninput=()=>{seeking=true;if(au.duration)au.currentTime=$('#seek').value/1000*au.duration};
 $('#seek').onchange=()=>seeking=false;
+$('#mSeek').oninput=()=>{seeking=true;if(au.duration)au.currentTime=$('#mSeek').value/1000*au.duration};$('#mSeek').onchange=()=>seeking=false;
+$('#mPlay').onclick=()=>togglePlay();$('#mPrev').onclick=()=>$('#bPrev').onclick();$('#mNext').onclick=()=>$('#bNext').onclick();
 $('#bPlay').onclick=togglePlay;
 $('#bBack').onclick=()=>au.currentTime=Math.max(0,au.currentTime-5);
 $('#bFwd').onclick=()=>au.currentTime=Math.min(au.duration||0,au.currentTime+5);
@@ -581,7 +621,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXT
 
 /* ---------- 메트로놈 ---------- */
 const curBpm=()=>+$('#bpm').value||0,curBpb=()=>+$('#bpb').value||4,curOff=()=>+$('#offset').value||0;
-function showBpm(){const b=curBpm();const e=b?Math.round(b*au.playbackRate*100)/100:0;$('#bpmShow').textContent=e||'--';$('#bpmMini').textContent=e?e+' BPM':'BPM -';$('#bdMet').textContent=b?Math.round(b):'';buildDots()}
+function showBpm(){const b=curBpm();const e=b?Math.round(b*au.playbackRate*100)/100:0;$('#bpmShow').textContent=e||'--';$('#bdMet').textContent=b?Math.round(b):'';buildDots()}
 function buildDots(){const n=curBpb();document.querySelectorAll('.dots').forEach(c=>{if(c.children.length!==n)c.innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===0?'acc':''}"></i>`).join('')})}
 function flash(i,delay){setTimeout(()=>{document.querySelectorAll('.dots').forEach(c=>{const d=[...c.children];d.forEach(x=>x.classList.remove('on'));d[i]?.classList.add('on')})},Math.max(0,delay))}
 function click(when,accent){
@@ -692,7 +732,7 @@ $('#eCancel').onclick=()=>$('#editDlg').close();
 $('#eSave').onclick=async()=>{
   Object.assign(editing,{title:$('#eTitle').value.trim()||editing.title,singer:$('#eSinger').value.trim(),player:$('#ePlayer').value.trim(),bpm:Math.min(300,Math.max(0,+$('#eBpm').value||0))});
   try{await ensureCopies(editing)}catch(e){toast('그룹 폴더 생성 실패: '+e.message)}
-  if(cur&&cur.id===editing.id){$('#bpm').value=editing.bpm||'';$('#npTitle').textContent=editing.title;showBpm()}
+  if(cur&&cur.id===editing.id){$('#bpm').value=editing.bpm||'';$('#npTitle').textContent=$('#mTitle').textContent=editing.title;showBpm()}
   await saveLib();$('#editDlg').close();renderAll();
 };
 $('#eDel').onclick=async()=>{
@@ -708,12 +748,8 @@ function renderRecent(){
   $('#recentList').innerHTML=recents.map((r,i)=>{const t=byId(r.id);if(!t)return '';const d=new Date(r.at);
     return `<div class="trk" data-id="${t.id}"><span class="no" style="width:22px;color:var(--mut)">${i+1}</span><div class="inf" data-a="play"><div class="t">${esc(t.title)}</div><div class="s">${esc(t.singer)} · ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</div></div><button class="sm" data-a="play">▶</button><button class="sm" data-a="q">＋</button></div>`}).join('')||'<div class="empty">아직 연주한 곡이 없습니다.</div>';
 }
-function setRecentMin(m){$('#recentWin').classList.toggle('min',m);$('#recentClose').textContent=m?'▴':'▾';localStorage.setItem('drum.rmin',m?'1':'0')}
-$('#btnRecent').onclick=()=>setRecentMin(!$('#recentWin').classList.contains('min'));
-$('#recentClose').onclick=e=>{e.stopPropagation();$('#btnRecent').onclick()};
-$('.rhead').onclick=()=>$('#btnRecent').onclick();
-$('#recentClear').onclick=e=>{e.stopPropagation();recents=[];persist()};
-setRecentMin(localStorage.getItem('drum.rmin')==='1'||(localStorage.getItem('drum.rmin')===null&&innerWidth<980));
+$('#btnRecent').onclick=()=>showPanel('recent');
+$('#recentClear').onclick=()=>{recents=[];persist()};
 $('#recentList').onclick=e=>{const row=e.target.closest('.trk');if(!row)return;const t=byId(row.dataset.id),a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='play'){qi=-1;playTrack(t)}else if(a==='q')addQueue(t.id)};
 
@@ -778,12 +814,14 @@ const p2=n=>String(n).padStart(2,'0');
 
 /* ---------- 패널 전환 ---------- */
 function showPanel(p){
-  panel=p;document.querySelectorAll('.dk').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
-  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!=='p-'+p));
+  panel=p;document.querySelectorAll('.dk[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.querySelectorAll('.slot:first-child .panel').forEach(x=>x.classList.toggle('hidden',x.id!=='p-'+p));
   if(p==='eq')initAudio();
 }
-$('#deck').onclick=e=>{const b=e.target.closest('.dk');if(b)showPanel(b.dataset.p)};
-document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const k='12345'.indexOf(e.key);if(k>=0)showPanel(['songs','eq','met','queue','rec'][k])});
+function syncMetBtn(){document.querySelector('.dk[data-t=met]').classList.toggle('on',$('#metOn').checked)}
+$('#deck').onclick=e=>{const b=e.target.closest('.dk');if(!b)return;if(b.dataset.t==='met'){$('#metOn').checked=!$('#metOn').checked;syncMetBtn();toast('메트로놈 '+($('#metOn').checked?'켜짐':'꺼짐'))}else showPanel(b.dataset.p)};
+$('#metOn').addEventListener('change',syncMetBtn);
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const k='123456'.indexOf(e.key);if(k>=0){if(k===3)$('.dk[data-t=met]').click();else showPanel(['songs','player','eq',null,'recent','rec'][k])}});
 
 /* ---------- 이퀄라이저 (10밴드) ---------- */
 const EQ_PRE={'플랫':[0,0,0,0,0,0,0,0,0,0],'드럼 강조':[2,3,1,-1,-1,1,3,4,3,1],'드럼 자리 비우기':[-5,-6,-4,-1,0,0,-3,-4,-4,-3],'저음 강조':[6,5,3,1,0,0,0,0,0,0],'보컬 선명':[-2,-2,-1,0,1,3,4,3,1,0],'라이브(V)':[4,3,1,-1,-2,-1,1,3,4,3]};
@@ -854,7 +892,7 @@ $('#btnPerm').onclick=async()=>{
   try{if(await root.requestPermission({mode:'readwrite'})==='granted')await loadFolder()}catch(e){toast('권한 요청 실패: '+e.message)}
 };
 (async function boot(){
-  buildDots();
+  buildDots();syncMetBtn();
   try{
     const h=await idbGet('kv','root');
     if(h){root=h;
