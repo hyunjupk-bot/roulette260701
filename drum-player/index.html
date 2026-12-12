@@ -245,6 +245,7 @@ body.isrec .bdg.rec{display:block}
   <button id="btnFolder">📁 음원 폴더 연결</button>
   <button id="btnAdd" class="pri">＋ 음원 등록</button>
   <button id="btnGroup" title="가수별/연주자별 폴더를 모든 곡에 대해 생성">🗂 가수·연주자 폴더 정리</button>
+  <button id="btnRemote" title="휴대폰을 리모컨으로 연결">📱 리모컨</button>
   <button id="btnRecent" title="좌측 하단 최근 연주곡 창 접기/펼치기">🕘 최근 연주곡</button>
 </header>
 <div class="banner" id="permBanner"><span>저장된 음원 폴더에 다시 접근하려면 허용이 필요합니다.</span><button id="btnPerm" class="pri">폴더 접근 허용</button></div>
@@ -377,9 +378,31 @@ body.isrec .bdg.rec{display:block}
 
 
 
+<!-- 휴대폰 리모컨 연결 -->
+<dialog id="remDlg" style="width:min(480px,94vw)">
+  <h3>📱 휴대폰 리모컨 연결</h3>
+  <div id="remBody">
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center">
+      <div id="remQr" style="background:#fff;padding:8px;border-radius:12px;width:200px;height:200px"></div>
+      <div style="text-align:center"><div class="hint">4자리 코드</div><div id="remCode" style="font-size:42px;font-weight:800;letter-spacing:10px;color:var(--ac2)">----</div></div>
+    </div>
+    <p class="hint" style="margin:12px 0 4px">휴대폰 카메라로 QR을 찍거나, 휴대폰 브라우저에서 아래 주소를 열고 코드를 입력하세요.</p>
+    <div id="remUrl" class="hint" style="word-break:break-all;color:var(--tx)"></div>
+    <div id="remAsk" style="display:none;margin-top:12px;padding:12px;border:1px solid var(--ac);border-radius:10px;background:#3a210c">
+      <div id="remAskT" style="margin-bottom:8px"></div>
+      <button id="remOk" class="pri">허용</button> <button id="remNo">거부</button>
+    </div>
+  </div>
+  <div id="remStatus" class="hint" style="margin-top:10px"></div>
+  <div class="dlgbtn"><button id="remUnpair" style="margin-right:auto">연결 해제</button><button id="remClose" class="pri">닫기</button></div>
+</dialog>
+
 <audio id="au" preload="auto"></audio>
 <div id="toast"></div>
 
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="remote-config.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -431,6 +454,7 @@ async function saveLib(){
     if(root){const fh=await root.getFileHandle('drumlib.json',{create:true});const w=await fh.createWritable();await w.write(JSON.stringify({version:1,tracks},null,1));await w.close()}
     else localStorage.setItem('drum.tracks',JSON.stringify(tracks));
   }catch(e){toast('라이브러리 저장 실패: '+e.message)}
+  if(typeof rcSendLib==='function')rcSendLib();
 }
 async function getFile(t){
   if(t.src==='idb')return idbGet('blobs',t.id);
@@ -554,7 +578,7 @@ function renderList(){
 function renderQueue(){
   $('#qCnt').textContent=queue.length;
   $('#queue').innerHTML=queue.map((id,i)=>{const t=byId(id);return `<li class="${i===qi?'cur':i<qi?'done':''}" data-i="${i}"><span class="no">${i+1}</span><span class="nm" data-a="qplay">${esc(t.title)} <span class="hint">${esc(t.singer)}</span></span>${t.bpm?`<span class="badge">${t.bpm}</span>`:''}<button class="sm" data-a="up">▲</button><button class="sm" data-a="down">▼</button><button class="sm" data-a="del">✕</button></li>`}).join('')||'<li class="hint" style="border:0;background:none">목록에서 ＋를 눌러 연주 순서를 만드세요 (최대 10곡)</li>';
-  persist();
+  persist();if(typeof rcDirty==='function')rcDirty();
 }
 function renderAll(){renderList();renderQueue()}
 $('#q').oninput=renderList;
@@ -608,7 +632,7 @@ function togglePlay(){
   if(counting){stopCount();upd();return}
   au.paused?startPlayback():au.pause();
 }
-const upd=()=>{const t=(!au.paused||counting)?'⏸':'▶';$('#bPlay').textContent=t;$('#mPlay').textContent=t};
+const upd=()=>{const t=(!au.paused||counting)?'⏸':'▶';$('#bPlay').textContent=t;$('#mPlay').textContent=t;if(typeof rcDirty==='function')rcDirty()};
 au.onplay=upd;au.onpause=upd;
 au.onended=()=>{upd();if(qi>=0&&qi+1<queue.length){qi++;playTrack(byId(queue[qi]))}else renderQueue()};
 au.onloadedmetadata=()=>{$('#tDur').textContent=fmt(au.duration);$('#mDur').textContent=fmt(au.duration)};
@@ -628,7 +652,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXT
 
 /* ---------- 메트로놈 ---------- */
 const curBpm=()=>+$('#bpm').value||0,curBpb=()=>+$('#bpb').value||4,curOff=()=>+$('#offset').value||0;
-function showBpm(){const b=curBpm();const e=b?Math.round(b*au.playbackRate*100)/100:0;$('#bpmShow').textContent=e||'--';$('#bdMet').textContent=b?Math.round(b):'';buildDots()}
+function showBpm(){const b=curBpm();const e=b?Math.round(b*au.playbackRate*100)/100:0;$('#bpmShow').textContent=e||'--';$('#bdMet').textContent=b?Math.round(b):'';buildDots();if(typeof rcDirty==='function')rcDirty()}
 function buildDots(){const n=curBpb();document.querySelectorAll('.dots').forEach(c=>{if(c.children.length!==n)c.innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===0?'acc':''}"></i>`).join('')})}
 function flash(i,delay){setTimeout(()=>{document.querySelectorAll('.dots').forEach(c=>{const d=[...c.children];d.forEach(x=>x.classList.remove('on'));d[i]?.classList.add('on')})},Math.max(0,delay))}
 function click(when,accent){
@@ -887,6 +911,108 @@ function drawEq(){
   for(let i=0;i<160;i++){const y=yOf(Math.max(-12,Math.min(12,eqMag[i])));i?g.lineTo(xOf(EQ_PTS[i]),y):g.moveTo(xOf(EQ_PTS[i]),y)}
   g.stroke();g.shadowBlur=0;
 }
+
+/* ---------- 휴대폰 리모컨 (Supabase Realtime Broadcast) ----------
+   음원은 전송하지 않고, 조작 명령과 곡 목록(제목·가수)만 짝지은 휴대폰과 주고받습니다. */
+const RC={sb:null,ctl:null,pair:null,token:localStorage.getItem('drum.remote.token')||'',seen:0,code:''};
+function rcClient(){
+  if(RC.sb)return RC.sb;
+  if(!window.supabase||!window.DRUM_REMOTE)return null;
+  RC.sb=supabase.createClient(DRUM_REMOTE.url,DRUM_REMOTE.key,{realtime:{params:{eventsPerSecond:10}}});return RC.sb;
+}
+const rcChan=n=>rcClient().channel(n,{config:{broadcast:{self:false,ack:false}}});
+const rcSend=p=>{if(RC.ctl)RC.ctl.send({type:'broadcast',event:'m',payload:p})};
+const rcLive=()=>Date.now()-RC.seen<15000;
+function rcJoin(){
+  if(!RC.token||!rcClient())return;
+  if(RC.ctl)RC.sb.removeChannel(RC.ctl);
+  RC.ctl=rcChan('dr-'+RC.token);
+  RC.ctl.on('broadcast',{event:'m'},({payload})=>rcOn(payload)).subscribe();
+}
+function rcState(){
+  const q=queue.map(id=>byId(id)).filter(Boolean).map(t=>({id:t.id,t:t.title}));
+  return {t:'state',p:!au.paused||counting,ti:cur?cur.title:'',su:cur?[cur.singer,cur.player].filter(Boolean).join(' · '):'',c:au.currentTime||0,d:isFinite(au.duration)?au.duration:0,
+    bpm:curBpm(),met:$('#metOn').checked,rate:au.playbackRate,vol:+$('#vol').value,q,qi}
+}
+function rcSendState(){if(RC.ctl&&rcLive())rcSend(rcState())}
+let rcT;function rcDirty(){clearTimeout(rcT);rcT=setTimeout(rcSendState,200)}
+function rcSendLib(){
+  if(!RC.ctl||!rcLive())return;
+  const items=tracks.map(t=>({i:t.id,t:t.title,s:t.singer,p:t.player,b:t.bpm||0,c:catLabel(t.category)}));
+  const N=120,total=Math.max(1,Math.ceil(items.length/N));
+  for(let n=0;n<total;n++)setTimeout(()=>rcSend({t:'lib',n,total,items:items.slice(n*N,n*N+N)}),n*120);
+}
+function rcOn(p){
+  if(!p||!p.t)return;
+  const was=rcLive();RC.seen=Date.now();
+  switch(p.t){
+    case 'hi':if(!was)toast('📱 휴대폰이 연결되었습니다');rcSendState();rcSendLib();updRemStatus();break;
+    case 'ping':if(!was){rcSendState();rcSendLib()}break;
+    case 'toggle':togglePlay();break;
+    case 'prev':$('#bPrev').onclick();break;
+    case 'next':$('#bNext').onclick();break;
+    case 'seek':if(cur)au.currentTime=Math.max(0,Math.min(au.duration||0,au.currentTime+(+p.d||0)));break;
+    case 'vol':$('#vol').value=Math.max(0,Math.min(100,+p.v||0));applyVol();rcDirty();break;
+    case 'rate':$('#speed').value=Math.round(Math.max(.5,Math.min(1.3,+p.v||1))*100);$('#speed').oninput();break;
+    case 'bpm':$('#bpm').value=Math.max(20,Math.min(300,Math.round(+p.v||0)));$('#bpm').onchange();break;
+    case 'met':$('#metOn').checked=!!p.v;syncMetBtn();rcDirty();break;
+    case 'play':{const t=byId(p.id);if(t){qi=-1;playTrack(t)}break}
+    case 'qadd':if(byId(p.id))addQueue(p.id);break;
+    case 'qplay':{const t=byId(queue[+p.i]);if(t){qi=+p.i;playTrack(t)}break}
+    case 'qdel':{const i=+p.i;if(i>=0&&i<queue.length){queue.splice(i,1);if(qi>i)qi--;else if(qi===i)qi=-1;renderQueue()}break}
+    case 'qclear':queue=[];qi=-1;renderQueue();break;
+    case 'unpair':rcUnpair(false);break;
+  }
+}
+setInterval(()=>{if(RC.ctl&&rcLive()&&(!au.paused||counting))rcSendState()},1000);
+['play','pause','ended','loadedmetadata','ratechange','seeked'].forEach(ev=>au.addEventListener(ev,rcDirty));
+$('#vol').addEventListener('input',rcDirty);$('#metOn').addEventListener('change',rcDirty);
+window.addEventListener('unhandledrejection',e=>{if(e.reason&&e.reason.name==='NotAllowedError'){e.preventDefault();toast('노트북 화면을 한 번 클릭한 뒤 다시 시도하세요');rcSend({t:'warn',m:'노트북 반주기 화면을 한 번 클릭한 뒤 다시 눌러 주세요'})}});
+
+/* 짝짓기 창 */
+const remDlg=$('#remDlg');
+function updRemStatus(){
+  $('#remStatus').textContent=RC.token?(rcLive()?'✅ 휴대폰 연결됨':'🔗 짝지어진 휴대폰이 있습니다 (휴대폰에서 리모컨 페이지를 열면 자동 연결)'):'아직 연결된 휴대폰이 없습니다.';
+  $('#remUnpair').style.display=RC.token?'':'none';
+}
+function rcUnpair(notify){
+  if(notify&&RC.ctl)rcSend({t:'bye'});
+  setTimeout(()=>{if(RC.ctl&&RC.sb)RC.sb.removeChannel(RC.ctl);RC.ctl=null},notify?300:0);
+  RC.token='';RC.seen=0;localStorage.removeItem('drum.remote.token');updRemStatus();toast('휴대폰 연결을 해제했습니다');
+}
+function rcClosePair(){if(RC.pair&&RC.sb){RC.sb.removeChannel(RC.pair);RC.pair=null}}
+function rcOpenPair(){
+  if(!rcClient()){toast('리모컨 기능을 불러오지 못했습니다 (인터넷 연결 확인)');return}
+  rcClosePair();
+  const a=new Uint32Array(1);crypto.getRandomValues(a);RC.code=String(1000+a[0]%9000);
+  $('#remCode').textContent=RC.code;$('#remAsk').style.display='none';
+  const url=new URL('remote.html#'+RC.code,location.href).href;
+  $('#remUrl').textContent=location.protocol==='file:'?'⚠ 파일로 열린 상태에서는 휴대폰이 접속할 수 없습니다. 배포된 주소에서 여세요.':url;
+  try{const q=qrcode(0,'M');q.addData(url);q.make();$('#remQr').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){$('#remQr').textContent='QR 생성 실패'}
+  const svg=$('#remQr svg');if(svg){svg.style.width='100%';svg.style.height='100%'}
+  RC.pair=rcChan('dr-pair-'+RC.code);
+  RC.pair.on('broadcast',{event:'m'},({payload})=>{
+    if(payload&&payload.t==='hello'){
+      $('#remAskT').textContent='“'+String(payload.dev||'휴대폰').slice(0,40)+'”에서 연결을 요청했습니다. 허용할까요?';$('#remAsk').style.display='';
+    }
+  }).subscribe();
+  updRemStatus();
+}
+$('#remOk').onclick=()=>{
+  const a=new Uint8Array(12);crypto.getRandomValues(a);
+  const token=[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,20);
+  if(RC.ctl&&RC.sb){RC.sb.removeChannel(RC.ctl);RC.ctl=null}
+  RC.token=token;localStorage.setItem('drum.remote.token',token);
+  RC.pair.send({type:'broadcast',event:'m',payload:{t:'grant',token}});
+  rcJoin();$('#remAsk').style.display='none';
+  setTimeout(()=>{rcClosePair();updRemStatus()},800);
+};
+$('#remNo').onclick=()=>{RC.pair&&RC.pair.send({type:'broadcast',event:'m',payload:{t:'deny'}});$('#remAsk').style.display='none'};
+$('#remUnpair').onclick=()=>{if(confirm('연결된 휴대폰을 해제할까요?'))rcUnpair(true)};
+$('#remClose').onclick=()=>remDlg.close();
+remDlg.addEventListener('close',rcClosePair);
+$('#btnRemote').onclick=()=>{remDlg.showModal();rcOpenPair()};
+if(RC.token)rcJoin();
 
 /* ---------- PWA: 앱 설치 · 오프라인 ---------- */
 let installEv=null;
