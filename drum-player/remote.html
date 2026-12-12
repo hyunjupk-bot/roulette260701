@@ -26,11 +26,18 @@ input[type=range]{width:100%;accent-color:var(--ac);height:36px}
 .st i{width:10px;height:10px;border-radius:50%;background:var(--red)}.st.ok i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 main{flex:1;overflow:auto;padding:14px}
 .view{display:none}.view.on{display:block}
-nav{display:flex;border-top:1px solid var(--line);background:var(--panel)}
-nav button{flex:1;border:0;border-radius:0;background:none;padding:14px 4px;color:var(--mut);font-size:14px;font-weight:700}
-nav button.on{color:var(--ac2);box-shadow:inset 0 3px 0 var(--ac)}
+.nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:var(--panel);padding:8px 4px 14px}
+.dk{position:relative;width:78px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--mut);border-radius:0}
+.dk .cap{width:64px;height:54px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(165deg,#4a5169 0%,#272b3a 52%,#181b25 100%);box-shadow:0 5px 0 #090a0e,0 9px 14px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -6px 8px rgba(0,0,0,.5);transition:transform .09s,box-shadow .09s}
+.dk:active .cap,.dk.on .cap{transform:translateY(4px)}
+.dk.on .cap{background:linear-gradient(165deg,#7a4318 0%,#43230b 55%,#281507 100%);box-shadow:0 1px 0 #090a0e,0 3px 8px rgba(0,0,0,.5),0 0 18px rgba(255,122,26,.55),inset 0 0 0 2px var(--ac),inset 0 2px 0 rgba(255,220,170,.35)}
+.dk b{font-size:12px;font-weight:700}.dk.on b{color:var(--ac2)}
+.ic{width:38px;height:38px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+.dk.big .cap{width:104px;height:92px;border-radius:24px}.dk.big .ic{width:64px;height:64px}.dk.big{width:112px}
+.bdg{position:absolute;top:-6px;right:6px;min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#201000;font:800 12px/20px system-ui;text-align:center;font-style:normal;z-index:2;padding:0 5px}.bdg:empty{display:none}
+.metrow{display:flex;align-items:center;gap:14px}.metrow .bpmcol{flex:1;min-width:0}.metrow .bpmcol .lab{margin:0 0 6px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
-.ti{font-size:20px;font-weight:800;line-height:1.3;word-break:keep-all}.su{color:var(--mut);font-size:13px;margin-top:2px}
+.ti{font-size:20px;font-weight:800;line-height:1.3;word-break:keep-all}.su{color:var(--mut);font-size:20px;margin-top:2px}
 .bar{height:8px;background:#12141a;border-radius:99px;overflow:hidden;margin:12px 0 4px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .tm{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
 .tr{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;margin-top:12px}
@@ -38,7 +45,8 @@ nav button.on{color:var(--ac2);box-shadow:inset 0 3px 0 var(--ac)}
 .tr .play{background:var(--ac);border-color:var(--ac);color:#1a1000;font-size:34px;box-shadow:0 6px 0 #a24a08}
 .sk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.sk button{padding:14px;font-weight:700}
 .lab{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin:10px 0 0}.lab b{color:var(--ac2)}
-.bpm{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;margin-top:6px}
+.lab.big{font-size:20px}.lab.big b{font-size:20px}
+.bpm{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center}
 .bpm button{height:56px;font-size:24px}.bpm input{height:56px;text-align:center;font-size:26px;font-weight:800;color:var(--ac2)}
 .tog{width:100%;margin-top:12px;height:56px;font-weight:800}.tog.on{background:#43230b;border-color:var(--ac);color:var(--ac2);box-shadow:0 0 16px rgba(255,122,26,.4)}
 .row{display:flex;align-items:center;gap:8px;padding:10px 4px;border-top:1px solid var(--line)}
@@ -56,6 +64,69 @@ nav button.on{color:var(--ac2);box-shadow:inset 0 3px 0 var(--ac)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <radialGradient id="gDisc" cx=".35" cy=".3"><stop offset="0" stop-color="#7a829b"/><stop offset="1" stop-color="#1b1e28"/></radialGradient>
+ <linearGradient id="gOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff6a0a"/></linearGradient>
+ <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fb"/><stop offset=".5" stop-color="#aab1c4"/><stop offset="1" stop-color="#6d7488"/></linearGradient>
+ <linearGradient id="gPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b536b"/><stop offset="1" stop-color="#1a1d27"/></linearGradient>
+ <radialGradient id="gRed" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9aa4"/><stop offset="1" stop-color="#d11f33"/></radialGradient>
+ <radialGradient id="gGlass" cx=".35" cy=".3"><stop offset="0" stop-color="#e3f0ff" stop-opacity=".7"/><stop offset="1" stop-color="#6b93c8" stop-opacity=".3"/></radialGradient>
+</defs>
+<symbol id="ic-disc" viewBox="0 0 64 64">
+ <circle cx="30" cy="30" r="25" fill="url(#gDisc)"/><circle cx="30" cy="30" r="20" fill="none" stroke="#3a4054" stroke-width=".8"/><circle cx="30" cy="30" r="15.5" fill="none" stroke="#3a4054" stroke-width=".8"/>
+ <path d="M10 17A24 24 0 0 1 28 6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="30" cy="30" r="10" fill="url(#gOr)"/><circle cx="30" cy="30" r="2.6" fill="#14161c"/>
+ <path d="M52 52L60 60" stroke="#c9cfe0" stroke-width="5.5" stroke-linecap="round"/>
+ <circle cx="46" cy="46" r="10" fill="url(#gGlass)" stroke="url(#gMetal)" stroke-width="3.4"/>
+</symbol>
+<symbol id="ic-eq" viewBox="0 0 64 64">
+ <rect x="4" y="5" width="56" height="54" rx="10" fill="url(#gPanel)" stroke="#6a7292" stroke-width="1.2"/>
+ <rect x="14.5" y="11" width="5" height="42" rx="2.5" fill="#07080c"/><rect x="29.5" y="11" width="5" height="42" rx="2.5" fill="#07080c"/><rect x="44.5" y="11" width="5" height="42" rx="2.5" fill="#07080c"/>
+ <rect x="15.5" y="33" width="3" height="19" rx="1.5" fill="url(#gOr)"/><rect x="30.5" y="22" width="3" height="30" rx="1.5" fill="url(#gOr)"/><rect x="45.5" y="40" width="3" height="12" rx="1.5" fill="url(#gOr)"/>
+ <rect x="10" y="27" width="14" height="9" rx="3" fill="url(#gMetal)" stroke="#555c72" stroke-width=".6"/><rect x="25" y="16" width="14" height="9" rx="3" fill="url(#gMetal)" stroke="#555c72" stroke-width=".6"/><rect x="40" y="35" width="14" height="9" rx="3" fill="url(#gMetal)" stroke="#555c72" stroke-width=".6"/>
+ <rect x="12" y="31" width="10" height="1.4" fill="#ff7a1a"/><rect x="27" y="20" width="10" height="1.4" fill="#ff7a1a"/><rect x="42" y="39" width="10" height="1.4" fill="#ff7a1a"/>
+</symbol>
+<symbol id="ic-met" viewBox="0 0 64 64">
+ <path d="M23 5H41L56 56H8Z" fill="url(#gOr)" stroke="#a24a08" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M27 11H37L47 51H17Z" fill="#1b1e28"/>
+ <path d="M24 7H30L16 55H10Z" fill="#fff" opacity=".2"/>
+ <path d="M32 49L40 15" stroke="#eceef5" stroke-width="2.6" stroke-linecap="round"/>
+ <rect x="34.5" y="21" width="10" height="7" rx="2" fill="url(#gMetal)" transform="rotate(14 39 24)"/>
+ <circle cx="32" cy="49" r="3.2" fill="#ffd27a"/>
+ <rect x="5" y="55" width="54" height="6" rx="3" fill="#7a2f06"/>
+</symbol>
+<symbol id="ic-queue" viewBox="0 0 64 64">
+ <rect x="6" y="41" width="52" height="15" rx="6" fill="url(#gPanel)" stroke="#6a7292" stroke-width="1"/>
+ <rect x="6" y="24" width="52" height="15" rx="6" fill="url(#gPanel)" stroke="#6a7292" stroke-width="1"/>
+ <rect x="6" y="7" width="52" height="15" rx="6" fill="url(#gOr)" stroke="#a24a08" stroke-width="1"/>
+ <path d="M14 10.5V19.5L22 15Z" fill="#fff"/><rect x="28" y="12" width="22" height="4" rx="2" fill="#fff" opacity=".85"/>
+ <circle cx="16" cy="31.5" r="3" fill="#9aa1b5"/><rect x="28" y="29.5" width="22" height="4" rx="2" fill="#9aa1b5"/>
+ <circle cx="16" cy="48.5" r="3" fill="#9aa1b5"/><rect x="28" y="46.5" width="16" height="4" rx="2" fill="#9aa1b5"/>
+</symbol>
+<symbol id="ic-mic" viewBox="0 0 64 64">
+ <rect x="22" y="3" width="20" height="33" rx="10" fill="url(#gMetal)" stroke="#6d7488" stroke-width="1"/>
+ <path d="M22 13H42M22 19H42M22 25H42" stroke="#6d7488" stroke-opacity=".7"/>
+ <path d="M13 27V31A19 19 0 0 0 51 31V27" fill="none" stroke="url(#gMetal)" stroke-width="4.5" stroke-linecap="round"/>
+ <rect x="29.5" y="49" width="5" height="9" fill="#aab1c4"/><rect x="19" y="57" width="26" height="5" rx="2.5" fill="url(#gMetal)"/>
+ <circle cx="53" cy="9" r="6" fill="url(#gRed)" stroke="#8f1424" stroke-width="1"/>
+</symbol>
+<symbol id="ic-play" viewBox="0 0 64 64">
+ <circle cx="32" cy="32" r="28" fill="url(#gMetal)" stroke="#6d7488" stroke-width="1"/>
+ <circle cx="32" cy="32" r="22" fill="url(#gDisc)"/>
+ <path d="M26 19V45L47 32Z" fill="url(#gOr)" stroke="#a24a08" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M9 22A26 26 0 0 1 28 6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="9" cy="54" r="4" fill="url(#gMetal)"/><circle cx="55" cy="54" r="4" fill="url(#gMetal)"/>
+</symbol>
+<symbol id="ic-recent" viewBox="0 0 64 64">
+ <circle cx="32" cy="32" r="28" fill="url(#gMetal)" stroke="#6d7488" stroke-width="1"/>
+ <circle cx="32" cy="32" r="22" fill="#1b1e28"/>
+ <rect x="30.5" y="12" width="3" height="5" rx="1.2" fill="#9aa1b5"/><rect x="30.5" y="47" width="3" height="5" rx="1.2" fill="#9aa1b5"/><rect x="12" y="30.5" width="5" height="3" rx="1.2" fill="#9aa1b5"/><rect x="47" y="30.5" width="5" height="3" rx="1.2" fill="#9aa1b5"/>
+ <path d="M32 32V18" stroke="#eceef5" stroke-width="3" stroke-linecap="round"/><path d="M32 32L42 38" stroke="url(#gOr)" stroke-width="3.4" stroke-linecap="round"/>
+ <circle cx="32" cy="32" r="3.4" fill="#ffd27a"/>
+ <path d="M9 22A26 26 0 0 1 28 6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+</svg>
 <div id="pair" class="hide">
   <img src="drum-kit.svg" alt="">
   <h1>드럼 리모컨 연결</h1>
@@ -76,18 +147,21 @@ nav button.on{color:var(--ac2);box-shadow:inset 0 3px 0 var(--ac)}
         <div class="sk"><button id="bBack">−5초</button><button id="bFwd">+5초</button></div>
       </div>
       <div class="card">
-        <div class="lab"><span>음원 볼륨</span><b id="volV">80</b></div><input type="range" id="vol" min="0" max="100" value="80">
-        <div class="lab"><span>재생 속도</span><b id="rateV">1.00x</b></div><input type="range" id="rate" min="50" max="130" value="100">
+        <div class="lab big"><span>음원 볼륨</span><b id="volV">80</b></div><input type="range" id="vol" min="0" max="100" value="80">
+        <div class="lab big"><span>재생 속도</span><b id="rateV">1.00x</b></div><input type="range" id="rate" min="50" max="130" value="100">
       </div>
-      <div class="card">
-        <div class="lab" style="margin-top:0"><span>BPM</span><b id="bpmHint">현재 곡</b></div>
-        <div class="bpm"><button id="bpmM">−</button><input type="number" id="bpm" min="20" max="300" inputmode="numeric" placeholder="--"><button id="bpmP">＋</button></div>
-        <button class="tog" id="bMet">🥁 메트로놈 꺼짐</button>
+      <div class="card metrow">
+        <button class="dk big" id="bMet" title="메트로놈 켜기/끄기"><span class="cap"><svg class="ic"><use href="#ic-met"/></svg></span></button>
+        <div class="bpmcol"><div class="lab big"><span>BPM</span></div>
+        <div class="bpm"><button id="bpmM">−</button><input type="number" id="bpm" min="20" max="300" inputmode="numeric" placeholder="--"><button id="bpmP">＋</button></div></div>
       </div>
     </section>
     <section class="view" id="v-songs">
       <input type="text" id="q" placeholder="초성(ㄱㅅ), 곡명, 가수 검색" autocomplete="off">
       <div class="card" style="margin-top:12px;padding:6px 10px"><div id="list"></div></div>
+    </section>
+    <section class="view" id="v-recent">
+      <div class="card"><div class="lab" style="margin-top:0"><span>최근 연주곡</span><b id="rCnt">0 / 10</b></div><div id="rList"></div></div>
     </section>
     <section class="view" id="v-queue">
       <div class="card"><div class="lab" style="margin-top:0"><span>연주 대기곡</span><b id="qCnt">0 / 10</b></div><div id="qList"></div>
@@ -95,7 +169,7 @@ nav button.on{color:var(--ac2);box-shadow:inset 0 3px 0 var(--ac)}
       <button id="unpair" style="width:100%;color:var(--mut)">이 리모컨 연결 해제</button>
     </section>
   </main>
-  <nav id="nav"><button data-v="ctl" class="on">🎛 조작</button><button data-v="songs">🔎 곡 찾기</button><button data-v="queue">📋 대기곡 <span id="qb"></span></button></nav>
+  <div class="nav" id="nav"><button class="dk on" data-v="ctl"><span class="cap"><svg class="ic"><use href="#ic-play"/></svg></span><b>조작</b></button><button class="dk" data-v="songs"><span class="cap"><svg class="ic"><use href="#ic-disc"/></svg></span><b>곡 선택</b></button><button class="dk" data-v="recent"><span class="cap"><svg class="ic"><use href="#ic-recent"/></svg></span><b>최근 연주곡</b></button><button class="dk" data-v="queue"><i class="bdg" id="qb"></i><span class="cap"><svg class="ic"><use href="#ic-queue"/></svg></span><b>대기곡</b></button></div>
 </div>
 <div id="toast"></div>
 
@@ -173,8 +247,10 @@ function render(){
   if(!dragging.vol){$('#vol').value=S.vol??80;$('#volV').textContent=S.vol??80}
   const rt=S.rate||1;if(!dragging.rate){$('#rate').value=Math.round(rt*100);$('#rateV').textContent=rt.toFixed(2)+'x'}
   if(document.activeElement!==$('#bpm'))$('#bpm').value=S.bpm||'';
-  $('#bMet').classList.toggle('on',!!S.met);$('#bMet').textContent='🥁 메트로놈 '+(S.met?'켜짐':'꺼짐');
-  const q=S.q||[];$('#qCnt').textContent=q.length+' / 10';$('#qb').textContent=q.length?'('+q.length+')':'';
+  $('#bMet').classList.toggle('on',!!S.met);
+  const q=S.q||[];$('#qCnt').textContent=q.length+' / 10';$('#qb').textContent=q.length||'';
+  const rc=S.r||[];$('#rCnt').textContent=rc.length+' / 10';
+  $('#rList').innerHTML=rc.map(x=>`<div class="row" data-id="${esc(x.id)}"><div class="inf"><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s||'')}</div></div><button data-a="play">▶</button><button data-a="add">＋</button></div>`).join('')||'<div class="empty">아직 연주한 곡이 없습니다</div>';
   $('#qList').innerHTML=q.map((x,i)=>`<div class="row${i===S.qi?' cur':''}" data-i="${i}"><span style="width:22px;color:var(--mut)">${i+1}</span><div class="inf" data-a="qplay"><div class="t">${esc(x.t)}</div></div><button data-a="qdel">✕</button></div>`).join('')||'<div class="empty">곡 찾기에서 ＋를 눌러 대기곡을 만드세요</div>';
 }
 function renderList(){
@@ -186,10 +262,11 @@ $('#q').oninput=renderList;
 $('#list').onclick=e=>{const b=e.target.closest('button'),row=e.target.closest('.row');if(!b||!row)return;
   if(b.dataset.a==='play'){send({t:'play',id:row.dataset.id});toast('노트북에서 연주를 시작합니다');$('#nav [data-v=ctl]').click()}
   else{send({t:'qadd',id:row.dataset.id});toast('대기곡에 추가 요청')}};
+$('#rList').onclick=$('#list').onclick;
 $('#qList').onclick=e=>{const row=e.target.closest('.row');if(!row)return;const i=+row.dataset.i,a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='qplay')send({t:'qplay',i});else if(a==='qdel')send({t:'qdel',i})};
 $('#qClear').onclick=()=>send({t:'qclear'});
-$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#nav').children].forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
+$('#nav').onclick=e=>{const b=e.target.closest('.dk');if(!b)return;[...$('#nav').children].forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))};
 $('#bPlay').onclick=()=>send({t:'toggle'});$('#bPrev').onclick=()=>send({t:'prev'});$('#bNext').onclick=()=>send({t:'next'});
 $('#bBack').onclick=()=>send({t:'seek',d:-5});$('#bFwd').onclick=()=>send({t:'seek',d:5});
 const dragging={vol:false,rate:false};let thr={};
