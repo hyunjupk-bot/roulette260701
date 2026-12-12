@@ -547,7 +547,7 @@ $('#vol').oninput=applyVol;$('#clickVol').oninput=applyVol;
 
 /* ---------- 상태 ---------- */
 let cur=null,queue=[],qi=-1,recents=[],objUrl=null;
-function persist(){localStorage.setItem('drum.queue',JSON.stringify(queue));localStorage.setItem('drum.recents',JSON.stringify(recents));if(typeof renderRecent==='function')renderRecent()}
+function persist(){localStorage.setItem('drum.queue',JSON.stringify(queue));localStorage.setItem('drum.recents',JSON.stringify(recents));if(typeof rcDirty==='function')rcDirty();if(typeof renderRecent==='function')renderRecent()}
 function restoreState(){
   try{queue=JSON.parse(localStorage.getItem('drum.queue')||'[]').filter(byId).slice(0,MAXQ)}catch{queue=[]}
   try{recents=JSON.parse(localStorage.getItem('drum.recents')||'[]').filter(r=>byId(r.id)).slice(0,MAXR)}catch{recents=[]}
@@ -932,7 +932,7 @@ function rcJoin(){
 function rcState(){
   const q=queue.map(id=>byId(id)).filter(Boolean).map(t=>({id:t.id,t:t.title}));
   return {t:'state',p:!au.paused||counting,ti:cur?cur.title:'',su:cur?[cur.singer,cur.player].filter(Boolean).join(' · '):'',c:au.currentTime||0,d:isFinite(au.duration)?au.duration:0,
-    bpm:curBpm(),met:$('#metOn').checked,rate:au.playbackRate,vol:+$('#vol').value,q,qi}
+    bpm:curBpm(),met:$('#metOn').checked,rate:au.playbackRate,vol:+$('#vol').value,q,qi,r:recents.map(x=>byId(x.id)).filter(Boolean).slice(0,10).map(t=>({id:t.id,t:t.title,s:t.singer}))}
 }
 function rcSendState(){if(RC.ctl&&rcLive())rcSend(rcState())}
 let rcT;function rcDirty(){clearTimeout(rcT);rcT=setTimeout(rcSendState,200)}
