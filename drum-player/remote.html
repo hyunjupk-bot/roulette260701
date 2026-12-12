@@ -201,7 +201,8 @@ const chan=n=>sb.channel(n,{config:{broadcast:{self:false,ack:false}}});
 let token=localStorage.getItem('drumr.token')||'',ctl=null,pairCh=null,seen=0,S={},lib=[],libParts={};
 const send=p=>ctl&&ctl.send({type:'broadcast',event:'m',payload:p});
 const devName=()=>{const u=navigator.userAgent;return (/iPhone|iPad/.test(u)?'아이폰':/Android/.test(u)?'안드로이드':'휴대폰')+' 브라우저'};
-function setStatus(ok,t){$('#st').classList.toggle('ok',ok);$('#stT').textContent=t}
+function setStatus(ok,t){$('#st').classList.toggle('ok',ok);$('#stT').textContent=ok?t:t+' · 눌러서 다시 연결'}
+$('#st').onclick=()=>{if($('#st').classList.contains('ok'))return;if(ctl&&sb){sb.removeChannel(ctl);ctl=null}localStorage.removeItem('drumr.token');token='';show(false);$('#msg').textContent='연결 코드 4자리를 입력하거나 노트북의 QR을 다시 찍어 주세요'}
 function show(app){$('#app').classList.toggle('hide',!app);$('#pair').classList.toggle('hide',app)}
 
 function joinCtl(){
@@ -287,9 +288,9 @@ $('#bMet').onclick=()=>send({t:'met',v:!S.met});
 /* ---------- 시작 ---------- */
 (function boot(){
   const h=(location.hash||'').replace('#','');
+  if(/^\d{4}$/.test(h)&&sb){history.replaceState(null,'',location.pathname);localStorage.removeItem('drumr.token');token='';show(false);$('#code').value=h;pair(h);return}
   if(token&&sb){show(true);joinCtl();renderList();render();return}
-  show(false);
-  if(/^\d{4}$/.test(h)){$('#code').value=h;pair(h)}
+  show(false)
 })();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
