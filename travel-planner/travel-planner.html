@@ -699,7 +699,7 @@ main{flex:1;display:flex;min-height:0;position:relative}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .chips::-webkit-scrollbar{height:8px}.chips::-webkit-scrollbar-thumb{background:#c9bfae;border-radius:8px}.chips::-webkit-scrollbar-track{background:rgba(0,0,0,.05);border-radius:8px}
 .chipwrap{display:flex;align-items:center;gap:4px}.chipwrap .chips{flex:1;min-width:0;scroll-behavior:smooth}
-.chipnav{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:12px;line-height:1;padding:0}.chipnav:hover{border-color:var(--coral);color:var(--coral)}
+.hb.on{background:#1f9d6b;color:#fff}.chipnav{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:12px;line-height:1;padding:0}.chipnav:hover{border-color:var(--coral);color:var(--coral)}
 .chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;transition:.15s;user-select:none}
 .chip:hover{border-color:var(--coral)}.chip.on{background:var(--coral);color:#fff;border-color:var(--coral);box-shadow:0 3px 10px rgba(242,107,77,.4)}
 .chip.add{border-style:dashed;color:var(--coral)}
@@ -794,12 +794,13 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v8</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v9</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
   <button class="hb" data-h="delTrip" title="여행 삭제">🗑</button>
   <span class="sp"></span>
+  <button class="hb" data-h="sync" id="synBtn" title="함께 쓰기(실시간 동기화)">👥<span class="lbl"> 함께 쓰기</span></button>
   <button class="hb" data-h="share" title="데이터 공유·가져오기">📤<span class="lbl"> 공유·가져오기</span></button>
   <button class="hb" data-h="fx" title="환율 계산기">💶<span class="lbl"> 환율</span></button>
   <button class="hb" data-h="print" title="인쇄·PDF">🖨<span class="lbl"> 인쇄·PDF</span></button>
@@ -1141,6 +1142,10 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
   };
 })();
 </script>
+<script>/* 함께 쓰기(실시간 동기화) 설정 — Supabase 프로젝트를 만든 뒤 아래 두 값을 채웁니다.
+   anon(publishable) 키는 웹에 공개되어도 되는 키입니다. service_role(secret) 키는 절대 넣지 마세요. */
+window.TP_SYNC = { url: '', key: '' };
+</script>
 <script>
 (function(){
 'use strict';
@@ -1176,14 +1181,14 @@ function fmtMin(m){return m>=60?Math.floor(m/60)+'시간 '+(m%60?m%60+'분':''):
 function hasXY(p){return p&&isFinite(p.lat)&&isFinite(p.lng)&&(p.lat||p.lng)}
 
 /* ===== 상태 ===== */
-var S=null,ui={tab:'plan',day:0,filter:'all',resFilter:'all',clickAdd:false,incOpt:false};
+var syn={links:{},timer:null,applying:false,state:'',at:0},S=null,ui={tab:'plan',day:0,filter:'all',resFilter:'all',clickAdd:false,incOpt:false};
 function load(){
   try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!S.trips||!S.trips.length){S={currentTripId:null,trips:[]};if(window.SAMPLE_TRIP){S.trips.push(norm(clone(window.SAMPLE_TRIP)))}else{S.trips.push(newTrip('내 여행'))}S.currentTripId=S.trips[0].id}
   S.trips=S.trips.map(norm);
   if(!S.trips.some(function(t){return t.id===S.currentTripId}))S.currentTripId=S.trips[0].id;
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 부족합니다. 큰 바우처 파일을 줄이거나 삭제해 주세요.')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 부족합니다. 큰 바우처 파일을 줄이거나 삭제해 주세요.')}if(!syn.applying)synTouch()}
 function trip(){return S.trips.filter(function(t){return t.id===S.currentTripId})[0]}
 function newTrip(title){var d=new Date().toISOString().slice(0,10);return norm({id:gid('t'),title:title,days:[{date:d,title:'',places:[]}]})}
 function norm(t){
@@ -1718,6 +1723,80 @@ function shareModal(){
   };
   $('#imp',m).onchange=function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){importData(fr.result,$('#rep',m).checked?'replace':'add');m.remove()};fr.readAsText(f)};
 }
+/* ===== 함께 쓰기(실시간 동기화) =====
+   비유: 코드가 열쇠인 공동 사물함. 누가 고치든 사물함에 새로 넣고(push), 5초마다 사물함이 바뀌었는지 확인해(poll) 내 화면에 꺼내 옵니다.
+   동시에 고치면 마지막으로 저장한 쪽이 이깁니다. */
+var SYN_KEY='tpSync1';
+function synCfg(){var c=window.TP_SYNC;return c&&c.url&&c.key?c:null}
+function synLoad(){try{syn.links=JSON.parse(localStorage.getItem(SYN_KEY))||{}}catch(e){syn.links={}}}
+function synSave(){try{localStorage.setItem(SYN_KEY,JSON.stringify(syn.links))}catch(e){}}
+function synRpc(fn,args){var c=synCfg();return fetch(c.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':c.key,'Authorization':'Bearer '+c.key,'Content-Type':'application/json'},body:JSON.stringify(args)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+function synNorm(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function synShow(c){return c.replace(/(.{4})(?=.)/g,'$1-')}
+function synNewCode(){var a='23456789ABCDEFGHJKMNPQRSTUVWXYZ',b=new Uint8Array(12),s='';crypto.getRandomValues(b);for(var i=0;i<12;i++)s+=a[b[i]%a.length];return s}
+function synPayload(t){var o=clone(t);o.reservations.forEach(function(r){delete r.voucher});return o}
+function synTouch(){var l=syn.links[S&&S.currentTripId];if(!l||!synCfg())return;l.d=1;synSave();clearTimeout(syn.timer);syn.timer=setTimeout(synFlush,1500);synStatus()}
+function synFlush(){Object.keys(syn.links).forEach(function(id){var l=syn.links[id];if(!l.d)return;var t=S.trips.filter(function(x){return x.id===id})[0];if(!t){delete syn.links[id];synSave();return}
+  l.d=0;synSave();
+  synRpc('room_put',{p_code:l.code,p_data:synPayload(t)}).then(function(rev){l.rev=rev;syn.state='ok';syn.at=Date.now();synSave();synStatus()}).catch(function(){l.d=1;syn.state='err';synSave();synStatus()})})}
+function synApply(id,data,rev){
+  var i=S.trips.map(function(t){return t.id}).indexOf(id),old=i>=0?S.trips[i]:null,vo={};
+  if(old)old.reservations.forEach(function(r){if(r.voucher)vo[r.id]=r.voucher});
+  var nt=norm(data);nt.reservations.forEach(function(r){if(vo[r.id]&&!r.voucher)r.voucher=vo[r.id]});
+  if(i>=0)S.trips[i]=nt;else S.trips.push(nt);
+  syn.links[id].rev=rev;synSave();
+  syn.applying=true;try{ui.day=Math.min(ui.day,nt.days.length-1);save();if(S.currentTripId===id)render(false)}finally{syn.applying=false}
+  syn.state='ok';syn.at=Date.now();synStatus();
+}
+function synPoll(){
+  if(!synCfg()||document.hidden||document.querySelector('.modal'))return;
+  Object.keys(syn.links).forEach(function(id){var l=syn.links[id];if(l.d)return;
+    synRpc('room_rev',{p_code:l.code}).then(function(rev){syn.state='ok';
+      if(rev!=null&&rev>l.rev&&!l.d)return synRpc('room_get',{p_code:l.code}).then(function(rows){var r=rows&&rows[0];if(r&&!syn.links[id].d)synApply(id,r.data,r.rev)});
+      syn.at=Date.now();synStatus()}).catch(function(){syn.state='err';synStatus()})})}
+function synStart(){
+  if(!synCfg())return;
+  Object.keys(syn.links).forEach(function(id){if(syn.links[id].d)synTouch()});
+  setInterval(synPoll,5000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)synPoll()});
+  window.addEventListener('focus',synPoll);setTimeout(synPoll,800);synStatus();
+}
+function synStatus(){
+  var b=$('#synBtn');if(!b)return;var l=syn.links[S&&S.currentTripId];
+  b.classList.toggle('on',!!l);b.querySelector('.lbl').textContent=l?(l.d?' 동기화 중…':syn.state==='err'?' 연결 확인':' 함께 쓰는 중'):' 함께 쓰기';
+  var e=$('#synState');if(e)e.textContent=!l?'':syn.state==='err'?'⚠ 서버에 연결하지 못했습니다. 인터넷을 확인하면 자동으로 다시 시도합니다.':l.d?'저장 중…':'✅ 동기화됨'+(syn.at?' · '+new Date(syn.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'');
+}
+function synLink(code){return location.href.split('#')[0]+'#join='+code}
+function synJoin(code){
+  code=synNorm(code);if(code.length<8)return toast('코드를 확인해 주세요');
+  synRpc('room_get',{p_code:code}).then(function(rows){var r=rows&&rows[0];if(!r)return toast('이 코드의 여행을 찾을 수 없습니다. 코드를 다시 확인해 주세요.');
+    var ex=S.trips.filter(function(t){return t.id===r.data.id})[0];
+    if(ex&&!confirm('이 기기에 있는 「'+ex.title+'」을(를) 함께 쓰는 최신 일정으로 바꿉니다. 이 기기에서만 입력한 내용은 사라집니다. 계속할까요?'))return;
+    syn.links[r.data.id]={code:code,rev:r.rev,d:0};synSave();synApply(r.data.id,r.data,r.rev);S.currentTripId=r.data.id;ui.day=0;save();render(true);synStatus();toast('함께 쓰는 여행에 참여했습니다')
+  }).catch(function(){toast('서버에 연결하지 못했습니다.')});
+}
+function readJoinHash(){var m=location.hash.match(/^#join=([A-Za-z0-9-]+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(!synCfg())return toast('이 앱에는 함께 쓰기 서버가 설정되어 있지 않습니다.');setTimeout(function(){if(confirm('공유 코드로 함께 쓰는 여행에 참여할까요?'))synJoin(m[1])},300)}
+function syncModal(){
+  var t=trip(),l=syn.links[t.id],c=synCfg();
+  var body=!c?'<div class="card"><b>아직 서버가 연결되지 않았습니다.</b><div class="sub">README의 「함께 쓰기 설정」 순서대로 Supabase 프로젝트를 만들고 <code>sync-config.js</code>에 주소와 키를 넣으면 이 화면이 활성화됩니다.</div></div>':
+  l?'<div class="card"><div class="sub">공유 코드</div><div style="font-size:26px;font-weight:800;letter-spacing:2px;margin:4px 0">'+synShow(l.code)+'</div><div id="synState" class="sub"></div></div>'+
+    '<div class="row" style="flex-direction:column;align-items:stretch;gap:7px;margin-top:8px"><button class="btn pri" data-y="copylink">🔗 참여 링크 복사 (카톡으로 보내기)</button><button class="btn" data-y="copycode">📋 코드만 복사</button><button class="btn" data-y="now">🔄 지금 동기화</button><button class="btn" data-y="unlink">⛔ 이 기기에서 연결 해제</button></div>'+
+    '<div class="sub" style="margin-top:8px">상대방은 링크를 열거나, 이 화면의 「코드로 참여」에 위 코드를 입력하면 같은 여행을 함께 봅니다. 동시에 고치면 마지막으로 저장한 쪽이 반영됩니다. 예약 바우처 파일은 용량 때문에 각자 기기에만 보관됩니다.</div>':
+  '<div class="sub">비유하면 <b>코드가 열쇠인 공동 사물함</b>입니다. 한 사람이 고치면 5초 안에 상대 화면에도 나타납니다.</div><div class="row" style="flex-direction:column;align-items:stretch;gap:7px;margin:10px 0"><button class="btn pri" data-y="create">➕ 이 여행을 공유 코드로 만들기 (「'+esc(t.title)+'」)</button></div>'+
+    '<div class="card"><b>상대방이 만든 코드로 참여</b><div class="row" style="margin-top:6px"><input id="jcode" class="sel" placeholder="예: ABCD-EFGH-JKMN" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn pri" data-y="join">참여</button></div></div>';
+  var m=modal('<h2>👥 함께 쓰기 (실시간 동기화)</h2>'+body+'<div class="row" style="margin-top:8px"><button class="btn" data-y="close">닫기</button></div>');
+  synStatus();
+  m.onclick=function(e){var b=e.target.closest('[data-y]');if(!b)return;var y=b.dataset.y;
+    if(y==='close')m.remove();
+    else if(y==='create'){var code=synNewCode();syn.links[t.id]={code:code,rev:0,d:0};synSave();
+      synRpc('room_put',{p_code:code,p_data:synPayload(t)}).then(function(rev){syn.links[t.id].rev=rev;synSave();syn.state='ok';syn.at=Date.now();m.remove();syncModal();synStatus()}).catch(function(){delete syn.links[t.id];synSave();toast('서버에 연결하지 못했습니다. 설정을 확인해 주세요.')})}
+    else if(y==='join'){var v=$('#jcode',m).value;m.remove();synJoin(v)}
+    else if(y==='copylink'||y==='copycode'){var txt=y==='copylink'?synLink(l.code):synShow(l.code);
+      if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast('복사했습니다')},function(){prompt('복사하세요',txt)});else prompt('복사하세요',txt)}
+    else if(y==='now'){l.d=1;synFlush();setTimeout(function(){syn.links[t.id]&&synRpc('room_get',{p_code:l.code}).then(function(rows){var r=rows&&rows[0];if(r&&r.rev>syn.links[t.id].rev)synApply(t.id,r.data,r.rev);toast('동기화했습니다')})},600)}
+    else if(y==='unlink'){if(confirm('이 기기에서만 연결을 해제합니다. 일정은 이 기기에 그대로 남고, 서버의 공유 여행은 그대로입니다.')){delete syn.links[t.id];synSave();m.remove();synStatus();toast('연결을 해제했습니다')}}
+  };
+}
 function fxModal(){
   var t=trip();
   var m=modal('<h2>💶 환율 계산기</h2><div class="grid2"><label class="f">금액<input id="fa" type="number" step="any" value="100"></label><label class="f">통화<select id="fc"><option>EUR</option><option>USD</option><option>KRW</option></select></label></div><div class="grid2"><label class="f">1 EUR = ? KRW<input id="fk" type="number" step="any" value="'+t.rate+'"></label><label class="f">1 EUR = ? USD<input id="fu" type="number" step="any" value="'+t.usd+'"></label></div><div id="fr" style="font-size:16px;font-weight:700;margin:8px 0"></div><div class="row"><button class="btn" id="fl">🌐 온라인 환율 불러오기</button><button class="btn pri" id="fs">환율 저장</button><button class="btn" id="fx">닫기</button></div><div class="sub" id="fm">오프라인에서는 환율을 직접 입력하세요. 저장한 환율은 예산 계산(원화 환산)에 쓰입니다.</div>');
@@ -1749,7 +1828,7 @@ document.addEventListener('click',function(e){
     if(a==='newTrip'){var n=prompt('새 여행 이름');if(n){var nt=newTrip(n);S.trips.push(nt);S.currentTripId=nt.id;ui.day=0;save();render()}}
     else if(a==='renameTrip'){var n2=prompt('여행 이름',t.title);if(n2){t.title=n2;save();render(false)}}
     else if(a==='delTrip'){if(S.trips.length<2)return toast('마지막 여행은 삭제할 수 없습니다');if(confirm('「'+t.title+'」을(를) 삭제할까요?')){S.trips=S.trips.filter(function(x){return x.id!==t.id});S.currentTripId=S.trips[0].id;ui.day=0;save();render()}}
-    else if(a==='share')shareModal();else if(a==='fx')fxModal();else if(a==='print')printTrip();
+    else if(a==='sync')syncModal();else if(a==='share')shareModal();else if(a==='fx')fxModal();else if(a==='print')printTrip();
     return;
   }
   var tb=e.target.closest('[data-tab]');if(tb){ui.tab=tb.dataset.tab;renderTabs();renderBody();return}
@@ -1826,7 +1905,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(d.tagName==='DE
   grip.addEventListener('pointerup',function(e){if(!drag)return;drag=false;localStorage.setItem('tpMapH',Math.round(setH(e.clientY)))});
   window.addEventListener('resize',function(){if(map)map.invalidateSize()});
 })();
-load();initMap();render(true);readShareHash();setTimeout(checkSampleUpdate,400);
+load();synLoad();initMap();render(true);readShareHash();readJoinHash();synStart();setTimeout(checkSampleUpdate,400);
 window.__app={get S(){return S},render:render,reorderDays:reorderDays,checkSampleUpdate:checkSampleUpdate,mergeTrips:mergeTrips};
 })();
 </script>
