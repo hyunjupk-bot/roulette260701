@@ -1,0 +1,25 @@
+# 드럼 반주기 전용 정적 사이트 (빌드 없음)
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    # 녹음(마이크/오디오 인터페이스)을 위해 마이크 허용
+    Permissions-Policy = "microphone=(self), camera=(), geolocation=()"
+    X-Robots-Tag = "noindex, nofollow"
+
+# 서비스 워커·설정 파일은 항상 최신본 확인 (새 버전 배포가 바로 반영되도록)
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"
