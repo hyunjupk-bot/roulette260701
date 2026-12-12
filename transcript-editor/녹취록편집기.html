@@ -168,6 +168,7 @@ summary{cursor:pointer;font-weight:600;color:var(--navy)}
   <div class="sp"></div>
   <button class="btn ghost" id="bMd">Markdown 복사</button>
   <button class="btn ghost" id="bHtml">HTML 저장</button>
+  <button class="btn ghost" id="bUpd" title="최신 버전 확인">최신 버전 확인</button>
   <button class="btn ghost" id="bDocx">Word(.docx) 저장</button>
   <button class="btn pri" id="bPdf">PDF 저장 / 인쇄</button>
 </div>
@@ -1465,6 +1466,29 @@ $('#bDocx').addEventListener('click',()=>{
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
     toast('Word 파일을 저장했습니다.');
   }catch(e){toast('Word 저장 중 오류: '+e.message,6000)}
+});
+
+/* ================= 13. 최신 버전 확인 ================= */
+const APP_VERSION='2026.12.12-1';
+const UPDATE_RAW='https://raw.githubusercontent.com/hyunjupk-bot/roulette260701/claude/nifty-shannon-aspbqw/transcript-editor/%EB%85%B9%EC%B7%A8%EB%A1%9D%ED%8E%B8%EC%A7%91%EA%B8%B0.html';
+const UPDATE_PAGE='https://github.com/hyunjupk-bot/roulette260701/blob/claude/nifty-shannon-aspbqw/transcript-editor/%EB%85%B9%EC%B7%A8%EB%A1%9D%ED%8E%B8%EC%A7%91%EA%B8%B0.html';
+const verKey=v=>String(v).split(/[.\-]/).map(n=>parseInt(n,10)||0);
+function verNewer(a,b){const x=verKey(a),y=verKey(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
+$('#bUpd').title='현재 버전 '+APP_VERSION+' · 눌러서 최신 버전 확인';
+$('#bUpd').addEventListener('click',async()=>{
+  const b=$('#bUpd'),old=b.textContent;b.disabled=true;b.textContent='확인 중…';
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+    const r=await fetch(UPDATE_RAW+'?t='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(t);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const m=(await r.text()).match(/const APP_VERSION='([^']+)'/);
+    if(!m)throw new Error('버전 정보를 찾지 못했습니다');
+    if(verNewer(m[1],APP_VERSION)){
+      if(confirm('새 버전이 있습니다.\n현재: '+APP_VERSION+'\n최신: '+m[1]+'\n\n다운로드 페이지를 열까요?\n(열린 페이지에서 ⬇ Download raw file → 바탕화면 파일 덮어쓰기)'))window.open(UPDATE_PAGE,'_blank','noopener');
+    }else toast('최신 버전입니다. ('+APP_VERSION+')');
+  }catch(e){
+    if(confirm('자동 확인에 실패했습니다 ('+e.message+').\n저장소가 비공개이거나 인터넷 연결 문제일 수 있습니다.\n현재 버전: '+APP_VERSION+'\n\n다운로드 페이지를 직접 열어 확인할까요?'))window.open(UPDATE_PAGE,'_blank','noopener');
+  }finally{b.disabled=false;b.textContent=old}
 });
 /* 초기화 */
 (function init(){
