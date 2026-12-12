@@ -500,18 +500,24 @@ async function ensureCopies(t){
 }
 async function scanRoot(){
   const known=new Set(tracks.map(t=>t.path.join('/')));let added=0;
-  for await(const [n1,h1] of root.entries()){
-    if(h1.kind!=='directory'||SKIP_DIRS.includes(n1))continue;
-    for await(const [n2,h2] of h1.entries()){
-      if(h2.kind!=='directory')continue;
-      for await(const [n3,h3] of h2.entries()){
-        if(h3.kind!=='file'||!/\.mp3$/i.test(n3))continue;
-        if(known.has([n1,n2,n3].join('/')))continue;
-        const base=n3.replace(/\.mp3$/i,'');const [title,singer]=base.split(' - ');
-        tracks.push({id:uid(),title:title||base,singer:singer||'',player:'',category:n2,bpm:0,bpb:4,offset:0,initial:n1,path:[n1,n2,n3],src:'fs',added:Date.now()});added++;
+  /* 폴더 안 어느 깊이든 mp3를 찾는다 (연주녹음·가수별·연주자별·숨김 폴더 제외) */
+  async function walk(dir,trail){
+    if(trail.length>8)return;
+    for await(const [name,h] of dir.entries()){
+      if(h.kind==='directory'){
+        if(name.startsWith('.')||(trail.length===0&&SKIP_DIRS.includes(name)))continue;
+        await walk(h,[...trail,name]);continue;
       }
+      if(!/\.mp3$/i.test(name))continue;
+      const path=[...trail,name];
+      if(known.has(path.join('/')))continue;
+      const base=name.replace(/\.mp3$/i,'');const [title,singer]=base.split(' - ');
+      const t=title||base;
+      tracks.push({id:uid(),title:t,singer:singer||'',player:'',category:trail.length?trail[trail.length-1]:'미분류',bpm:0,bpb:4,offset:0,initial:initialFolder(t),path,src:'fs',added:Date.now()});
+      known.add(path.join('/'));added++;
     }
   }
+  await walk(root,[]);
   return added;
 }
 async function loadFolder(){
