@@ -1,0 +1,12 @@
+# 드럼 반주기 전용 정적 사이트 (빌드 없음)
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    # 녹음(마이크/오디오 인터페이스)을 위해 마이크 허용
+    Permissions-Policy = "microphone=(self), camera=(), geolocation=()"
+    X-Robots-Tag = "noindex, nofollow"

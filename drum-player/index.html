@@ -97,6 +97,7 @@ dialog h3{margin:0 0 12px}
   <span id="folderState">폴더 미연결 · 이 브라우저에 임시 저장</span>
   <button id="btnFolder">📁 음원 폴더 연결</button>
   <button id="btnAdd" class="pri">＋ 음원 등록</button>
+  <button id="btnGroup" title="가수별/연주자별 폴더를 모든 곡에 대해 생성">🗂 가수·연주자 폴더 정리</button>
   <button id="btnRecent">🕘 최근 연주곡</button>
 </header>
 <div class="banner" id="permBanner"><span>저장된 음원 폴더에 다시 접근하려면 허용이 필요합니다.</span><button id="btnPerm" class="pri">폴더 접근 허용</button></div>
@@ -284,10 +285,28 @@ async function writeToFolder(path,file){
   const w=await fh.createWritable();await w.write(file);await w.close();
   return [...path.slice(0,-1),name];
 }
+const SKIP_DIRS=['연주녹음','가수별','연주자별'];
+async function pathExists(path){
+  try{let d=root;for(const p of path.slice(0,-1))d=await d.getDirectoryHandle(p);await d.getFileHandle(path[path.length-1]);return true}catch{return false}
+}
+/* 가수별/가수명/ , 연주자별/연주자명/ 실제 폴더에 곡 사본을 만든다 */
+async function ensureCopies(t){
+  if(t.src!=='fs'||!root)return 0;
+  t.copies=t.copies||[];let made=0,file=null;
+  for(const [k,dir] of [['singer','가수별'],['player','연주자별']]){
+    const v=safe(t[k]||'');if(!v)continue;
+    const target=[dir,v,t.path[t.path.length-1]];
+    if(!t.copies.some(c=>c.join('/')===target.join('/'))){
+      if(!(await pathExists(target))){file=file||await getFile(t);await writeToFolder(target,file);made++}
+      t.copies.push(target);
+    }
+  }
+  return made;
+}
 async function scanRoot(){
   const known=new Set(tracks.map(t=>t.path.join('/')));let added=0;
   for await(const [n1,h1] of root.entries()){
-    if(h1.kind!=='directory'||n1==='연주녹음')continue;
+    if(h1.kind!=='directory'||SKIP_DIRS.includes(n1))continue;
     for await(const [n2,h2] of h1.entries()){
       if(h2.kind!=='directory')continue;
       for await(const [n3,h3] of h2.entries()){
@@ -508,7 +527,7 @@ function renderAddRows(){
   $('#addRows').innerHTML=addRows.map((r,i)=>`<div class="addrow" data-i="${i}">
     <input type="text" data-f="title" placeholder="곡명" value="${esc(r.title)}"><input type="text" data-f="singer" placeholder="가수" value="${esc(r.singer)}"><input type="text" data-f="player" placeholder="연주자" value="${esc(r.player)}"><input type="number" data-f="bpm" placeholder="BPM" min="20" max="300" value="${r.bpm||''}">
     <div class="path">📂 ${esc(targetPath(r).path.join(' / '))}</div></div>`).join('');
-  $('#addNote').textContent=root?'저장 위치: 연결된 폴더 › 초성(가/A…) › 분류 › 곡 파일':'폴더가 연결되지 않아 이 브라우저 저장소에 보관됩니다. (폴더 연결을 권장)';
+  $('#addNote').textContent=root?'저장 위치: 초성(가/A…) › 분류 › 곡 파일 + 가수별/가수명, 연주자별/연주자명 폴더에 사본 생성':'폴더가 연결되지 않아 이 브라우저 저장소에 보관됩니다. (폴더 연결을 권장)';
 }
 $('#addRows').oninput=e=>{const row=e.target.closest('.addrow'),f=e.target.dataset.f;if(!row||!f)return;addRows[+row.dataset.i][f]=e.target.value;row.querySelector('.path').textContent='📂 '+targetPath(addRows[+row.dataset.i]).path.join(' / ')};
 function takeFiles(files){
@@ -534,7 +553,7 @@ $('#addSave').onclick=async()=>{
   for(const r of addRows){
     try{
       const {cat,path}=targetPath(r);const t={id:uid(),title:r.title||'제목없음',singer:r.singer,player:r.player,category:cat,bpm:+r.bpm||0,bpb:4,offset:0,initial:path[0],path,src:root?'fs':'idb',added:Date.now()};
-      if(root)t.path=await writeToFolder(path,r.file);else await idbPut('blobs',t.id,r.file);
+      if(root){t.path=await writeToFolder(path,r.file);await ensureCopies(t)}else await idbPut('blobs',t.id,r.file);
       tracks.push(t);ok++;
     }catch(e){toast('등록 실패: '+r.title+' — '+e.message)}
   }
@@ -548,6 +567,7 @@ function openEdit(t){editing=t;$('#eTitle').value=t.title;$('#eSinger').value=t.
 $('#eCancel').onclick=()=>$('#editDlg').close();
 $('#eSave').onclick=async()=>{
   Object.assign(editing,{title:$('#eTitle').value.trim()||editing.title,singer:$('#eSinger').value.trim(),player:$('#ePlayer').value.trim(),bpm:Math.min(300,Math.max(0,+$('#eBpm').value||0))});
+  try{await ensureCopies(editing)}catch(e){toast('그룹 폴더 생성 실패: '+e.message)}
   if(cur&&cur.id===editing.id){$('#bpm').value=editing.bpm||'';$('#npTitle').textContent=editing.title;showBpm()}
   await saveLib();$('#editDlg').close();renderAll();
 };
@@ -630,6 +650,11 @@ const p2=n=>String(n).padStart(2,'0');
 
 /* ---------- 폴더 · 부팅 ---------- */
 $('#btnFolder').onclick=connectFolder;
+$('#btnGroup').onclick=async()=>{
+  if(!root)return toast('먼저 음원 폴더를 연결하세요');
+  let n=0;
+  try{for(const t of tracks)n+=await ensureCopies(t);await saveLib();toast('가수별·연주자별 폴더 정리 완료 (사본 '+n+'개 생성)')}catch(e){toast('폴더 정리 실패: '+e.message)}
+};
 $('#btnPerm').onclick=async()=>{
   try{if(await root.requestPermission({mode:'readwrite'})==='granted')await loadFolder()}catch(e){toast('권한 요청 실패: '+e.message)}
 };
