@@ -49,6 +49,7 @@
   .place small{color:var(--muted)}
   .box{padding:12px 14px;border-radius:10px;font-size:.95rem;margin-top:10px}
   .box.amber{background:var(--amberbg);color:var(--amber)}
+  .box.ok{background:#e6f4ea;color:#1e5c2e;border:1px solid #b9dcc2}
   .box.err{background:#fdecea;color:var(--warn)}
   .ord{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
   .ord .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
@@ -73,6 +74,10 @@
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/auth.js" data-public></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/order-192.png">
+<link rel="apple-touch-icon" href="icons/order-180.png">
+<meta name="theme-color" content="#1f4d2a">
 </head>
 <body>
 <header class="hero">
@@ -81,7 +86,7 @@
     <h1>산내손두부</h1>
     <div class="prod"><span>큰두부</span><span>750g</span></div>
     <div class="tag">보통 두부의 2배 · 콩 농부가 직접 만들었어요</div>
-    <p class="sub">경로당 · 캠핑장 전용 주문서</p>
+    <p class="sub">산내손두부 주문서</p>
   </div>
 </header>
 <nav class="mainnav pub" aria-label="메뉴">
@@ -124,6 +129,7 @@
     </section>
 
     <div id="rest">
+      <div id="lastBox" class="box ok hide" role="status"></div>
       <section class="card">
         <h2><span class="step">2</span>몇 모 필요하세요?</h2>
         <div class="qty">
@@ -334,6 +340,56 @@
     $("form").classList.add("hide"); $("result").classList.remove("hide"); window.scrollTo(0, 0);
   };
   $("again").onclick = () => location.reload();
+
+  /* ---------- 지난 주문 자동 채우기 ---------- */
+  const DOWN = ["일", "월", "화", "수", "목", "금", "토"];
+  const dayOf = s => { const d = new Date(s + "T00:00:00"); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + DOWN[d.getDay()] + ")"; };
+  // 지난 배달 요일과 같은 요일 중, 내일 이후이면서 지난 배달일보다 뒤인 가장 빠른 날
+  function suggestDate(last) {
+    if (!last) return null;
+    const w = new Date(last + "T00:00:00").getDay();
+    if (w < 1 || w > 5) return null;
+    const t = new Date(tomorrow + "T00:00:00"), l = new Date(last + "T00:00:00"); l.setDate(l.getDate() + 1);
+    const d = t > l ? t : l;
+    while (d.getDay() !== w) d.setDate(d.getDate() + 1);
+    return ymd(d);
+  }
+  let lastKey = "", touched = false, filled = false;
+  function clearFilled() { if (!filled) return; filled = false; qty = 0; $("memo").value = ""; $("date").value = ""; render(); }
+  ["plus", "minus"].forEach(id => $(id).addEventListener("click", () => { touched = true; }));
+  ["memo", "date", "startDate"].forEach(id => $(id).addEventListener("input", () => { touched = true; }));
+  function applyLast(row) {
+    const box = $("lastBox");
+    if (!row || touched || qty > 0) { if (!row) box.classList.add("hide"); return; }
+    filled = true; qty = Math.min(row.qty, 200); render();
+    if (row.memo) $("memo").value = row.memo;
+    let line;
+    if (row.mode === "repeat") {
+      line = `지난 주문: ${row.qty}모 · ${row.repeat_cycle === "격주" ? "2주마다" : row.repeat_cycle} ${DOWN[row.repeat_dow]}요일 정기 배달. 정기 배달은 이미 진행 중일 수 있어 날짜는 비워 두었습니다. 추가로 1회 주문이 필요하면 날짜만 고르세요.`;
+    } else {
+      const s = suggestDate(row.last_delivery);
+      if (s) { $("date").value = s; check(); }
+      line = `지난 주문: ${row.qty}모` + (row.last_delivery ? ` · ${dayOf(row.last_delivery)} 배달` : "") +
+             (s ? `. 같은 요일(${dayOf(s)})로 날짜를 채웠습니다.` : ".") + " 같으면 '주문하기'만 누르세요. 달라졌다면 수량·날짜를 고치세요.";
+    }
+    box.textContent = line; box.classList.remove("hide");
+  }
+  async function loadLast() {
+    let r;
+    if (token) { if (lastKey === "t") return; lastKey = "t"; r = await sb.rpc("last_order_by_token", { p_token: token }); }
+    else {
+      const p = sel(), tel = $("tel").value;
+      if (!p || noPhoneBlocked() || tel.replace(/\D/g, "").length < 9) { lastKey = ""; return; }
+      const key = p.id + "|" + tel.replace(/\D/g, ""); if (key === lastKey) return; lastKey = key;
+      r = await sb.rpc("last_order", { p_place: p.id, p_phone: tel.trim() });
+    }
+    if (r && !r.error && r.data && r.data[0]) applyLast(r.data[0]);   // 조회 실패·주문 없음은 조용히 무시
+  }
+  const lastKeyMatches = () => { const p = sel(); return !!p && lastKey === p.id + "|" + $("tel").value.replace(/\D/g, ""); };
+  let lastTimer = null;
+  $("tel").addEventListener("input", () => { if (filled && !lastKeyMatches()) { clearFilled(); touched = false; $("lastBox").classList.add("hide"); } clearTimeout(lastTimer); lastTimer = setTimeout(loadLast, 500); });
+  $("place").addEventListener("input", () => { clearFilled(); touched = false; lastKey = ""; $("lastBox").classList.add("hide"); clearTimeout(lastTimer); lastTimer = setTimeout(loadLast, 300); });
+  if (token) loadLast();
 
   /* ---------- 내 주문 확인 ---------- */
   const ST = { "접수대기": ["접수됨 · 확인 중", "w"], "확정": ["확정", "o"], "반려": ["반려 · 관리자 문의", "x"], "종료": ["종료", ""] };

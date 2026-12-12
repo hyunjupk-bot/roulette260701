@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>현황 대시보드 - 산내손두부</title>
 <style>
-  :root{--bg:#f3f6ee;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#2f7a3f;--dark:#1f4d2a;--line:#d9e3d1;--ok:#2e7d4f;--warn:#b3261e;--blue:#2a6f97;--gold:#c58b2a}
+  :root{--bg:#f3f6ee;--card:#fff;--ink:#2b2a26;--muted:#6b675d;--main:#2f7a3f;--dark:#1f4d2a;--line:#d9e3d1;--ok:#2e7d4f;--warn:#b3261e;--blue:#2a6f97;--gold:#c58b2a;--green:#3f8f55;--plum:#7a5aa6}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:17px;line-height:1.45}
   header{background:var(--dark);color:#fff;padding:14px 16px;text-align:center}
@@ -52,6 +52,10 @@
 <script src="js/vendor/supabase.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/ui.js"></script>
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="icon" type="image/png" href="icons/admin-192.png">
+<link rel="apple-touch-icon" href="icons/admin-180.png">
+<meta name="theme-color" content="#2b2a26">
 </head>
 <body>
 <header><h1>📊 현황 대시보드</h1></header>
@@ -81,11 +85,13 @@
   </div>
 
   <section class="card">
-    <h2>경로당 · 캠핑장 비율 <small>배달 수량 기준</small></h2>
-    <div class="split"><i id="bA" style="background:var(--gold)"></i><i id="bB" style="background:var(--blue)"></i></div>
+    <h2>구분별 비율 <small>배달 수량 기준</small></h2>
+    <div class="split"><i id="bA" style="background:var(--gold)"></i><i id="bB" style="background:var(--blue)"></i><i id="bC" style="background:var(--green)"></i><i id="bD" style="background:var(--plum)"></i></div>
     <div class="legend">
       <span><span class="dot" style="background:var(--gold)"></span>경로당 <b id="lA"></b></span>
       <span><span class="dot" style="background:var(--blue)"></span>캠핑장 <b id="lB"></b></span>
+      <span><span class="dot" style="background:var(--green)"></span>단체 <b id="lC"></b></span>
+      <span><span class="dot" style="background:var(--plum)"></span>개인 <b id="lD"></b></span>
     </div>
   </section>
 
@@ -155,20 +161,22 @@ async function load(){
   $("kDue").textContent = won(dueAmt); $("kDueSub").textContent = `미입금 ${dueRows.length}곳`;
 
   // 경로당 · 캠핑장 비율
-  const a = monthSum(key,"경로당"), b = monthSum(key,"캠핑장"), t = a+b;
-  $("bA").style.width = t ? (a/t*100)+"%" : "0"; $("bB").style.width = t ? (b/t*100)+"%" : "0";
-  $("lA").textContent = a+"모"; $("lB").textContent = b+"모";
+  const TYPES = ["경로당","캠핑장","단체","개인"], COLORS = ["var(--gold)","var(--blue)","var(--green)","var(--plum)"];
+  const cur4 = TYPES.map(tp=>monthSum(key,tp)), t = cur4.reduce((s,v)=>s+v,0);
+  ["bA","bB","bC","bD"].forEach((id,i)=>{ $(id).style.width = t ? (cur4[i]/t*100)+"%" : "0"; });
+  ["lA","lB","lC","lD"].forEach((id,i)=>{ $(id).textContent = cur4[i]+"모"; });
 
   // 최근 6개월
   const months = [...Array(6)].map((_,i)=>keyOf(y,m-5+i));
-  const data = months.map(mk=>({mk, a:monthSum(mk,"경로당"), b:monthSum(mk,"캠핑장")}));
-  const max = Math.max(1,...data.map(d=>d.a+d.b)), ch=$("chart"); ch.innerHTML="";
+  const data = months.map(mk=>({mk, v:TYPES.map(tp=>monthSum(mk,tp))}));
+  data.forEach(d=>{ d.tot = d.v.reduce((s,x)=>s+x,0); });
+  const max = Math.max(1,...data.map(d=>d.tot)), ch=$("chart"); ch.innerHTML="";
   data.forEach((d,i)=>{
-    const tot=d.a+d.b, col=el("div",{className:"col"+(i===5?" cur":"")});
+    const tot=d.tot, col=el("div",{className:"col"+(i===5?" cur":"")});
     col.appendChild(el("div",{className:"v"}, tot?String(tot):""));
     const st=el("div",{className:"stack"}); st.style.height=(tot/max*120)+"px";
-    const i1=el("i"); i1.style.cssText=`background:var(--gold);height:${tot?d.a/tot*100:0}%`; const i2=el("i"); i2.style.cssText=`background:var(--blue);height:${tot?d.b/tot*100:0}%`;
-    st.appendChild(i1); st.appendChild(i2); col.appendChild(st); col.appendChild(el("div",{className:"l"}, Number(d.mk.slice(5,7))+"월")); ch.appendChild(col);
+    d.v.forEach((x,k)=>{ const seg=el("i"); seg.style.cssText=`background:${COLORS[k]};height:${tot?x/tot*100:0}%`; st.appendChild(seg); });
+    col.appendChild(st); col.appendChild(el("div",{className:"l"}, Number(d.mk.slice(5,7))+"월")); ch.appendChild(col);
   });
 
   // 미수금 상위

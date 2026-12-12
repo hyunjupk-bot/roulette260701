@@ -50,12 +50,21 @@
   .saverow{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:2px solid var(--main);border-radius:10px;background:#f1f8ee;font-size:.9rem;cursor:pointer}
   .saverow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--main)}
   .savehint{margin-top:8px;font-size:.82rem;color:#8a5a00}
+  .btn2{width:100%;padding:11px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:.95rem;font-weight:600;color:var(--main-dark);cursor:pointer}
+  .btn2.pri{background:var(--main);color:#fff;border-color:var(--main)}
+  .newbox{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:#fafcf8}
+  .newerr{margin-top:8px;padding:9px 11px;border-radius:8px;background:#fdecea;color:#b3261e;font-size:.9rem}
+  .lastnote{margin-top:10px;padding:10px 12px;border-radius:10px;background:#e6f4ea;color:#1e5c2e;border:1px solid #b9dcc2;font-size:.92rem}
 </style>
 <link rel="stylesheet" href="css/nav.css">
 <script src="js/config.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/ui.js"></script>
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="icon" type="image/png" href="icons/admin-192.png">
+<link rel="apple-touch-icon" href="icons/admin-180.png">
+<meta name="theme-color" content="#2b2a26">
 </head>
 <body>
 <header><h1>📞 대리 주문 입력</h1></header>
@@ -84,7 +93,18 @@
     <h2>② 주문 장소</h2>
     <input type="search" id="q" placeholder="장소 이름 검색 (예: 경로당 07, 캠핑)" autocomplete="off">
     <div class="results" id="results"></div>
+    <button type="button" class="btn2" id="newToggle" style="margin-top:8px">＋ 찾는 이름이 없으면 새로 등록 (단체·개인)</button>
+    <div class="newbox hide" id="newBox">
+      <div class="seg" id="newTypeSeg"><button type="button" data-t="단체" class="on">단체</button><button type="button" data-t="개인">개인</button></div>
+      <label class="f" for="nName">이름 (필수)</label><input id="nName" type="text" maxlength="60" placeholder="예) 산내 산악회 / 홍길동 (○○마을)">
+      <label class="f" for="nPhone">연락처 (필수)</label><input id="nPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000">
+      <label class="f" for="nAddr">배달 주소 (필수)</label><input id="nAddr" type="text" maxlength="200" placeholder="예) 경주시 산내면 ○○리 123">
+      <div id="nErr" class="newerr hide"></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn2" id="nCancel">취소</button><button type="button" class="btn2 pri" id="nSave">등록하고 선택</button></div>
+      <p class="savehint" style="display:block">한 번 등록하면 저장되어, 다음부터는 이름 검색으로 바로 찾을 수 있습니다. 같은 이름이 있으면 마을 이름을 붙여 구분하세요.</p>
+    </div>
     <div class="picked hide" id="picked"><div><b id="pickedName"></b><br><small id="pickedSub"></small></div><button type="button" id="repick">변경</button></div>
+    <div class="lastnote hide" id="lastNote"></div>
     <label class="f" for="tel">연락처 (장소 선택 시 자동 입력, 수정 가능)</label>
     <input id="tel" type="tel" inputmode="numeric" placeholder="010-0000-0000">
     <label class="f" for="who">주문자 / 담당자 성함 (선택)</label>
@@ -149,7 +169,7 @@ const sb = Auth.client, { $, el, iso, md, won, toast, errText, schedule } = UI;
 const WD = "월화수목금";
 
 let UNIT_PRICE = 5000, PLACES = [];
-let src="전화", mode="once", place=null, qty=0, busy=false, saveTouched=false;
+let filled=false, src="전화", mode="once", place=null, qty=0, busy=false, saveTouched=false;
 
 // 장소·단가 불러오기
 {
@@ -204,14 +224,71 @@ function refreshSave(){
 $("savePlace").onchange=()=>{ saveTouched=true; };
 ["tel","who"].forEach(i=>$(i).addEventListener("input",refreshSave));
 
+// 지난 주문 자동 채우기: 가장 최근 주문(반려 제외)의 수량·요청사항·요일을 불러옴
+const DOWN="일월화수목금토";
+const dayOf=s=>{const d=new Date(s+"T00:00:00");return (d.getMonth()+1)+"/"+d.getDate()+"("+DOWN[d.getDay()]+")";};
+function suggestDate(last){
+  if(!last) return null;
+  const w=new Date(last+"T00:00:00").getDay(); if(w<1||w>5) return null;
+  const t=new Date(iso(new Date(Date.now()+864e5))+"T00:00:00"), l=new Date(last+"T00:00:00"); l.setDate(l.getDate()+1);
+  const d=t>l?t:l; while(d.getDay()!==w) d.setDate(d.getDate()+1);
+  return iso(d);
+}
+function clearFilled(){ if(!filled) return; filled=false; setQty(0); $("memo").value=""; $("date").value=iso(new Date(Date.now()+864e5)); check(); }
+async function prefillLast(p){
+  clearFilled();
+  const note=$("lastNote"); note.classList.add("hide"); note.textContent="";
+  const r=await sb.from("orders").select("id,qty,mode,delivery_date,repeat_dow,repeat_cycle,memo,status,created_at")
+    .eq("place_id",p.id).in("status",["접수대기","확정","종료"]).order("created_at",{ascending:false}).limit(1);
+  if(!place||place.id!==p.id||r.error||!r.data||!r.data.length) return;       // 선택이 바뀌었거나 조회 실패·주문 없음이면 조용히 종료
+  const o=r.data[0]; let last=o.delivery_date;
+  if(o.mode==="repeat"){
+    const d=await sb.from("deliveries").select("delivery_date").eq("order_id",o.id).neq("status","취소").order("delivery_date",{ascending:false}).limit(1);
+    last=(d.data&&d.data[0])?d.data[0].delivery_date:null;
+  }
+  if(!place||place.id!==p.id) return;
+  filled=true; setQty(o.qty); if(o.memo) $("memo").value=o.memo;
+  let text;
+  if(o.mode==="repeat"){
+    text=`지난 주문: ${o.qty}모 · ${o.repeat_cycle} ${WD[o.repeat_dow-1]||""}요일 정기 배달. 이미 진행 중일 수 있어 날짜는 채우지 않았습니다. 추가 주문이면 배달일을 고르세요.`;
+  } else {
+    const s=suggestDate(last);
+    if(s){ $("date").value=s; check(); }
+    text=`지난 주문: ${o.qty}모`+(last?` · ${dayOf(last)} 배달`:"")+(s?`. 같은 요일(${dayOf(s)})로 날짜를 채웠습니다.`:".")+" 달라진 부분만 고치세요.";
+  }
+  note.textContent=text; note.classList.remove("hide");
+}
+
 function pick(p){
   place=p; saveTouched=false; $("tel").value=p.phone||""; $("who").value=p.contact_name||""; refreshSave();
   $("pickedName").textContent=p.name; $("pickedSub").textContent=p.type;
   $("picked").classList.remove("hide"); $("results").classList.add("hide"); $("q").classList.add("hide");
-  check();
+  $("newToggle").classList.add("hide"); $("newBox").classList.add("hide");
+  check(); prefillLast(p);
 }
-$("repick").onclick=()=>{place=null;saveTouched=false;refreshSave();$("picked").classList.add("hide");$("results").classList.remove("hide");$("q").classList.remove("hide");$("q").focus();check();};
+$("repick").onclick=()=>{clearFilled();$("lastNote").classList.add("hide");$("newToggle").classList.remove("hide");place=null;saveTouched=false;refreshSave();$("picked").classList.add("hide");$("results").classList.remove("hide");$("q").classList.remove("hide");$("q").focus();check();};
 $("q").oninput=showResults;
+
+// 새 주문자(단체·개인) 등록: 한 번 저장하면 다음부터 검색으로 찾을 수 있음
+let newType="단체";
+seg("newTypeSeg","t",v=>newType=v);
+$("newToggle").onclick=()=>{ $("newBox").classList.toggle("hide"); $("nName").value=$("q").value.trim(); $("nName").focus(); };
+$("nCancel").onclick=()=>{ $("newBox").classList.add("hide"); $("nErr").classList.add("hide"); };
+$("nSave").onclick=async()=>{
+  const err=t=>{ const e=$("nErr"); e.textContent=t||""; e.classList.toggle("hide",!t); };
+  const name=$("nName").value.trim(), tel=$("nPhone").value.trim(), addr=$("nAddr").value.trim();
+  if(!name) return err("이름을 입력해 주세요.");
+  if(!UI.phoneOk(tel)) return err("연락처 형식이 올바르지 않습니다. (예: 010-1234-5678)");
+  if(!addr) return err("배달 주소를 입력해 주세요.");
+  const same=PLACES.filter(p=>p.name.replace(/\s+/g,"")===name.replace(/\s+/g,""));
+  if(same.length && !confirm(`'${name}' 이름이 이미 ${same.length}건 등록되어 있습니다.\n같은 사람이 아니면 '${name} (마을이름)'처럼 구분해서 등록하세요.\n그래도 새로 등록할까요?`)) return;
+  err(""); $("nSave").disabled=true;
+  const ins=await sb.from("places").insert({type:newType,name,phone:UI.fmtPhone(tel),address:addr,active:true}).select("id,type,name,phone,contact_name").single();
+  $("nSave").disabled=false;
+  if(ins.error) return err("등록하지 못했습니다: "+errText(ins.error));
+  PLACES.push(ins.data); $("nName").value=$("nPhone").value=$("nAddr").value=""; $("newBox").classList.add("hide");
+  toast(`${ins.data.name} 등록 완료 (${ins.data.type})`); pick(ins.data);
+};
 
 function setQty(n){qty=Math.max(0,Math.min(200,n||0));$("qty").value=qty;$("total").textContent=won(qty*UNIT_PRICE);check();}
 $("plus").onclick=()=>setQty(qty+1); $("minus").onclick=()=>setQty(qty-1);
@@ -267,7 +344,7 @@ $("form").onsubmit=async e=>{
     toast(`${place.name} · ${qty}모 등록 완료 (배달 ${cf.data}건)${savedNote}`, !!saveFail);
     // 다음 전화를 위해 초기화
     place=null; saveTouched=false; $("picked").classList.add("hide"); $("results").classList.remove("hide"); $("q").classList.remove("hide");
-    $("q").value=""; $("tel").value=""; $("who").value=""; $("memo").value="";
+    $("lastNote").classList.add("hide"); $("newToggle").classList.remove("hide"); $("q").value=""; $("tel").value=""; $("who").value=""; $("memo").value="";
     refreshSave(); setQty(0); showResults(); window.scrollTo({top:0,behavior:"smooth"});
     finish(); await renderRecent();
   } catch (err) { showErr("등록하지 못했습니다: "+errText(err)); finish(); }
