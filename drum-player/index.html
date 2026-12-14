@@ -439,7 +439,7 @@ function initialFolder(title){
     if(/[0-9]/.test(ch))return '#';
   }return '#';
 }
-const nfc=s=>String(s??'').normalize('NFC'); /* 맥에서 온 풀어쓴 한글(NFD)도 같은 글자로 비교 */
+const nfc=s=>String(s??'').normalize('NFC').replace(/[\u200b-\u200f\u2060\ufeff\u00a0\u3164]/g,''); /* 맥에서 온 풀어쓴 한글(NFD)도 같은 글자로 비교 */
 function normTracks(){for(const t of tracks){t.title=nfc(t.title);t.singer=nfc(t.singer);t.player=nfc(t.player);t.category=nfc(t.category)}}
 function matches(hay,q){
   q=[...nfc(q).toLowerCase().replace(/\s+/g,'')];if(!q.length)return true;
@@ -911,6 +911,8 @@ function voiceRank(alts,list){
 const YES_RE=/^(네|예|응|어|넵|넹|그래|그래요|맞아|맞아요|맞습니다|좋아|좋아요|확인|연주|재생|시작|오케이|ok|okay|yes)/i;
 const NO_RE=/^(아니|아뇨|아니요|아니야|다음|다른|틀렸|틀려|땡|no)/i;
 const RETRY_RE=/(다시|재시도|처음부터)/;
+const APP_VER='v13';
+function voiceBest(alts,list){let b=null;alts.forEach((a,i)=>{for(const t of list){const s=voiceScore(a,t)*(1-0.04*i);if(!b||s>b.s)b={s,t}}});return b}
 const V={cands:[],i:0,heard:'',rec:null,resume:false,played:false,tries:0,phase:''};
 function vStop(){if(V.rec){try{V.rec.onend=null;V.rec.onerror=null;V.rec.onresult=null;V.rec.abort()}catch{}V.rec=null}$('#btnVoice').textContent='🎤'}
 function vListen(max,onres,onfail){
@@ -929,7 +931,7 @@ function vShow(phase,heard,msg){
   const c=V.cands[V.i];
   $('#vCand').style.display=c?'block':'none';
   if(c){$('#vCand').innerHTML='<div class="vt">'+esc(c.t.title)+'</div><div class="vs">'+esc([c.t.singer,c.t.player].filter(Boolean).join(' · ')||'가수 미지정')+' · 후보 '+(V.i+1)+'/'+V.cands.length+'</div>'}
-  $('#vMsg').textContent=msg;
+  $('#vMsg').textContent=msg;$('#vMsg').style.whiteSpace='pre-line';
   $('#vYes').style.display=c?'':'none';$('#vNext').style.display=c&&V.cands.length>1?'':'none';
 }
 function voiceErrMsg(e){return e==='not-allowed'||e==='service-not-allowed'?'마이크 사용이 차단되어 있습니다. 주소창의 자물쇠에서 마이크를 허용해 주세요.':e==='network'?'음성 인식 서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.':e==='no-speech'?'목소리가 들리지 않았습니다. [다시 말하기]를 눌러 주세요.':'음성 인식 오류: '+e}
@@ -940,7 +942,7 @@ function voiceStart(){
   vListen(5,alts=>{
     V.heard=alts[0];
     V.cands=voiceRank(alts,tracks);V.i=0;
-    if(!V.cands.length){vShow('none','들은 말: “'+alts[0]+'”','일치하는 곡을 찾지 못했습니다. [다시 말하기]를 눌러 곡 이름만 또박또박 말씀해 보세요.');return}
+    if(!V.cands.length){const bs=voiceBest(alts,tracks);vShow('none','들은 말: “'+alts.join(' / ')+'”','일치하는 곡을 찾지 못했습니다. [다시 말하기]를 눌러 곡 이름만 또박또박 말씀해 보세요.'+(bs?'\n(가장 비슷한 곡: '+bs.t.title+' · 점수 '+bs.s.toFixed(2)+' / 기준 '+VOICE_MIN+' · 곡 '+tracks.length+'개 · '+APP_VER+')':'\n(등록된 곡이 없습니다 · '+APP_VER+')'));return}
     voiceAsk();
   },err=>vShow('none','',voiceErrMsg(err)));
 }
