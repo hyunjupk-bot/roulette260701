@@ -431,7 +431,7 @@ const CHO_FOLDER={'ㄱ':'가','ㄲ':'가','ㄴ':'나','ㄷ':'다','ㄸ':'다','�
 const isCho=c=>CHO.includes(c);
 function choOf(ch){const c=ch.charCodeAt(0);return(c>=0xAC00&&c<=0xD7A3)?CHO[Math.floor((c-0xAC00)/588)]:ch}
 function initialFolder(title){
-  for(const ch of String(title)){
+  for(const ch of String(title).normalize('NFC')){
     const c=ch.charCodeAt(0);
     if(c>=0xAC00&&c<=0xD7A3)return CHO_FOLDER[choOf(ch)];
     if(isCho(ch))return CHO_FOLDER[ch];
