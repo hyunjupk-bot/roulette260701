@@ -88,6 +88,7 @@ dialog h3{margin:0 0 12px}
 .drop.over{border-color:var(--ac);color:var(--ac)}
 .addrow{display:grid;grid-template-columns:2fr 1.3fr 1.3fr 70px;gap:6px;margin-top:8px}
 .addrow .path{grid-column:1/-1;font-size:12px;color:var(--mut)}
+#vCand .vt{font-size:22px;font-weight:800;color:var(--ac2)}#vCand .vs{color:var(--mut);font-size:14px;margin-top:4px}
 .dlgbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 #toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:99px;display:none;z-index:99;max-width:90vw}
 .banner{background:#3a210c;border:1px solid var(--ac);border-radius:10px;padding:10px 14px;margin:12px 20px 0;display:none;align-items:center;gap:10px}
@@ -398,6 +399,14 @@ body.isrec .bdg.rec{display:block}
   </div>
   <div id="remStatus" class="hint" style="margin-top:10px"></div>
   <div class="dlgbtn"><button id="remUnpair" style="margin-right:auto">연결 해제</button><button id="remClose" class="pri">닫기</button></div>
+</dialog>
+
+<dialog id="voiceDlg" style="width:min(460px,94vw)">
+  <h3>🎤 음성 선곡</h3>
+  <div id="vHeard" class="hint" style="min-height:20px"></div>
+  <div id="vCand" style="display:none;background:#12141a;border:1px solid var(--ac);border-radius:12px;padding:14px;margin:10px 0;text-align:center"></div>
+  <div id="vMsg" style="min-height:44px;line-height:1.5"></div>
+  <div class="dlgbtn"><button id="vCancel" style="margin-right:auto">취소</button><button id="vRetry">다시 말하기</button><button id="vNext">다음 후보</button><button id="vYes" class="pri">네, 연주</button></div>
 </dialog>
 
 <audio id="au" preload="auto"></audio>
@@ -840,17 +849,125 @@ $('#recentClear').onclick=()=>{recents=[];persist()};
 $('#recentList').onclick=e=>{const row=e.target.closest('.trk');if(!row)return;const t=byId(row.dataset.id),a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='play'){qi=-1;playTrack(t)}else if(a==='q')addQueue(t.id)};
 
-/* ---------- 음성 검색 ---------- */
+/* ---------- 음성 선곡 (인식 → 비슷한 곡 후보 → 확인 → 연주) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){$('#btnVoice').disabled=true;$('#btnVoice').title='이 브라우저는 음성 검색을 지원하지 않습니다 (Chrome/Edge 권장)'}
-$('#btnVoice').onclick=()=>{
-  const r=new SR();r.lang='ko-KR';r.interimResults=false;r.maxAlternatives=1;
-  $('#btnVoice').textContent='👂';toast('말씀하세요…');
-  r.onresult=e=>{const s=e.results[0][0].transcript.replace(/[.,!?]/g,'');$('#q').value=s;renderList();toast('"'+s+'" 검색')};
-  r.onerror=e=>toast('음성 인식 오류: '+e.error);
-  r.onend=()=>$('#btnVoice').textContent='🎤';
-  try{r.start()}catch(e){toast(e.message)}
-};
+const JUNG=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const J_FIN={'ㄲ':'ㄱ','ㅋ':'ㄱ','ㄳ':'ㄱ','ㄺ':'ㄱ','ㅅ':'ㄷ','ㅆ':'ㄷ','ㅈ':'ㄷ','ㅊ':'ㄷ','ㅌ':'ㄷ','ㅎ':'ㄷ','ㄵ':'ㄴ','ㄶ':'ㄴ','ㄼ':'ㄹ','ㄽ':'ㄹ','ㄾ':'ㄹ','ㅀ':'ㄹ','ㄻ':'ㅁ','ㅍ':'ㅂ','ㅄ':'ㅂ','ㄿ':'ㅂ'};
+const J_VOW={'ㅐ':'ㅔ','ㅒ':'ㅖ','ㅙ':'ㅞ','ㅚ':'ㅞ'};
+const J_INI={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ','ㅇ':''};
+const VOICE_FILLER=/(틀어\s*주세요|틀어\s*줘|틀어|들려\s*주세요|들려\s*줘|들려|재생\s*해\s*주세요|재생\s*해\s*줘|재생|연주\s*해\s*주세요|연주\s*해\s*줘|연주|선곡|켜\s*줘|해\s*주세요|해\s*줘|노래|곡)/g;
+/* 소리 나는 대로 비교하도록 자모로 쪼개고, 헷갈리기 쉬운 소리(ㅐ/ㅔ, 받침 등)는 같은 것으로 본다 */
+function toJamo(s){
+  const out=[];
+  for(const ch of String(s).toLowerCase().replace(/[\s.,!?'"~\-_()\[\]]/g,'')){
+    const c=ch.charCodeAt(0);
+    if(c>=0xAC00&&c<=0xD7A3){
+      const n=c-0xAC00,i=CHO[Math.floor(n/588)],v=JUNG[Math.floor((n%588)/28)],f=JONG[n%28];
+      const ii=i in J_INI?J_INI[i]:i;if(ii)out.push(ii);
+      out.push(J_VOW[v]||v);
+      if(f)out.push(J_FIN[f]||f);
+    }else out.push(ch);
+  }
+  return out;
+}
+/* 질문 q를 t 안의 어느 부분과도 가장 적은 수정으로 맞췄을 때의 수정 횟수 */
+function approxDist(q,t){
+  let prev=new Array(t.length+1).fill(0);
+  for(let i=1;i<=q.length;i++){
+    const cur=[i];
+    for(let j=1;j<=t.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(q[i-1]===t[j-1]?0:1));
+    prev=cur;
+  }
+  return Math.min(...prev);
+}
+const VOICE_MIN=0.6;
+function voiceScore(text,t){
+  let q=String(text).replace(VOICE_FILLER,' ').trim();if(!q.replace(/\s/g,''))q=String(text);
+  const qs=q.replace(/\s+/g,'');
+  if(!qs)return 0;
+  if([...qs].every(isCho))return matches([t.title,t.singer].join(' '),qs)?0.9:0; /* 초성만 말한 경우 */
+  const jq=toJamo(q);if(!jq.length)return 0;
+  let best=0;
+  for(const hay of [t.title,t.title+(t.singer||''),t.title+(t.singer||'')+(t.player||''),(t.singer||'')+t.title]){
+    const jt=toJamo(hay);if(!jt.length)continue;
+    const base=1-approxDist(jq,jt)/jq.length;
+    const near=Math.min(jq.length,jt.length)/Math.max(jq.length,jt.length);
+    best=Math.max(best,base-0.15*(1-near));
+  }
+  return Math.max(0,best);
+}
+/* 인식 후보(alts: 인식기가 준 여러 문장)로 가장 비슷한 곡 최대 3개 */
+function voiceRank(alts,list){
+  const sc=new Map();
+  alts.forEach((a,i)=>{for(const t of list){const s=voiceScore(a,t)*(1-0.04*i);if(s>(sc.get(t.id)||[0])[0])sc.set(t.id,[s,t])}});
+  return [...sc.values()].filter(x=>x[0]>=VOICE_MIN).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>({t:x[1],score:x[0]}));
+}
+const YES_RE=/^(네|예|응|어|넵|넹|그래|그래요|맞아|맞아요|맞습니다|좋아|좋아요|확인|연주|재생|시작|오케이|ok|okay|yes)/i;
+const NO_RE=/^(아니|아뇨|아니요|아니야|다음|다른|틀렸|틀려|땡|no)/i;
+const RETRY_RE=/(다시|재시도|처음부터)/;
+const V={cands:[],i:0,heard:'',rec:null,resume:false,played:false,tries:0,phase:''};
+function vStop(){if(V.rec){try{V.rec.onend=null;V.rec.onerror=null;V.rec.onresult=null;V.rec.abort()}catch{}V.rec=null}$('#btnVoice').textContent='🎤'}
+function vListen(max,onres,onfail){
+  vStop();
+  const r=new SR();V.rec=r;r.lang='ko-KR';r.interimResults=false;r.maxAlternatives=max;r.continuous=false;
+  let got=false;
+  r.onresult=e=>{got=true;const alts=[...e.results[0]].map(x=>x.transcript.replace(/[.,!?]/g,'').trim()).filter(Boolean);onres(alts)};
+  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;got=true;onfail(e.error)};
+  r.onend=()=>{if(V.rec===r){V.rec=null;$('#btnVoice').textContent='🎤';if(!got)onfail('no-speech')}};
+  $('#btnVoice').textContent='👂';
+  try{r.start()}catch(e){onfail(e.message)}
+}
+function vShow(phase,heard,msg){
+  V.phase=phase;
+  $('#vHeard').textContent=heard||'';
+  const c=V.cands[V.i];
+  $('#vCand').style.display=c?'block':'none';
+  if(c){$('#vCand').innerHTML='<div class="vt">'+esc(c.t.title)+'</div><div class="vs">'+esc([c.t.singer,c.t.player].filter(Boolean).join(' · ')||'가수 미지정')+' · 후보 '+(V.i+1)+'/'+V.cands.length+'</div>'}
+  $('#vMsg').textContent=msg;
+  $('#vYes').style.display=c?'':'none';$('#vNext').style.display=c&&V.cands.length>1?'':'none';
+}
+function voiceErrMsg(e){return e==='not-allowed'||e==='service-not-allowed'?'마이크 사용이 차단되어 있습니다. 주소창의 자물쇠에서 마이크를 허용해 주세요.':e==='network'?'음성 인식 서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.':e==='no-speech'?'목소리가 들리지 않았습니다. [다시 말하기]를 눌러 주세요.':'음성 인식 오류: '+e}
+function voiceStart(){
+  if(!SR)return;
+  if(!$('#voiceDlg').open){V.resume=!au.paused;if(V.resume)au.pause();V.played=false;$('#voiceDlg').showModal()}
+  V.cands=[];V.i=0;V.tries=0;vShow('listen','','🎤 듣고 있어요. 곡 이름을 말씀하세요 (예: “꿈속의 사랑”)');
+  vListen(5,alts=>{
+    V.heard=alts[0];
+    V.cands=voiceRank(alts,tracks);V.i=0;
+    if(!V.cands.length){vShow('none','들은 말: “'+alts[0]+'”','일치하는 곡을 찾지 못했습니다. [다시 말하기]를 눌러 곡 이름만 또박또박 말씀해 보세요.');return}
+    voiceAsk();
+  },err=>vShow('none','',voiceErrMsg(err)));
+}
+function voiceAsk(){
+  vShow('ask','들은 말: “'+V.heard+'”','이 곡을 연주할까요? “네”라고 말하거나 [네, 연주]를 누르세요. 아니면 “아니요”/“다음”.');
+  vListen(3,alts=>{
+    for(const a of alts){const w=a.replace(/\s+/g,'');
+      if(RETRY_RE.test(w))return voiceStart();
+      if(NO_RE.test(w))return voiceNext();
+      if(YES_RE.test(w))return voiceYes()}
+    voiceAgain();
+  },()=>voiceAgain());
+}
+function voiceAgain(){if(!$('#voiceDlg').open||V.phase!=='ask')return;if(++V.tries>=2){vShow('ask','들은 말: “'+V.heard+'”','화면의 버튼을 눌러 주세요.');return}voiceAsk()}
+function voiceNext(){
+  if(V.i+1>=V.cands.length){vShow('none','들은 말: “'+V.heard+'”','다른 후보가 없습니다. [다시 말하기]를 눌러 주세요.');V.cands=[];vStop();return}
+  V.i++;V.tries=0;voiceAsk();
+}
+function voiceYes(){
+  const c=V.cands[V.i];if(!c)return;
+  V.played=true;vStop();$('#voiceDlg').close();
+  qi=-1;playTrack(c.t);toast('연주: '+c.t.title);
+}
+function voiceClose(){
+  vStop();
+  if($('#voiceDlg').open)$('#voiceDlg').close();
+  if(!V.played&&V.resume){V.resume=false;au.play().catch(()=>{})}
+}
+$('#btnVoice').onclick=voiceStart;
+$('#vYes').onclick=voiceYes;$('#vNext').onclick=voiceNext;$('#vRetry').onclick=voiceStart;$('#vCancel').onclick=voiceClose;
+$('#voiceDlg').addEventListener('cancel',e=>{e.preventDefault();voiceClose()});
 
 /* ---------- 녹음 ---------- */
 async function listDevices(){
