@@ -363,32 +363,51 @@ function voiceBest(alts,list){let b=null;alts.forEach((a,i)=>{for(const t of lis
 
 const tracksV=()=>lib.map(x=>({id:x.i,title:x.t,singer:x.s,player:x.p}));
 const V={cands:[],i:0,heard:'',rec:null,tries:0,phase:''};
-function vStop(){if(V.cancel){V.cancel();V.cancel=null}if(V.rec){try{V.rec.onend=null;V.rec.onerror=null;V.rec.onresult=null;V.rec.abort()}catch{}V.rec=null}$('#btnVoice').textContent='🎤';$('#btnVoice').classList.remove('live')}
+function vStop(){V.stopAt=Date.now();if(V.cancel){V.cancel();V.cancel=null}if(V.rec){try{V.rec.onend=null;V.rec.onerror=null;V.rec.onresult=null;V.rec.abort()}catch{}V.rec=null}$('#btnVoice').textContent='🎤';$('#btnVoice').classList.remove('live')}
 function vListen(max,onres,onfail){
   vStop();
-  const r=new SR();V.rec=r;r.lang='ko-KR';r.interimResults=true;r.maxAlternatives=max;r.continuous=false;
-  let done=false,interim='',idle=null,hard=null;
+  let done=false,interim='',idle=null,hard=null,wd=null,cur=null,alive=false;
   const hint=t=>{if(!done)$('#vHeard').textContent=t};
   const clean=t=>t.replace(/[.,!?]/g,'').trim();
-  const reset=()=>{clearTimeout(idle);clearTimeout(hard);if(V.rec===r){V.rec=null}$('#btnVoice').textContent='🎤';$('#btnVoice').classList.remove('live')};
-  const finish=alts=>{if(done)return;done=true;reset();try{r.abort()}catch(_){}onres(alts)};
-  V.cancel=()=>{done=true;clearTimeout(idle);clearTimeout(hard)};
-  const fail=c=>{if(done)return;done=true;reset();try{r.abort()}catch(_){}onfail(c)};
+  const kill=()=>{clearTimeout(idle);clearTimeout(hard);clearTimeout(wd);if(cur){const o=cur;cur=null;try{o.onend=o.onerror=o.onresult=o.onaudiostart=o.onspeechstart=o.onstart=null;o.abort()}catch(_){}}if(V.rec===o0){V.rec=null}$('#btnVoice').textContent='🎤';$('#btnVoice').classList.remove('live')};
+  const o0={abort(){}};V.rec=o0;
+  const finish=alts=>{if(done)return;done=true;kill();onres(alts)};
+  const fail=c=>{if(done)return;done=true;kill();onfail(c)};
   const useInterim=()=>{if(interim)finish([interim]);else fail('no-speech')};
-  r.onaudiostart=()=>hint('🎙 마이크 켜짐 – 곡명이나 가수를 말씀하세요');
-  r.onspeechstart=()=>hint('🔊 소리 감지됨…');
-  r.onnomatch=()=>fail('nomatch');
-  r.onresult=e=>{
-    const res=e.results[e.results.length-1];if(!res)return;
-    const alts=[...res].map(x=>clean(x.transcript)).filter(Boolean);
-    if(res.isFinal){if(alts.length)finish(alts);else fail('no-speech');return}
-    if(alts[0]){interim=alts[0];hint('🎙 '+interim);clearTimeout(idle);idle=setTimeout(useInterim,1600)}
+  V.cancel=()=>{done=true;kill()};
+  const begin=attempt=>{
+    if(done)return;
+    const r=new SR();cur=r;alive=false;
+    r.lang='ko-KR';r.interimResults=true;r.maxAlternatives=max;r.continuous=false;
+    const ok=()=>{alive=true;clearTimeout(wd)};
+    r.onstart=ok;
+    r.onaudiostart=()=>{ok();hint('🎙 마이크 켜짐 – 곡명이나 가수를 말씀하세요')};
+    r.onspeechstart=()=>{ok();hint('🔊 소리 감지됨…')};
+    r.onnomatch=()=>{if(cur===r)fail('nomatch')};
+    r.onresult=e=>{
+      if(cur!==r)return;ok();
+      const res=e.results[e.results.length-1];if(!res)return;
+      const alts=[...res].map(x=>clean(x.transcript)).filter(Boolean);
+      if(res.isFinal){if(alts.length)finish(alts);else fail('no-speech');return}
+      if(alts[0]){interim=alts[0];hint('🎙 '+interim);clearTimeout(idle);idle=setTimeout(useInterim,1600)}
+    };
+    r.onerror=e=>{if(cur!==r)return;if(e.error==='aborted'||e.error==='no-speech')return;fail(e.error)};
+    r.onend=()=>{if(cur===r&&!done){if(alive||interim)useInterim();else if(attempt<3)retry(attempt);else fail('no-start')}};
+    // iOS: 직전 인식을 막 끝낸 직후 시작하면 조용히 무반응일 수 있어 감시 후 재시도
+    wd=setTimeout(()=>{if(!alive&&!done&&cur===r)retry(attempt)},2500);
+    try{r.start()}catch(e){if(attempt<3)retry(attempt);else fail(e.message||'start-failed')}
   };
-  r.onerror=e=>{if(e.error==='aborted')return;if(e.error==='no-speech')return;fail(e.error)};
-  r.onend=()=>{if(!done)useInterim()};
-  hard=setTimeout(()=>{if(interim)finish([interim]);else fail('timeout')},12000);
+  const retry=attempt=>{
+    clearTimeout(wd);
+    if(cur){const o=cur;cur=null;try{o.onend=o.onerror=o.onresult=o.onaudiostart=o.onspeechstart=o.onstart=null;o.abort()}catch(_){}}
+    hint('🎙 마이크 다시 준비 중…');
+    setTimeout(()=>begin(attempt+1),500);
+  };
+  hard=setTimeout(()=>{if(interim)finish([interim]);else fail('timeout')},15000);
   $('#btnVoice').textContent='👂';$('#btnVoice').classList.add('live');
-  try{r.start()}catch(e){fail(e.message||'start-failed')}
+  // 직전에 멈춘 인식기가 정리될 시간을 준다
+  const wait=Math.max(0,450-(Date.now()-(V.stopAt||0)));
+  setTimeout(()=>begin(1),wait);
 }
 function vShow(phase,heard,msg){
   V.phase=phase;$('#vHeard').textContent=heard||'';
