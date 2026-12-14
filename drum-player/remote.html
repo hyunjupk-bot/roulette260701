@@ -180,6 +180,7 @@ dialog#voiceDlg::backdrop{background:rgba(0,0,0,.65)}dialog#voiceDlg h3{margin:0
 <dialog id="voiceDlg">
   <h3>🎤 음성 선곡</h3>
   <div id="vHeard"></div>
+  <input id="vText" type="text" enterkeyhint="search" autocomplete="off" placeholder="키보드의 🎤를 눌러 곡명을 말하세요" style="display:none;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #3a4260;background:#12151f;color:#fff;font-size:16px">
   <div id="vCand"></div>
   <div id="vMsg"></div>
   <div class="dlgbtn"><button id="vCancel">취소</button><button id="vRetry">다시 말하기</button><button id="vNext">다음 후보</button><button id="vYes" class="pri">네, 연주</button></div>
@@ -417,6 +418,7 @@ function vShow(phase,heard,msg){
   $('#vCand').style.display=c?'block':'none';
   if(c)$('#vCand').innerHTML='<div class="vt">'+esc(c.t.title)+'</div><div class="vs">'+esc([c.t.singer,c.t.player].filter(Boolean).join(' · ')||'가수 미지정')+' · 후보 '+(V.i+1)+'/'+V.cands.length+'</div>';
   $('#vMsg').textContent=msg;
+  $('#vText').style.display=(V.dict&&(phase==='listen'||phase==='none'))?'block':'none';
   $('#vYes').style.display=c?'':'none';$('#vNext').style.display=c&&V.cands.length>1?'':'none';
 }
 function voiceErrMsg(e){
@@ -428,10 +430,25 @@ function voiceErrMsg(e){
   return m+'\n(코드: '+e+')';
 }
 
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let dictT=null;
+function dictRun(){
+  const t=$('#vText').value.trim();if(!t||!V.dict||V.phase==='ask')return;
+  V.heard=t;V.cands=voiceRank([t],tracksV());V.i=0;
+  if(!V.cands.length){vShow('none','들은 말: “'+t+'”','일치하는 곡을 찾지 못했습니다. 입력칸을 고치거나 [다시 말하기]를 눌러 주세요.');return}
+  $('#vText').blur();voiceAsk();
+}
 function voiceStart(){
   if(!lib.length)return toast('곡 목록을 아직 받지 못했습니다. 노트북 연결을 확인하세요');
   if(!$('#voiceDlg').open)$('#voiceDlg').showModal();
   V.cands=[];V.i=0;V.tries=0;
+  if(IOS){
+    // 아이폰 Safari는 웹 음성인식이 불안정 → 키보드 받아쓰기(🎤)를 입력칸에서 사용
+    V.dict=true;vStop();const t=$('#vText');t.value='';
+    vShow('listen','','아래 입력칸의 키보드에서 🎤(받아쓰기)를 눌러 곡명을 말하세요. 말이 끝나면 자동으로 찾습니다.');
+    t.focus();return;
+  }
+  V.dict=false;
   if(!SR){vShow('none','','이 브라우저는 음성 인식을 지원하지 않습니다.\n곡 이름 입력칸에서 키보드의 마이크(받아쓰기)로 말하면 같은 검색이 됩니다.'+(standalone?'\n(홈 화면 앱에서는 막힐 수 있습니다. Safari에서 열어 보세요.)':''));return}
   vShow('listen','','🎤 듣고 있어요. 곡 이름을 말씀하세요 (예: “낭만에 대하여”)');
   const tr=tracksV();
@@ -442,6 +459,7 @@ function voiceStart(){
   },err=>vShow('none','',voiceErrMsg(err)));
 }
 function voiceAsk(){
+  if(V.dict){vShow('ask','들은 말: “'+V.heard+'”','이 곡을 연주할까요? [네, 연주]를 누르세요. 아니면 [다음 후보] 또는 [다시 말하기].');return}
   vShow('ask','들은 말: “'+V.heard+'”','이 곡을 연주할까요? “네”라고 말하거나 [네, 연주]를 누르세요. 아니면 “아니요”/“다음”.');
   vListen(3,alts=>{
     for(const a of alts){const w=a.replace(/\s+/g,'');
@@ -464,6 +482,8 @@ function voiceYes(){
 function voiceClose(){vStop();if($('#voiceDlg').open)$('#voiceDlg').close()}
 $('#btnVoice').onclick=voiceStart;
 $('#vYes').onclick=voiceYes;$('#vNext').onclick=voiceNext;$('#vRetry').onclick=voiceStart;$('#vCancel').onclick=voiceClose;
+$('#vText').addEventListener('input',()=>{clearTimeout(dictT);dictT=setTimeout(dictRun,1300)});
+$('#vText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(dictT);dictRun()}});
 $('#voiceDlg').addEventListener('cancel',e=>{e.preventDefault();voiceClose()});
 
 /* ---------- 시작 ---------- */
