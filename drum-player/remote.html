@@ -219,7 +219,9 @@ function setStatus(ok,t){$('#st').classList.toggle('ok',ok);$('#stT').textConten
 $('#st').onclick=()=>{if($('#st').classList.contains('ok'))return;if(ctl&&sb){sb.removeChannel(ctl);ctl=null}localStorage.removeItem('drumr.token');token='';show(false);$('#msg').textContent='연결 코드 4자리를 입력하거나 노트북의 QR을 다시 찍어 주세요'}
 function show(app){$('#app').classList.toggle('hide',!app);$('#pair').classList.toggle('hide',app)}
 
+let lastJoin=0;
 function joinCtl(){
+  lastJoin=Date.now();
   if(ctl)sb.removeChannel(ctl);
   ctl=chan('dr-'+token);
   ctl.on('broadcast',{event:'m'},({payload})=>onMsg(payload)).subscribe(s=>{
@@ -236,7 +238,20 @@ function onMsg(p){
 setInterval(()=>{
   if(!ctl)return;send({t:'ping'});
   if(Date.now()-seen>6000){setStatus(false,'연결 끊김');if(Date.now()-seen>12000)send({t:'hi',dev:devName()})}
+  /* 15초 넘게 응답이 없으면 연결 자체가 죽은 것이므로 새로 연결 */
+  if(token&&sb&&Date.now()-seen>15000&&Date.now()-lastJoin>15000&&!document.hidden)joinCtl();
 },3000);
+/* 화면이 다시 켜지거나 앱으로 돌아오거나 인터넷이 돌아오면 바로 재연결 */
+let hiddenAt=0,lastWake=0;
+function wake(){
+  if(!token||!sb||document.hidden||$('#app').classList.contains('hide'))return;
+  const now=Date.now();if(now-lastWake<1500)return;lastWake=now;
+  const away=hiddenAt?now-hiddenAt:0;hiddenAt=0;
+  if(away>4000||now-seen>6000){setStatus(false,'다시 연결 중…');joinCtl()}
+  else send({t:'hi',dev:devName()});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else wake()});
+window.addEventListener('pageshow',wake);window.addEventListener('focus',wake);window.addEventListener('online',wake);
 
 function pair(code){
   if(!sb){$('#msg').textContent='리모컨 기능을 불러오지 못했습니다. 인터넷 연결을 확인하세요.';return}
