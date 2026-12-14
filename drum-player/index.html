@@ -439,9 +439,11 @@ function initialFolder(title){
     if(/[0-9]/.test(ch))return '#';
   }return '#';
 }
+const nfc=s=>String(s??'').normalize('NFC'); /* 맥에서 온 풀어쓴 한글(NFD)도 같은 글자로 비교 */
+function normTracks(){for(const t of tracks){t.title=nfc(t.title);t.singer=nfc(t.singer);t.player=nfc(t.player);t.category=nfc(t.category)}}
 function matches(hay,q){
-  q=[...q.toLowerCase().replace(/\s+/g,'')];if(!q.length)return true;
-  const h=[...hay.toLowerCase().replace(/\s+/g,'')];
+  q=[...nfc(q).toLowerCase().replace(/\s+/g,'')];if(!q.length)return true;
+  const h=[...nfc(hay).toLowerCase().replace(/\s+/g,'')];
   for(let i=0;i+q.length<=h.length;i++){
     let ok=true;
     for(let j=0;j<q.length;j++){const a=q[j],b=h[i+j];if(a!==b&&!(isCho(a)&&choOf(b)===a)){ok=false;break}}
@@ -539,8 +541,9 @@ async function loadFolder(){
     else if(r.missing){lib=readCache(root.name)}
     else libLocked=true; /* 읽기 오류: 기존 목록 파일을 덮어쓰지 않는다 */
   }
-  tracks=lib;
+  tracks=lib;normTracks();
   let n=0;try{n=await scanRoot()}catch{}
+  normTracks();
   if(!libLocked&&(n||!r.ok))await saveLib();
   if(!libLocked&&r.ok&&lib.length){try{await writeLibFile('drumlib.bak.json',lib)}catch{}}
   $('#permBanner').style.display='none';
@@ -567,6 +570,7 @@ async function migrateLocal(){
 }
 function loadLocal(){
   try{tracks=JSON.parse(localStorage.getItem('drum.tracks')||'[]')}catch{tracks=[]}
+  normTracks();
   $('#folderState').textContent='⚠ 폴더 미연결 · 브라우저 임시 저장 (곡 '+tracks.length+'개, 브라우저가 지우면 사라질 수 있음)';
   restoreState();renderAll();
 }
@@ -861,7 +865,7 @@ const VOICE_FILLER=/(틀어\s*주세요|틀어\s*줘|틀어|들려\s*주세요|�
 /* 소리 나는 대로 비교하도록 자모로 쪼개고, 헷갈리기 쉬운 소리(ㅐ/ㅔ, 받침 등)는 같은 것으로 본다 */
 function toJamo(s){
   const out=[];
-  for(const ch of String(s).toLowerCase().replace(/[\s.,!?'"~\-_()\[\]]/g,'')){
+  for(const ch of nfc(s).toLowerCase().replace(/[\s.,!?'"~\-_()\[\]]/g,'')){
     const c=ch.charCodeAt(0);
     if(c>=0xAC00&&c<=0xD7A3){
       const n=c-0xAC00,i=CHO[Math.floor(n/588)],v=JUNG[Math.floor((n%588)/28)],f=JONG[n%28];
@@ -1212,7 +1216,7 @@ $('#btnPerm').onclick=async()=>{
     const h=await idbGet('kv','root');
     if(h){root=h;
       if(await h.queryPermission({mode:'readwrite'})==='granted'){await loadFolder();return}
-      tracks=readCache(h.name);
+      tracks=readCache(h.name);normTracks();
       $('#permBanner').style.display='flex';$('#folderState').textContent='📁 '+h.name+' · 접근 허용 필요 (곡 '+tracks.length+'개는 안전하게 보관 중)';restoreState();renderAll();return;
     }
   }catch{}
