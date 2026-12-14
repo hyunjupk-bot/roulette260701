@@ -363,16 +363,32 @@ function voiceBest(alts,list){let b=null;alts.forEach((a,i)=>{for(const t of lis
 
 const tracksV=()=>lib.map(x=>({id:x.i,title:x.t,singer:x.s,player:x.p}));
 const V={cands:[],i:0,heard:'',rec:null,tries:0,phase:''};
-function vStop(){if(V.rec){try{V.rec.onend=null;V.rec.onerror=null;V.rec.onresult=null;V.rec.abort()}catch{}V.rec=null}$('#btnVoice').textContent='🎤';$('#btnVoice').classList.remove('live')}
+function vStop(){if(V.cancel){V.cancel();V.cancel=null}if(V.rec){try{V.rec.onend=null;V.rec.onerror=null;V.rec.onresult=null;V.rec.abort()}catch{}V.rec=null}$('#btnVoice').textContent='🎤';$('#btnVoice').classList.remove('live')}
 function vListen(max,onres,onfail){
   vStop();
-  const r=new SR();V.rec=r;r.lang='ko-KR';r.interimResults=false;r.maxAlternatives=max;r.continuous=false;
-  let got=false;
-  r.onresult=e=>{got=true;const alts=[...e.results[0]].map(x=>x.transcript.replace(/[.,!?]/g,'').trim()).filter(Boolean);onres(alts)};
-  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;got=true;onfail(e.error)};
-  r.onend=()=>{if(V.rec===r){V.rec=null;$('#btnVoice').textContent='🎤';$('#btnVoice').classList.remove('live');if(!got)onfail('no-speech')}};
+  const r=new SR();V.rec=r;r.lang='ko-KR';r.interimResults=true;r.maxAlternatives=max;r.continuous=false;
+  let done=false,interim='',idle=null,hard=null;
+  const hint=t=>{if(!done)$('#vHeard').textContent=t};
+  const clean=t=>t.replace(/[.,!?]/g,'').trim();
+  const reset=()=>{clearTimeout(idle);clearTimeout(hard);if(V.rec===r){V.rec=null}$('#btnVoice').textContent='🎤';$('#btnVoice').classList.remove('live')};
+  const finish=alts=>{if(done)return;done=true;reset();try{r.abort()}catch(_){}onres(alts)};
+  V.cancel=()=>{done=true;clearTimeout(idle);clearTimeout(hard)};
+  const fail=c=>{if(done)return;done=true;reset();try{r.abort()}catch(_){}onfail(c)};
+  const useInterim=()=>{if(interim)finish([interim]);else fail('no-speech')};
+  r.onaudiostart=()=>hint('🎙 마이크 켜짐 – 곡명이나 가수를 말씀하세요');
+  r.onspeechstart=()=>hint('🔊 소리 감지됨…');
+  r.onnomatch=()=>fail('nomatch');
+  r.onresult=e=>{
+    const res=e.results[e.results.length-1];if(!res)return;
+    const alts=[...res].map(x=>clean(x.transcript)).filter(Boolean);
+    if(res.isFinal){if(alts.length)finish(alts);else fail('no-speech');return}
+    if(alts[0]){interim=alts[0];hint('🎙 '+interim);clearTimeout(idle);idle=setTimeout(useInterim,1600)}
+  };
+  r.onerror=e=>{if(e.error==='aborted')return;if(e.error==='no-speech')return;fail(e.error)};
+  r.onend=()=>{if(!done)useInterim()};
+  hard=setTimeout(()=>{if(interim)finish([interim]);else fail('timeout')},12000);
   $('#btnVoice').textContent='👂';$('#btnVoice').classList.add('live');
-  try{r.start()}catch(e){onfail(e.message)}
+  try{r.start()}catch(e){fail(e.message||'start-failed')}
 }
 function vShow(phase,heard,msg){
   V.phase=phase;$('#vHeard').textContent=heard||'';
@@ -382,7 +398,14 @@ function vShow(phase,heard,msg){
   $('#vMsg').textContent=msg;
   $('#vYes').style.display=c?'':'none';$('#vNext').style.display=c&&V.cands.length>1?'':'none';
 }
-function voiceErrMsg(e){return e==='not-allowed'||e==='service-not-allowed'?'마이크 사용이 차단되어 있습니다. 브라우저(설정)에서 이 사이트의 마이크를 허용해 주세요. 아이폰은 홈 화면 앱에서 음성 인식이 막힐 수 있으니 Safari에서 열거나 키보드의 마이크(받아쓰기)를 사용하세요.':e==='network'?'음성 인식 서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.':e==='no-speech'?'목소리가 들리지 않았습니다. [다시 말하기]를 눌러 주세요.':'음성 인식 오류: '+e}
+function voiceErrMsg(e){
+  let m;
+  if(e==='not-allowed'||e==='service-not-allowed')m='마이크/음성 인식이 차단되어 있습니다. 아이폰: 설정 > 일반 > 키보드 > 받아쓰기 켜기, 설정 > Siri 및 검색에서 Siri 켜기, Safari 사이트 설정에서 마이크 허용을 확인하세요. 홈 화면 앱이면 Safari에서 직접 열어 보세요.';
+  else if(e==='network')m='음성 인식 서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.';
+  else if(e==='no-speech'||e==='timeout'||e==='nomatch')m='목소리가 인식되지 않았습니다. [다시 말하기]를 눌러 가까이서 또렷하게 말씀해 주세요.';
+  else m='음성 인식 오류가 발생했습니다.';
+  return m+'\n(코드: '+e+')';
+}
 
 function voiceStart(){
   if(!lib.length)return toast('곡 목록을 아직 받지 못했습니다. 노트북 연결을 확인하세요');
