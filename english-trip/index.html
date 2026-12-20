@@ -94,6 +94,8 @@ label.l{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px}
 .day .s{font-size:12px;color:var(--mut)}
 .day.done{border-color:#1d6b4a;background:linear-gradient(165deg,#173528,#12201a)}
 .day.done::after{content:"✔";position:absolute;right:10px;top:8px;color:var(--ok);font-weight:800}
+.day.rv{padding:8px 11px}.day.rv .d{font-size:17px}.day.rv .t{font-size:13px;color:var(--mut);font-weight:500}
+.mh{grid-column:1/-1;margin:12px 0 0;font-size:15px;color:var(--ac2)}
 .day.today{border-color:var(--ac);box-shadow:0 4px 0 #090a0e,0 0 18px rgba(255,122,26,.5)}
 .pg{height:10px;background:#0c0d12;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
 .pg i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac));width:0}
@@ -237,6 +239,11 @@ const CATS=[
  ph:[['To this address, please.','이 주소로 가 주세요.'],['How much is it to the city center?','시내까지 얼마예요?'],['Could you turn on the meter, please?','미터기를 켜 주시겠어요?'],['Keep the change.','잔돈은 가지세요.'],['One ticket to Porto, please.','포르투행 표 한 장 주세요.'],['Which platform does the train leave from?','기차는 몇 번 승강장에서 출발하나요?'],['Does this train stop at Sevilla?','이 기차는 세비야에 서나요?'],['Is this seat taken?','이 자리 비어 있나요?'],['Where do I change trains?','어디서 갈아타야 하나요?'],['What is the next stop?','다음 정거장이 어디예요?']],
  dlg:{t:'기차표 사기',lines:[['S','Where to?','어디로 가시나요?'],['Me','One ticket to Porto, please.','포르투행 표 한 장 주세요.'],['S','One-way or round trip?','편도인가요, 왕복인가요?'],['Me','One-way. What time is the next train?','편도요. 다음 기차는 몇 시예요?'],['S','At ten thirty, from platform four.','10시 30분, 4번 승강장입니다.'],['Me','Thank you very much.','정말 감사합니다.']]},
  qs:[['Where to?','어디로 가시나요?',['To this address, please.','To the city center, please.','To the hotel, please.'],'To ... , please.'],['One-way or round trip?','편도인가요, 왕복인가요?',['One-way, please.','Round trip, please.','One-way.'],'one-way / round trip'],['What time would you like to leave?','몇 시에 출발하고 싶으세요?',['Around ten in the morning.','As soon as possible.','In the afternoon, please.'],'Around ...']]},
+{id:'rental',ic:'🚗',name:'렌터카',kw:'렌터카 렌트 차량 인수 반납 주유 연료 주차 보험 운전 면허 통행료 사고 흠집',tip:'세비야역 6/30 09:30 인수 → 그라나다역 7/1 18:00 반납, 팔마 공항 7/4 인수 → 7/7 12:00 반납. 여권·국제운전면허증·예약자 명의 신용카드가 필요합니다.',
+ words:[['rental car','렌터카'],['driving permit','국제운전면허증'],['insurance','보험'],['fuel tank','연료 탱크'],['parking','주차'],['toll','통행료']],
+ ph:[['I have a reservation for a rental car.','렌터카를 예약했어요.'],['Here are my passport and international driving permit.','여권과 국제운전면허증입니다.'],['Does the price include full insurance?','가격에 완전 보험이 포함돼 있나요?'],['Is the fuel tank full?','연료는 가득 차 있나요?'],['Should I return it with a full tank?','연료를 가득 채워서 반납해야 하나요?'],['Is it petrol or diesel?','휘발유인가요, 경유인가요?'],['Could we check the car for scratches together?','차량 흠집을 같이 확인해 주시겠어요?'],['Where can I park around here?','이 근처 어디에 주차할 수 있나요?'],['How do I pay the toll?','통행료는 어떻게 내나요?'],['I\'d like to return the car.','차를 반납하고 싶어요.']],
+ dlg:{t:'렌터카 인수',lines:[['S','Good morning. Do you have a reservation?','안녕하세요. 예약하셨나요?'],['Me','Yes, under the name Kim.','네, 김 이름으로요.'],['S','May I see your passport and driving permit?','여권과 운전면허증 좀 보여주시겠어요?'],['Me','Here you are.','여기 있습니다.'],['S','Please check the car for any damage before you leave.','출발 전에 차량에 손상이 없는지 확인해 주세요.'],['Me','Thank you. Is the tank full?','감사합니다. 연료는 가득 찼나요?']]},
+ qs:[['Would you like additional insurance?','추가 보험에 가입하시겠어요?',['No, thank you. I have full insurance.','Yes, full coverage, please.','What does it include?'],'No, thank you. / Yes, please.'],['Where will you return the car?','차는 어디에서 반납하실 건가요?',['At the Granada train station.','At Palma airport.','At the same place.'],'At ...'],['May I see your driving permit?','운전면허증을 보여주시겠어요?',['Here you are.','Yes, here is my international driving permit.','Sure, here it is.'],'Here you are.']]},
 {id:'hotel',ic:'🏨',name:'호텔',kw:'호텔 숙소 체크인 체크아웃 예약 조식 와이파이 객실 수건 짐 보관 모닝콜',tip:'도시마다 호텔이 바뀝니다. 짐 보관(luggage storage)과 늦은 체크아웃 표현이 특히 유용해요.',
  words:[['reservation','예약'],['check-in','체크인'],['key card','카드키'],['breakfast','조식'],['towel','수건'],['luggage storage','짐 보관']],
  ph:[['I have a reservation for two nights.','이틀 밤 예약했어요.'],['Could I check in early?','일찍 체크인할 수 있을까요?'],['Could you keep my luggage until check-in?','체크인 때까지 짐을 맡아 주시겠어요?'],['What time is breakfast?','조식은 몇 시예요?'],['What\'s the Wi-Fi password?','와이파이 비밀번호가 뭐예요?'],['Could I have extra towels?','수건을 더 주시겠어요?'],['The air conditioning doesn\'t work.','에어컨이 작동하지 않아요.'],['Could you call a taxi for me?','택시를 불러 주시겠어요?'],['I\'d like a late check-out.','늦은 체크아웃을 하고 싶어요.'],['Could I have a wake-up call at seven?','7시에 모닝콜 부탁드려요.']],
@@ -288,7 +295,7 @@ const KEY='etrip.v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 S=Object.assign({done:{},fav:{},custom:{},cc:[],myans:{},hideKo:false,set:{}},S||{});
-S.set=Object.assign({rate:.9,accent:'en-US',voice:'',repeat:1,depart:'2027-06-18',key:''},S.set||{});
+S.set=Object.assign({rate:.9,accent:'en-US',voice:'',repeat:1,depart:'2027-06-18',start:'2026-12-21',key:''},S.set||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let toastTm;function toast(m,ms=2800){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTm);toastTm=setTimeout(()=>t.style.display='none',ms)}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -299,21 +306,70 @@ const catById=id=>cats().find(c=>c.id===id);
 const cph=c=>S.custom[c.id]||[];
 const catPool=c=>c.words.concat(c.ph,cph(c));   // [[en,ko],...]
 
-/* ======================= 일자별(D-day) 커리큘럼 ======================= */
-const dayDate=N=>{const d=new Date(S.set.depart+'T00:00:00');d.setDate(d.getDate()-N);return d};
+/* ======================= 일자별(D-day) 학습 일정 =======================
+   · 출발 전: 시작일(기본 2026-12-21, 내일)부터 하루 1세트. 레슨 26개를 끝내면 출발 전날까지 매일 복습(5문장+퀴즈).
+   · 여행 중: D-Day(6/18)~D+23(7/11) 일정표 날짜별로 그날 이동·장소에 맞는 문장 세트.
+   D-숫자는 항상 출발일(6/18)까지 남은 실제 날짜 수입니다. */
+const p2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const parseD=s=>new Date(s+'T00:00:00');
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const daysTo=d=>Math.round((parseD(S.set.depart)-d)/864e5);
+const dl=n=>n>0?'D-'+n:n===0?'D-Day':'D+'+(-n);
 const WD=['일','월','화','수','목','금','토'];
 const fmtD=d=>`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}(${WD[d.getDay()]})`;
-function dayInfo(N){
-  const date=dayDate(N);
-  if(N===0)return{n:0,date,title:'출발일 총복습',ic:'🛫',words:[],ph:CATS.map(c=>c.ph[0]),qs:CATS.map(c=>c.qs[0]),cat:null};
-  const idx=24-N,cat=CATS[idx>>1],part=idx&1;
-  return{n:N,date,cat,part,title:cat.name+(part?' ②':' ①'),ic:cat.ic,
-    words:cat.words.slice(part*3,part*3+3),ph:cat.ph.slice(part*5,part*5+5),qs:part?cat.qs.slice(1):cat.qs.slice(0,1)};
+const NLESS=CATS.length*2;
+const FLAT={ph:[],w:[],q:[]};
+CATS.forEach(c=>{c.ph.forEach(x=>FLAT.ph.push(x));c.words.forEach(x=>FLAT.w.push(x));c.qs.forEach((q,i)=>FLAT.q.push({c,i}))});
+/* 여행 일정표(2027 포르투갈·스페인 24일)와 같은 날짜 순서. c = 그날 쓰는 상황 카테고리 */
+const TRIP=[
+ {ic:'🛫',t:'인천 → 리스본',c:['airport','plane','arrival'],tip:'12:45 인천 출발 → 20:15 리스본 도착. 호텔 픽업이 포함돼 있어요.'},
+ {ic:'🏛️',t:'리스본 · 바이샤 구시가와 리베이라 시장',c:['sight','food','shop'],tip:'시장·광장 산책일. 가격 묻기와 메뉴 주문이 핵심입니다.'},
+ {ic:'⛪',t:'리스본 · 대성당과 알파마',c:['sight','chat','food'],tip:'좁은 골목 길찾기와 입장권 구입.'},
+ {ic:'🚆',t:'리스본 → 포르투 (이동)',c:['transport','hotel','food'],tip:'이동일: 승강장 번호는 출발 직전에 바뀔 수 있으니 안내판을 확인하세요.'},
+ {ic:'🍷',t:'포르투·가이아 · 미사와 포트와인 셀러',c:['wine','sight','chat'],tip:'와인 셀러 시음과 성당 방문.'},
+ {ic:'🛍️',t:'포르투·가이아 · 오후 자유',c:['shop','food','wine'],tip:'자유 시간: 쇼핑·카페·와인 한 잔.'},
+ {ic:'✈️',t:'포르투 → 마드리드 (이동)',c:['transport','airport','hotel'],tip:'이동일: 체크아웃, 이동, 새 호텔 체크인.'},
+ {ic:'👑',t:'마드리드 · 왕궁과 프라도',c:['sight','food','shop'],tip:'박물관 입장권과 오디오 가이드.'},
+ {ic:'🚌',t:'마드리드 ↔ 세고비아',c:['transport','sight','food'],tip:'당일 왕복 이동: 편도·왕복, 돌아오는 시간 확인.'},
+ {ic:'🚄',t:'마드리드 → 코르도바 (이동)',c:['transport','hotel','sight'],tip:'기차 이동일.'},
+ {ic:'🚆',t:'코르도바 → 세비야 (이동)',c:['transport','sight','food'],tip:'짧은 이동과 도시 관광.'},
+ {ic:'🕌',t:'세비야 · 성무일도와 알카사르',c:['sight','chat','food'],tip:'입장권, 사진 부탁, 인사 표현.'},
+ {ic:'🚗',t:'세비야 → 론다 (렌터카 인수)',c:['rental','wine','hotel'],tip:'09:30 세비야역 렌터카 인수 → 11:30 와이너리 → 14:30 론다. 국제운전면허증을 꼭 챙기세요.'},
+ {ic:'🚗',t:'론다 → 그라나다 (렌터카 반납)',c:['rental','sight','hotel'],tip:'18:00 그라나다역 렌터카 반납. 연료 가득 채워 반납 여부를 확인하세요.'},
+ {ic:'🏰',t:'그라나다 · 알함브라와 헤네랄리페',c:['sight','food','shop'],tip:'입장 시간이 정해진 예약 관람일.'},
+ {ic:'⛪',t:'그라나다 · 왕실 예배당과 알바이신',c:['sight','chat','food'],tip:'오르막 골목 길찾기와 전망 식당.'},
+ {ic:'🛩️',t:'그라나다 → 마요르카 (항공+렌터카)',c:['airport','rental','sight'],tip:'09:20 → 10:45 항공, 팔마 공항 렌터카 인수 후 대성당.'},
+ {ic:'🚗',t:'마요르카 · 소예르에서 발데모사',c:['rental','food','sight'],tip:'드라이브: 주유·주차·통행료 표현.'},
+ {ic:'🏖️',t:'마요르카 남동부 · 두 해변',c:['rental','food','shop'],tip:'해변 드라이브와 주차.'},
+ {ic:'🛩️',t:'마요르카 → 바르셀로나 (렌터카 반납+항공)',c:['rental','airport','hotel'],tip:'12:00 팔마 공항 렌터카 반납, 13:25 → 14:25 항공.'},
+ {ic:'🏗️',t:'바르셀로나 · 가우디와 고딕 지구',c:['sight','food','shop'],tip:'입장권 예약과 지하철 이동.'},
+ {ic:'⛰️',t:'바르셀로나 ↔ 몬세라트',c:['transport','sight','food'],tip:'열차+산악열차 당일 왕복.'},
+ {ic:'🧳',t:'바르셀로나 출발 (귀국 준비)',c:['hotel','airport','shop'],tip:'체크아웃, 짐 보관, 택스리펀드, 공항 이동.'},
+ {ic:'🛬',t:'인천 도착',c:['airport','chat','plane'],tip:'여행 마무리. 수고하셨습니다!'}
+];
+function tripItem(t){
+  const d=TRIP[t],occ=id=>TRIP.slice(0,t).filter(x=>x.c.includes(id)).length;
+  const ph=[],words=[],qrefs=[],cs=d.c.map(id=>CATS.find(x=>x.id===id));
+  cs.forEach((c,ix)=>{const o=occ(c.id);for(let j=0;j<(ix<2?2:1);j++)ph.push(c.ph[(o*2+j)%c.ph.length]);words.push(c.words[o%c.words.length]);if(ix<2)qrefs.push({c,i:o%c.qs.length})});
+  return{type:'trip',title:d.t,ic:d.ic,cat:null,dcat:cs.find(c=>c.dlg)||null,tip:d.tip,words:words.slice(0,3),ph:ph.slice(0,5),qrefs};
 }
-const dLabel=n=>n===0?'D-Day':'D-'+n;
-function daysLeft(){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(S.set.depart+'T00:00:00')-t)/864e5)}
-function todayN(){const l=daysLeft();if(l>=1&&l<=24)return l;for(let n=24;n>=1;n--)if(!S.done[n])return n;return S.done[0]?1:0}
-const doneCount=()=>Object.keys(S.done).filter(k=>S.done[k]).length;
+/* 날짜(YYYY-MM-DD) → 그날의 학습 항목 */
+function dayInfo(key){
+  const date=parseD(key),n=daysTo(date),k=Math.round((date-parseD(S.set.start))/864e5),base={key,date,n,label:dl(n)};
+  if(n<=0){if(-n>23)return null;return Object.assign(base,tripItem(-n))}
+  if(k<0)return null;
+  if(k<NLESS){const cat=CATS[k>>1],part=k&1;
+    return Object.assign(base,{type:'lesson',title:cat.name+(part?' ②':' ①'),ic:cat.ic,cat,dcat:cat.dlg?cat:null,tip:cat.tip,
+      words:cat.words.slice(part*3,part*3+3),ph:cat.ph.slice(part*5,part*5+5),qrefs:(part?[1,2]:[0]).map(i=>({c:cat,i}))})}
+  const r=k-NLESS,at=(arr,i)=>arr[i%arr.length];
+  return Object.assign(base,{type:'review',title:'복습',ic:'🔁',cat:null,dcat:null,tip:'지금까지 배운 표현을 순서대로 다시 익힙니다. 소리 내어 따라 말해 보세요.',
+    words:[0,1,2].map(j=>at(FLAT.w,r*3+j)),ph:[0,1,2,3,4].map(j=>at(FLAT.ph,r*5+j)),qrefs:[0,1].map(j=>at(FLAT.q,r*2+j))});
+}
+const qOf=d=>d.qrefs.map(r=>r.c.qs[r.i]);
+function daysLeft(){const t=new Date();t.setHours(0,0,0,0);return Math.round((parseD(S.set.depart)-t)/864e5)}
+function todayKey(){const t=new Date();t.setHours(0,0,0,0);const first=parseD(S.set.start),last=addDays(parseD(S.set.depart),23);return iso(t<first?first:t>last?parseD(S.set.depart):t)}
+const doneCount=()=>Object.keys(S.done).filter(k=>S.done[k]&&/^\d{4}-/.test(k)).length;
 
 /* ======================= 음성: 원어민 발음(TTS) ======================= */
 let voices=[];
@@ -418,29 +474,40 @@ $('#deck').addEventListener('click',e=>{const b=e.target.closest('.dk');if(b)go(
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const k='123456'.indexOf(e.key);if(k>=0)go(['today','cats','qa','listen','search','trans'][k])});
 
 /* ======================= ① 일자별 (D-day) ======================= */
-let TD={sort:'learn',view:null}; // view: 일차 N 상세
+let TD={tab:null,view:null,sc:true};
 function rToday(){
   const el=$('#p-today');
-  if(TD.view!==null)return rDay(el,TD.view);
-  const left=daysLeft(),tn=todayN(),dc=doneCount(),order=TD.sort==='learn'?[...Array(24)].map((_,i)=>24-i).concat(0):[0].concat([...Array(24)].map((_,i)=>i+1));
-  const lbl=left>0?`여행까지 <span class="big-d">D-${left}</span>`:left===0?'<span class="big-d">오늘 출발! ✈️</span>':`<span class="big-d">여행 중 · D+${-left}</span>`;
-  el.innerHTML=`<div class="card"><div class="flex"><div class="grow">${lbl}<div class="sub">출발 ${fmtD(new Date(S.set.depart+'T00:00:00'))} · 매일 단어 3 + 문장 5 + 질문·대화 1세트</div></div>
-    <button class="big" data-a="openday" data-n="${tn}">▶ 오늘 학습 (${dLabel(tn)})</button></div>
-    <div class="flex" style="margin-top:12px"><div class="pg grow"><i style="width:${Math.round(dc/25*100)}%"></i></div><span class="sub">${dc} / 25일 완료</span></div></div>
-  <div class="flex" style="margin-bottom:10px"><div class="tabs" style="margin:0"><button class="tab ${TD.sort==='learn'?'on':''}" data-a="sort" data-v="learn">학습 순서 (D-24 → D-1)</button><button class="tab ${TD.sort==='near'?'on':''}" data-a="sort" data-v="near">출발 임박순 (D-Day → D-24)</button></div></div>
-  <div class="dayg">${order.map(n=>{const d=dayInfo(n);return `<button class="day ${S.done[n]?'done':''} ${n===tn?'today':''}" data-a="openday" data-n="${n}"><span class="d">${dLabel(n)}</span><span class="t">${d.ic} ${esc(d.title)}</span><span class="s">${n?n+'일차 · ':''}${d.date.getMonth()+1}/${d.date.getDate()}(${WD[d.date.getDay()]})</span></button>`}).join('')}</div>`;
+  if(TD.view)return rDay(el,TD.view);
+  const left=daysLeft(),tk=todayKey(),ti=dayInfo(tk),dc=doneCount(),first=parseD(S.set.start),dep=parseD(S.set.depart);
+  if(!TD.tab)TD.tab=left<0?'trip':'pre';
+  const pre=[];for(let d=new Date(first);d<dep;d=addDays(d,1))pre.push(iso(d));
+  const trip=[...Array(24)].map((_,i)=>iso(addDays(dep,i))),total=pre.length+24;
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const lbl=left>0?`출발까지 <span class="big-d">D-${left}</span>`:left===0?'<span class="big-d">오늘 출발! ✈️</span>':`<span class="big-d">여행 중 · D+${-left}</span>`;
+  const card=k=>{const d=dayInfo(k);return `<button class="day ${d.type==='review'?'rv':''} ${S.done[k]?'done':''} ${k===tk?'today':''}" data-a="openday" data-k="${k}"><span class="d">${d.label}</span><span class="t">${d.ic} ${esc(d.title)}</span><span class="s">${d.date.getMonth()+1}/${d.date.getDate()}(${WD[d.date.getDay()]})${d.type==='lesson'?' · 레슨':''}</span></button>`};
+  let list='',mon='';
+  if(TD.tab==='pre')pre.forEach(k=>{const d=parseD(k),m=d.getFullYear()+'년 '+(d.getMonth()+1)+'월';if(m!==mon){mon=m;list+=`<h3 class="mh">${m}</h3>`}list+=card(k)});
+  else trip.forEach(k=>list+=card(k));
+  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 하루 1세트(레슨 ${NLESS}일) 후 출발 전날까지는 매일 복습이에요.</div>`:'';
+  el.innerHTML=`<div class="card"><div class="flex"><div class="grow">${lbl}<div class="sub">출발 ${fmtD(dep)} · 하루 단어 3 + 문장 5 + 질문·대화 1세트</div></div>
+    <button class="big" data-a="openday" data-k="${tk}">▶ ${t0<first?'첫 학습 보기':'오늘 학습'} (${ti.label})</button></div>${startMsg}
+    <div class="flex" style="margin-top:12px"><div class="pg grow"><i style="width:${Math.round(dc/total*100)}%"></i></div><span class="sub">${dc} / ${total}일 완료</span></div></div>
+  <div class="tabs"><button class="tab ${TD.tab==='pre'?'on':''}" data-a="tab" data-v="pre">출발 전 학습 (${pre.length}일)</button><button class="tab ${TD.tab==='trip'?'on':''}" data-a="tab" data-v="trip">여행 중 D-Day ~ D+23</button></div>
+  <div class="dayg">${list}</div>`;
   $('#bdToday').textContent=left>0?left:'';
-  $('#ddChip').textContent=left>0?'D-'+left:left===0?'D-Day':'D+'+(-left);
+  $('#ddChip').textContent=dl(left);
+  if(TD.sc){TD.sc=false;const t=el.querySelector('.day.today');if(t)setTimeout(()=>t.scrollIntoView({block:'center'}),30)}
 }
-function rDay(el,N){
-  const d=dayInfo(N),qs=d.qs,cat=d.cat;
-  el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="backday">← 목록</button><div class="grow"><b style="font-size:19px">${dLabel(N)} · ${d.ic} ${esc(d.title)}</b><div class="sub">${N?N+'일차 · ':''}${fmtD(d.date)}</div></div>
-    <button class="big ${S.done[N]?'g':''}" data-a="finish" data-n="${N}">${S.done[N]?'✔ 완료됨':'학습 완료'}</button></div>
-    ${cat&&cat.tip?`<div class="hint">💡 ${esc(cat.tip)}</div>`:''}
-    <div class="flex" style="margin-top:8px"><button class="big g" data-a="dpractice" data-m="listen" data-n="${N}">🎧 듣기·따라하기</button><button class="big g" data-a="dpractice" data-m="dict" data-n="${N}">✍ 받아쓰기</button>${cat&&cat.dlg?`<button class="big g" data-a="dpractice" data-m="role" data-n="${N}">🎭 대화 연습</button>`:''}<button class="big g" data-a="dqa" data-n="${N}">❓ 질문 답하기</button></div></div>
-  ${d.words.length?`<div class="card"><h2>📝 오늘의 단어</h2>${d.words.map(w=>row(w[0],w[1])).join('')}</div>`:''}
-  <div class="card"><h2>💬 ${N?'오늘의 문장':'각 상황 대표 문장 (복습)'}</h2>${d.ph.map(w=>row(w[0],w[1])).join('')}</div>
-  ${cat&&cat.dlg?`<div class="card"><h2>🎭 오늘의 대화 · ${esc(cat.dlg.t)}</h2>${dlgHtml(cat.dlg)}<div class="flex"><button class="big g" data-a="playdlg" data-c="${cat.id}">▶ 대화 전체 듣기</button></div></div>`:''}
+function rDay(el,key){
+  const d=dayInfo(key);if(!d){TD.view=null;return rToday()}
+  const qs=qOf(d),tag={lesson:'레슨',review:'복습',trip:'여행 일정'}[d.type];
+  el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="backday">← 목록</button><div class="grow"><b style="font-size:19px">${d.label} · ${d.ic} ${esc(d.title)}</b><div class="sub">${fmtD(d.date)} · ${tag}</div></div>
+    <button class="big ${S.done[key]?'g':''}" data-a="finish" data-k="${key}">${S.done[key]?'✔ 완료됨':'학습 완료'}</button></div>
+    ${d.tip?`<div class="hint">💡 ${esc(d.tip)}</div>`:''}
+    <div class="flex" style="margin-top:8px"><button class="big g" data-a="dpractice" data-m="listen" data-k="${key}">🎧 듣기·따라하기</button><button class="big g" data-a="dpractice" data-m="dict" data-k="${key}">✍ 받아쓰기</button>${d.dcat?`<button class="big g" data-a="dpractice" data-m="role" data-k="${key}">🎭 대화 연습</button>`:''}<button class="big g" data-a="dqa" data-k="${key}">❓ 질문 답하기</button></div></div>
+  <div class="card"><h2>📝 오늘의 단어</h2>${d.words.map(w=>row(w[0],w[1])).join('')}</div>
+  <div class="card"><h2>💬 오늘의 문장</h2>${d.ph.map(w=>row(w[0],w[1])).join('')}</div>
+  ${d.dcat?`<div class="card"><h2>🎭 오늘의 대화 · ${esc(d.dcat.dlg.t)}</h2>${dlgHtml(d.dcat.dlg)}<div class="flex"><button class="big g" data-a="playdlg" data-c="${d.dcat.id}">▶ 대화 전체 듣기</button></div></div>`:''}
   <div class="card"><h2>❓ 오늘의 질문</h2>${qs.map(q=>`<div class="row"><div class="tx"><div class="en">${esc(q[0])}</div><div class="ko">${esc(q[1])}</div></div><div class="rb"><button class="sm" data-a="say" data-t="${esc(q[0])}">🔊</button></div></div>`).join('')}</div>`;
 }
 const dlgHtml=d=>d.lines.map(l=>`<div class="bubble ${l[0]==='Me'?'me':''}" data-a="reveal"><div class="who">${l[0]==='Me'?'나':'직원/상대'}</div><div class="en">${esc(l[1])} <button class="sm" style="min-width:32px;height:30px;font-size:14px" data-a="say" data-t="${esc(l[1])}">🔊</button></div><div class="ko">${esc(l[2])}</div></div>`).join('');
@@ -472,6 +539,7 @@ function rCats(){
 /* ======================= ③ 질문·답변 ======================= */
 let QA={cat:'all',i:0,list:[]};
 function qaList(){
+  if(String(QA.cat).startsWith('day:')){const d=dayInfo(QA.cat.slice(4));return d?d.qrefs.map(r=>({id:r.c.id+'-'+r.i,c:r.c,q:r.c.qs[r.i]})):[]}
   const out=[];(QA.cat==='all'?CATS:CATS.filter(c=>c.id===QA.cat)).forEach(c=>c.qs.forEach((q,i)=>out.push({id:c.id+'-'+i,c,q})));
   return out;
 }
@@ -502,19 +570,19 @@ function qCheck(){
 /* ======================= ④ 듣기·말하기 (the listening skill) ======================= */
 let L={mode:'listen',src:null,i:0,ri:0,rpc:'airport',dictShow:false};
 function poolFor(src){
-  if(!src)src='day:'+todayN();
+  if(!src)src='day:'+todayKey();
   if(src==='tmp')return L.tmp||[];
-  if(src.startsWith('day:')){const d=dayInfo(+src.slice(4));return d.words.concat(d.ph)}
+  if(src.startsWith('day:')){const d=dayInfo(src.slice(4));return d?d.words.concat(d.ph):[]}
   if(src.startsWith('cat:')){const c=catById(src.slice(4));return c?catPool(c):[]}
   if(src==='fav'){const all=[];cats().forEach(c=>catPool(c).forEach(p=>all.push(p)));return all.filter(p=>S.fav[p[0]])}
   const all=[];cats().forEach(c=>c.ph.concat(cph(c)).forEach(p=>all.push(p)));return all;
 }
 function rListen(){
-  const el=$('#p-listen');if(!L.src)L.src='day:'+todayN();
+  const el=$('#p-listen');if(!L.src)L.src='day:'+todayKey();
   const pool=poolFor(L.src);if(L.i>=pool.length)L.i=0;
-  const srcOpts=[['day:'+todayN(),'오늘 학습 ('+dLabel(todayN())+')'],['all','전체 문장'],['fav','★ 즐겨찾기']].concat(cats().map(c=>['cat:'+c.id,c.ic+' '+c.name]));
+  const srcOpts=[['day:'+todayKey(),'오늘 학습 ('+dayInfo(todayKey()).label+')'],['all','전체 문장'],['fav','★ 즐겨찾기']].concat(cats().map(c=>['cat:'+c.id,c.ic+' '+c.name]));
   if(L.src==='tmp')srcOpts.unshift(['tmp','🔀 섞은 순서']);
-  if(L.src.startsWith('day:')&&!srcOpts.some(o=>o[0]===L.src))srcOpts.unshift([L.src,dLabel(+L.src.slice(4))+' 학습']);
+  if(L.src.startsWith('day:')&&!srcOpts.some(o=>o[0]===L.src))srcOpts.unshift([L.src,(dayInfo(L.src.slice(4))||{label:'선택한 날'}).label+' 학습']);
   el.innerHTML=`<div class="card"><h2>${hdIc('ic-ear')}원어민 듣기·말하기</h2>
   <div class="seg">${[['listen','🎧 듣기'],['shadow','🗣 따라하기'],['dict','✍ 받아쓰기'],['role','🎭 롤플레이']].map(m=>`<button class="${L.mode===m[0]?'on':''}" data-a="lmode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>
   <div class="flex"><div class="grow"><label class="l">학습 범위</label><select id="lSrc">${srcOpts.map(o=>`<option value="${esc(o[0])}" ${o[0]===L.src?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>
@@ -619,7 +687,7 @@ function rSearch(){
   el.innerHTML=`<div class="card"><h2>${hdIc('ic-search')}대화로 찾기</h2><div class="sub">말하거나 입력해서 문장·카테고리를 찾아요. 한글/영어 모두 가능 (예: “공항에서 체크인할 때”, “배가 아파요”, “bill”).</div>
   <div class="flex" style="margin-top:10px"><input type="text" class="grow" id="sqIn" placeholder="찾고 싶은 상황이나 문장" value="${esc(SQ.q)}"><button class="big" data-a="dosearch">검색</button>${micBtn('sqMic','big g')}
    <button class="hb" data-a="sqlang" id="sqLang">${SQ.lang==='ko-KR'?'🇰🇷 한국어로 말하기':'🇺🇸 영어로 말하기'}</button></div>
-  <div class="chips" style="margin-top:10px">${['공항 체크인','택시 타기','배가 아파요','메뉴 추천','할인','길 물어보기','여권 분실','와인 주문','bill'].map(s=>`<button class="cbtn" data-a="sqchip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div></div><div id="sqOut"></div>`;
+  <div class="chips" style="margin-top:10px">${['공항 체크인','렌터카 인수','택시 타기','배가 아파요','메뉴 추천','할인','길 물어보기','여권 분실','와인 주문','bill'].map(s=>`<button class="cbtn" data-a="sqchip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div></div><div id="sqOut"></div>`;
   $('#sqMic').textContent='🎤 말해서 검색';
   $('#sqIn').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
   $('#sqMic').onclick=async()=>{const r=await mic($('#sqMic'),SQ.lang,t=>$('#sqIn').value=t);if(r){$('#sqIn').value=r.text;runSearch()}};
@@ -682,6 +750,7 @@ function openSettings(){
   const d=$('#dlgSet'),ev=voices.filter(v=>vlang(v).startsWith('en')&&goodVoice(v));
   d.innerHTML=`<h2 style="margin:0 0 6px">⚙ 설정</h2>
   <label class="l">여행 출발일 (D-Day)</label><input type="date" id="sDep" value="${esc(S.set.depart)}">
+  <label class="l">학습 시작일 (이 날부터 하루 1세트)</label><input type="date" id="sStart" value="${esc(S.set.start)}">
   <label class="l">원어민 목소리 (기기에 설치된 영어 음성)</label><select id="sVoice"><option value="">자동 (억양 설정에 따름)</option>${ev.map(v=>`<option value="${esc(v.name)}" ${S.set.voice===v.name?'selected':''}>${esc(v.name)} (${esc(vlang(v))})</option>`).join('')}</select>
   <label class="l">구글 클라우드 번역 API 키 (선택 · 이 기기에만 저장)</label><input type="password" id="sKey" value="${esc(S.set.key)}" placeholder="비워 두면 구글 번역 링크로 연결" autocomplete="off">
   <div class="sub">키는 Google Cloud 콘솔에서 Translation API를 켜고 발급합니다. 키 사용량은 요금이 부과될 수 있으니 허용 도메인·사용 한도를 꼭 제한하세요.</div>
@@ -714,16 +783,16 @@ const A={
   reveal:(b,e)=>{if(e.target.closest('button'))return;b.classList.toggle('show')},
   hideko:()=>{S.hideKo=!S.hideKo;save();applyKo()},
   settings:openSettings,closeset:()=>$('#dlgSet').close(),
-  setsave:()=>{S.set.depart=$('#sDep').value||S.set.depart;S.set.voice=$('#sVoice').value;S.set.key=$('#sKey').value.trim();save();$('#dlgSet').close();toast('설정을 저장했어요.');go($$('.panel').find(p=>!p.classList.contains('hidden')).id.slice(2))},
-  resetprog:()=>{if(confirm('학습 완료 기록을 모두 지울까요? (내 문장·답변은 유지)')){S.done={};save();$('#dlgSet').close();go('today')}},
+  setsave:()=>{S.set.depart=$('#sDep').value||S.set.depart;S.set.start=$('#sStart').value||S.set.start;TD.view=null;TD.tab=null;TD.sc=true;S.set.voice=$('#sVoice').value;S.set.key=$('#sKey').value.trim();save();$('#dlgSet').close();toast('설정을 저장했어요.');go($$('.panel').find(p=>!p.classList.contains('hidden')).id.slice(2))},
+  resetprog:()=>{if(confirm('학습 완료 기록을 모두 지울까요? (내 문장·답변은 유지)')){S.done={};save();$('#dlgSet').close();TD.view=null;go('today')}},
   export:doExport,import:()=>$('#fileIn').click(),
   /* 일자별 */
-  sort:b=>{TD.sort=b.dataset.v;rToday()},
-  openday:b=>{TD.view=+b.dataset.n;rToday();window.scrollTo(0,0)},
-  backday:()=>{TD.view=null;rToday()},
-  finish:b=>{const n=+b.dataset.n;S.done[n]=!S.done[n];save();rToday();toast(S.done[n]?'👏 '+dLabel(n)+' 학습 완료!':'완료 표시를 해제했어요.')},
-  dpractice:b=>{const n=+b.dataset.n;L.src='day:'+n;L.i=0;L.mode=b.dataset.m==='listen'?'shadow':b.dataset.m==='dict'?'dict':'role';const c=dayInfo(n).cat;if(c&&c.dlg)L.rpc=c.id;go('listen')},
-  dqa:b=>{const n=+b.dataset.n,c=dayInfo(n).cat;QA.cat=c?c.id:'all';QA.list=[];QA.i=0;go('qa')},
+  tab:b=>{TD.tab=b.dataset.v;rToday()},
+  openday:b=>{TD.view=b.dataset.k;rToday();window.scrollTo(0,0)},
+  backday:()=>{TD.view=null;TD.sc=true;rToday()},
+  finish:b=>{const k=b.dataset.k;S.done[k]=!S.done[k];save();rToday();toast(S.done[k]?'👏 '+dayInfo(k).label+' 학습 완료!':'완료 표시를 해제했어요.')},
+  dpractice:b=>{const k=b.dataset.k;L.src='day:'+k;L.i=0;L.mode=b.dataset.m==='listen'?'shadow':b.dataset.m==='dict'?'dict':'role';const c=dayInfo(k).dcat;if(c)L.rpc=c.id;go('listen')},
+  dqa:b=>{QA.cat='day:'+b.dataset.k;QA.list=[];QA.i=0;go('qa')},
   playdlg:async b=>{const tok=++runTok,c=catById(b.dataset.c);for(const l of c.dlg.lines){if(tok!==runTok)return;await say(l[1]);await sleep(300)}},
   /* 상황별 */
   opencat:b=>{CT.cat=b.dataset.c;CT.tab='ph';go('cats')},
