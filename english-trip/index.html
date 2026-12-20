@@ -320,17 +320,29 @@ let voices=[];
 const loadVoices=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}};
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 const vlang=v=>(v.lang||'').replace('_','-');
+/* 효과음·구형 로봇 음성(Mac의 Albert, Zarvox 등)은 제외하고, 자연스러운 음성을 점수로 골라 씁니다 */
+const BADV=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Agnes|Bruce|Vicki|Victoria)\b/i;
+const goodVoice=v=>!BADV.test(v.name||'');
+function voiceScore(v,lang){
+  const n=v.name||'';let s=0;
+  if(vlang(v)===lang)s+=10;
+  if(/premium|enhanced|natural|neural|online|siri/i.test(n))s+=8;
+  if(/^google/i.test(n))s+=6;
+  if(/samantha|ava|allison|daniel|serena|kate|alex|aria|jenny|guy|libby|sonia|yuna|heami|sun-hi|injoon/i.test(n))s+=5;
+  return s;
+}
 function pickVoice(lang){
-  const pre=S.set.voice&&voices.find(v=>v.name===S.set.voice);
-  if(pre&&vlang(pre).slice(0,2)===lang.slice(0,2)&&(lang.slice(0,2)!=='en'||vlang(pre)===lang||true))return pre;
-  return voices.find(v=>vlang(v)===lang)||voices.find(v=>vlang(v).slice(0,2)===lang.slice(0,2));
+  const ok=voices.filter(v=>vlang(v).slice(0,2)===lang.slice(0,2)&&goodVoice(v));
+  const pre=S.set.voice&&ok.find(v=>v.name===S.set.voice);
+  if(pre)return pre;
+  return ok.sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0];
 }
 function say(text,o={}){
   return new Promise(res=>{
     try{
       speechSynthesis.cancel();
       const lang=o.lang||S.set.accent,u=new SpeechSynthesisUtterance(text);
-      u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;u.rate=o.rate||S.set.rate;
+      u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;else if(!say.warned){say.warned=1;toast('이 기기에서 '+(lang.startsWith('ko')?'한국어':'영어')+' 음성을 찾지 못했어요. 기기 설정에서 음성을 추가해 주세요.',4500)}u.rate=o.rate||S.set.rate;
       let fin=false,tm;const done=()=>{if(!fin){fin=true;clearTimeout(tm);res()}};
       u.onend=done;u.onerror=done;tm=setTimeout(done,Math.max(4000,text.length*150/u.rate));
       speechSynthesis.speak(u);
@@ -667,7 +679,7 @@ async function doTrans(autoSay){
 
 /* ======================= 설정·내보내기·가져오기 ======================= */
 function openSettings(){
-  const d=$('#dlgSet'),ev=voices.filter(v=>vlang(v).startsWith('en'));
+  const d=$('#dlgSet'),ev=voices.filter(v=>vlang(v).startsWith('en')&&goodVoice(v));
   d.innerHTML=`<h2 style="margin:0 0 6px">⚙ 설정</h2>
   <label class="l">여행 출발일 (D-Day)</label><input type="date" id="sDep" value="${esc(S.set.depart)}">
   <label class="l">원어민 목소리 (기기에 설치된 영어 음성)</label><select id="sVoice"><option value="">자동 (억양 설정에 따름)</option>${ev.map(v=>`<option value="${esc(v.name)}" ${S.set.voice===v.name?'selected':''}>${esc(v.name)} (${esc(vlang(v))})</option>`).join('')}</select>
