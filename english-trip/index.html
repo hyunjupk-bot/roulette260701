@@ -95,6 +95,8 @@ label.l{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px}
 .day.done{border-color:#1d6b4a;background:linear-gradient(165deg,#173528,#12201a)}
 .day.done::after{content:"✔";position:absolute;right:10px;top:8px;color:var(--ok);font-weight:800}
 .day.rv{padding:8px 11px}.day.rv .d{font-size:17px}.day.rv .t{font-size:13px;color:var(--mut);font-weight:500}
+.day.qz{border-color:#7a5cff;background:linear-gradient(165deg,#2c2a52,#1a1b2e)}.day.qz .d{color:#b9a8ff}
+.qzg{display:grid;gap:8px;margin:8px 0}.qzo{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(165deg,#2b3042,#1a1d27);color:var(--tx);font-size:16px;box-shadow:0 3px 0 #090a0e}.qzo.qok{border-color:#1f9d6b;background:#173528}.qzo.qbad{border-color:#c0392b;background:#3a1b1b}
 .mh{grid-column:1/-1;margin:12px 0 0;font-size:15px;color:var(--ac2)}
 .day.today{border-color:var(--ac);box-shadow:0 4px 0 #090a0e,0 0 18px rgba(255,122,26,.5)}
 .pg{height:10px;background:#0c0d12;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
@@ -294,7 +296,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const KEY='etrip.v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-S=Object.assign({done:{},fav:{},custom:{},cc:[],myans:{},hideKo:false,set:{}},S||{});
+S=Object.assign({done:{},fav:{},custom:{},cc:[],myans:{},hideKo:false,wrong:[],quiz:{},set:{}},S||{});
 S.set=Object.assign({rate:.9,accent:'en-US',voice:'',repeat:1,depart:'2027-06-18',start:'2026-12-21',key:''},S.set||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let toastTm;function toast(m,ms=2800){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTm);toastTm=setTimeout(()=>t.style.display='none',ms)}
@@ -318,9 +320,120 @@ const daysTo=d=>Math.round((parseD(S.set.depart)-d)/864e5);
 const dl=n=>n>0?'D-'+n:n===0?'D-Day':'D+'+(-n);
 const WD=['일','월','화','수','목','금','토'];
 const fmtD=d=>`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}(${WD[d.getDay()]})`;
-const NLESS=CATS.length*2;
+/* ===== 1구간: 출발·공항 (12/21~1/17, 4주) — 월~토 레슨, 일요일 주간 퀴즈 ===== */
+const LS=(t,w,ph,dt,lines,qs)=>({t,w,ph,dlg:{t:dt,lines},qs});
+const S_=(e,k)=>['S',e,k],M_=(e,k)=>['Me',e,k],QQ=(q,k,a,h)=>[q,k,a,h];
+const PART1=[
+{theme:'체크인·보안·탑승',ic:'🛫',days:[
+ LS('체크인 카운터',[['check-in counter','체크인 카운터'],['boarding pass','탑승권'],['e-ticket','전자 항공권']],
+  [["Hello, I'd like to check in for the flight to Lisbon.","안녕하세요, 리스본행 항공편 체크인하려고요."],["Here are my passport and my e-ticket.","여권과 전자 항공권입니다."],["Could I have a window seat, please?","창가 좌석으로 주실 수 있나요?"],["Could you seat us next to each other?","저희 자리를 나란히 배정해 주시겠어요?"],["Which gate is it, and what time does boarding start?","몇 번 게이트고 탑승은 몇 시에 시작하나요?"]],
+  '체크인',[S_("Good morning. Where are you flying to today?","안녕하세요. 오늘 어디로 가시나요?"),M_("To Lisbon. Here are our passports.","리스본이요. 저희 여권입니다."),S_("Thank you. Would you like a window or an aisle seat?","감사합니다. 창가와 통로 중 어느 쪽이 좋으세요?"),M_("Two seats together, please. A window seat for me.","두 자리를 붙여 주세요. 저는 창가로요."),S_("No problem. Here are your boarding passes. Gate 24.","알겠습니다. 탑승권 여기 있어요. 24번 게이트입니다."),M_("Thank you. What time does boarding start?","감사합니다. 탑승은 몇 시에 시작하나요?")],
+  [QQ("Where are you flying to today?","오늘 어디로 가시나요?",["To Lisbon, Portugal.","I'm flying to Lisbon.","Lisbon, please."],"To ..."),QQ("Would you like a window or an aisle seat?","창가와 통로 중 어느 쪽이세요?",["A window seat, please.","An aisle seat, please.","Two seats together, please."],"window / aisle / together")]),
+ LS('수하물 부치기',[['suitcase','캐리어'],['weight limit','무게 제한'],['fragile','깨지기 쉬운']],
+  [["I'd like to check in this suitcase.","이 캐리어를 부치고 싶어요."],["What is the weight limit for checked bags?","부치는 짐 무게 제한이 얼마예요?"],["This bag is my carry-on. Is that okay?","이 가방은 기내 반입용이에요. 괜찮은가요?"],["It's fragile. Could you handle it with care?","깨지기 쉬운 물건이에요. 조심히 다뤄 주시겠어요?"],["Will my bag go straight to Lisbon?","제 짐은 리스본까지 바로 가나요?"]],
+  '수하물',[S_("Please put your suitcase on the scale.","캐리어를 저울에 올려 주세요."),M_("Sure. What is the weight limit?","네. 무게 제한이 얼마인가요?"),S_("Twenty-three kilos. Yours is twenty-four.","23킬로그램이에요. 손님 건 24킬로그램이네요."),M_("Oh, I'm sorry. Can I move something to my carry-on?","아, 죄송해요. 기내 가방으로 일부 옮겨도 될까요?"),S_("Yes, that works. Is there anything fragile inside?","네, 그러세요. 안에 깨지기 쉬운 물건이 있나요?"),M_("No, nothing fragile. Will it go straight to Lisbon?","아니요, 없어요. 리스본까지 바로 가나요?")],
+  [QQ("Is there anything fragile or valuable inside?","안에 깨지기 쉽거나 값비싼 물건이 있나요?",["No, nothing fragile.","No, just clothes.","Yes, a camera. Please handle it with care."],"No, nothing... / Yes, ..."),QQ("How many bags are you checking?","부칠 짐이 몇 개인가요?",["Just one.","Two bags.","One suitcase and one carry-on."],"숫자 + bag(s)")]),
+ LS('보안검색·출국심사',[['security check','보안검색'],['tray','바구니(트레이)'],['passport control','출국심사']],
+  [["Do I need to take off my shoes?","신발을 벗어야 하나요?"],["Should I take out my laptop and liquids?","노트북과 액체류를 꺼내야 하나요?"],["I have some medicine in my bag.","가방에 약이 있어요."],["Can I keep my belt on?","벨트는 차고 있어도 되나요?"],["Excuse me, where is passport control?","실례합니다, 출국심사대는 어디예요?"]],
+  '보안검색',[S_("Please place your bag and laptop in the tray.","가방과 노트북을 바구니에 올려 주세요."),M_("Do I need to take off my jacket too?","재킷도 벗어야 하나요?"),S_("Yes, please. And empty your pockets.","네, 벗어 주세요. 주머니도 비워 주시고요."),M_("Okay. I have some medicine in my bag.","네. 가방에 약이 좀 있어요."),S_("That's fine. Please walk through.","괜찮습니다. 통과해 주세요."),M_("Thank you. Where is the gate area?","감사합니다. 탑승 구역은 어디예요?")],
+  [QQ("Do you have any liquids or electronics in your bag?","가방에 액체류나 전자기기가 있나요?",["Yes, a laptop and a phone.","Just a phone.","No, nothing."],"Yes, a laptop. / No, nothing."),QQ("Is this your bag?","이 가방이 손님 거예요?",["Yes, it's mine.","Yes, that's my bag.","No, it isn't mine."],"Yes, it's mine.")]),
+ LS('면세점·게이트 찾기',[['duty-free shop','면세점'],['departure board','출발 안내판'],['gate','탑승구']],
+  [["Where is the duty-free shop?","면세점이 어디예요?"],["Which gate does the flight to Lisbon leave from?","리스본행은 몇 번 게이트에서 출발하나요?"],["How do I get to gate 24?","24번 게이트는 어떻게 가나요?"],["Is it far from here?","여기서 멀어요?"],["Is there a place to charge my phone?","휴대폰 충전할 곳이 있나요?"]],
+  '게이트 찾기',[M_("Excuse me, I'm looking for gate 24.","실례합니다, 24번 게이트를 찾고 있어요."),S_("Go straight and turn left at the café.","쭉 가서 카페에서 왼쪽으로 도세요."),M_("Is it far from here?","여기서 멀어요?"),S_("About ten minutes on foot.","걸어서 10분쯤 걸려요."),M_("Thank you. Is there a shuttle train?","감사합니다. 셔틀 열차가 있나요?"),S_("Yes, it's over there.","네, 저쪽에 있어요.")],
+  [QQ("Are you looking for something?","찾으시는 게 있나요?",["Yes, I'm looking for gate 24.","Yes, where is the duty-free shop?","No, thank you."],"I'm looking for ..."),QQ("Do you need any help?","도움이 필요하세요?",["Yes, please. Where is gate 24?","No, thank you. I'm fine.","Yes, how do I get to the gate?"],"Yes, please. / No, thank you.")]),
+ LS('탑승 안내·지연',[['boarding','탑승'],['delay','지연'],['announcement','안내방송']],
+  [["What time does boarding start?","탑승은 몇 시에 시작해요?"],["Has the boarding gate changed?","탑승 게이트가 바뀌었나요?"],["Is my flight delayed?","제 항공편이 지연됐나요?"],["How long is the delay?","얼마나 지연되나요?"],["Could you tell me what the announcement said?","방금 안내방송이 뭐라고 했는지 알려 주시겠어요?"]],
+  '지연 안내',[M_("Excuse me, is the flight to Lisbon on time?","실례합니다, 리스본행 항공편은 정시인가요?"),S_("I'm sorry, it's delayed by thirty minutes.","죄송합니다, 30분 지연됩니다."),M_("Will the gate change?","게이트는 바뀌나요?"),S_("No, it's still gate 24.","아니요, 여전히 24번 게이트입니다."),M_("Thank you. What time does boarding start now?","감사합니다. 이제 탑승은 몇 시에 시작하나요?"),S_("At twelve forty.","12시 40분에요.")],
+  [QQ("Can I see your boarding pass, please?","탑승권을 보여주시겠어요?",["Here you are.","Sure, here it is.","Just a moment, please."],"Here you are."),QQ("Are you traveling alone?","혼자 여행하시나요?",["No, I'm traveling with my family.","Yes, I'm traveling alone.","No, with my wife."],"I'm traveling with ...")]),
+ LS('환승·연결편',[['transfer','환승'],['connecting flight','연결 항공편'],['layover','경유 대기시간']],
+  [["I have a connecting flight. Where should I go?","연결 항공편이 있는데 어디로 가야 하나요?"],["Where is the transfer desk?","환승 데스크가 어디예요?"],["Do I need to pick up my bags during the layover?","경유 중에 짐을 찾아야 하나요?"],["I missed my connecting flight. What should I do?","연결편을 놓쳤어요. 어떻게 해야 하나요?"],["Could you rebook me on the next flight?","다음 항공편으로 다시 예약해 주시겠어요?"]],
+  '환승',[M_("Excuse me, I have a connecting flight to Lisbon.","실례합니다, 리스본행 연결 항공편이 있어요."),S_("Please follow the signs for transfers.","환승 표지판을 따라가세요."),M_("Do I need to collect my bags?","짐을 찾아야 하나요?"),S_("No, they are checked through to Lisbon.","아니요, 리스본까지 바로 연결돼 있어요."),M_("Thank you. What time does the next flight leave?","감사합니다. 다음 비행기는 몇 시에 출발하나요?"),S_("At six fifty, from gate twelve.","6시 50분, 12번 게이트에서요.")],
+  [QQ("Where are you connecting to?","어디로 환승하시나요?",["I'm connecting to Lisbon.","To Lisbon.","I'm going to Lisbon."],"I'm connecting to ..."),QQ("Do you have your next boarding pass?","다음 탑승권은 가지고 계신가요?",["Yes, here it is.","No, I don't. Can you print one?","Not yet. Where can I get it?"],"Yes, ... / No, ...")])
+]},
+{theme:'기내',ic:'💺',days:[
+ LS('좌석 찾기·짐 올리기',[['overhead bin','머리 위 짐칸'],['aisle seat','통로 좌석'],['row','열']],
+  [["Excuse me, I think this is my seat.","실례합니다, 여기가 제 자리인 것 같아요."],["Could you help me put my bag in the overhead bin?","가방을 짐칸에 올리는 걸 도와주시겠어요?"],["Could I get through, please?","잠시 지나가도 될까요?"],["Would you mind switching seats with me?","저와 자리를 바꿔 주실 수 있을까요?"],["Where is the restroom?","화장실은 어디예요?"]],
+  '좌석 찾기',[M_("Excuse me, I think this is my seat. 24A.","실례합니다, 여기가 제 자리 같아요. 24A요."),S_("Oh, sorry. Let me check. You're right.","아, 죄송해요. 확인해 볼게요. 맞네요."),M_("Thank you. Could you help me with my bag?","감사합니다. 가방 올리는 걸 도와주시겠어요?"),S_("Sure. I'll put it in the overhead bin.","그럼요. 짐칸에 넣어 드릴게요."),M_("Thank you so much.","정말 감사합니다."),S_("No problem. Have a nice flight!","별말씀을요. 즐거운 비행 되세요!")],
+  [QQ("May I see your boarding pass?","탑승권을 보여주시겠어요?",["Here you are.","Sure. I'm in seat 24A.","Just a moment."],"Here you are. / I'm in seat ..."),QQ("Would you like me to help with your bag?","가방 올리는 걸 도와드릴까요?",["Yes, please. Thank you.","No, thank you. I can do it.","Yes, that would be great."],"Yes, please. / No, thank you.")]),
+ LS('기내식·음료',[['meal','기내식'],['beverage','음료'],['special meal','특별식']],
+  [["What are the meal options?","식사는 어떤 메뉴가 있어요?"],["Chicken, please.","치킨으로 주세요."],["I ordered a vegetarian meal.","채식 기내식을 신청했어요."],["Could I have some water, please?","물 좀 주시겠어요?"],["Could I have coffee with milk, no sugar?","우유를 넣고 설탕 없는 커피로 주시겠어요?"]],
+  '기내식',[S_("Would you like chicken or pasta?","치킨과 파스타 중 어느 걸로 드릴까요?"),M_("Chicken, please.","치킨으로 주세요."),S_("And something to drink?","마실 건 뭘로 드릴까요?"),M_("Orange juice, please. Could I have some water too?","오렌지 주스 주세요. 물도 주시겠어요?"),S_("Of course. Here you are.","물론이죠. 여기 있습니다."),M_("Thank you. Could I have a coffee later?","감사합니다. 커피는 나중에 받을 수 있나요?")],
+  [QQ("Chicken or pasta?","치킨과 파스타 중 어느 걸로요?",["Chicken, please.","Pasta, please.","I'll have the chicken."],"Chicken / Pasta"),QQ("Anything to drink?","마실 건 뭘로 드릴까요?",["Orange juice, please.","Just water, please.","Coffee with milk, please."],"... , please.")]),
+ LS('요청하기',[['blanket','담요'],['pillow','베개'],['headphones','이어폰']],
+  [["Could I have a blanket and a pillow, please?","담요와 베개를 주시겠어요?"],["The headphones don't work. Could I have another pair?","이어폰이 작동하지 않아요. 다른 걸로 주시겠어요?"],["Could you tell me how to use the screen?","화면 사용법 좀 알려주시겠어요?"],["Could I have a glass of water, please?","물 한 잔 주시겠어요?"],["Is there a place to charge my phone?","휴대폰을 충전할 수 있는 곳이 있나요?"]],
+  '기내 요청',[M_("Excuse me, could I have a blanket, please?","실례합니다, 담요 좀 주시겠어요?"),S_("Sure. Is there anything else?","그럼요. 다른 필요한 건요?"),M_("My headphones don't work.","이어폰이 작동하지 않아요."),S_("I'll bring you a new pair.","새 걸로 가져다 드릴게요."),M_("Thank you. Is there a USB port at my seat?","감사합니다. 좌석에 USB 포트가 있나요?"),S_("Yes, it's under the screen.","네, 화면 아래에 있어요.")],
+  [QQ("Is there anything else I can get you?","더 필요하신 게 있나요?",["No, thank you. That's all.","Yes, could I have some water?","Yes, a pillow, please."],"No, thank you. / Yes, ..."),QQ("How can I help you?","무엇을 도와드릴까요?",["Could I have a blanket, please?","My headphones don't work.","Could I have some water?"],"Could I have ...?")]),
+ LS('불편할 때·몸이 안 좋을 때',[['seat change','좌석 변경'],['nauseous','메스꺼운'],['headache','두통']],
+  [["Could I move to another seat?","다른 자리로 옮길 수 있을까요?"],["It's too cold. Could you turn down the air?","너무 추워요. 에어컨을 줄여 주시겠어요?"],["I feel sick. Could I have some water?","속이 안 좋아요. 물 좀 주시겠어요?"],["Do you have any medicine for a headache?","두통약 있나요?"],["Could you ask them to lower the noise?","소음을 좀 줄여 달라고 말씀해 주시겠어요?"]],
+  '몸이 안 좋을 때',[M_("Excuse me, I don't feel well.","실례합니다, 몸이 좀 안 좋아요."),S_("What's wrong? Are you feeling sick?","어디가 안 좋으세요? 속이 안 좋으신가요?"),M_("Yes, I feel a little nauseous.","네, 조금 메스꺼워요."),S_("I'll bring you some water. Would you like to lie down?","물을 가져다 드릴게요. 눕고 싶으세요?"),M_("Could I move to another seat with more space?","공간이 더 넓은 자리로 옮길 수 있을까요?"),S_("Let me check. Please wait a moment.","확인해 볼게요. 잠시만 기다려 주세요.")],
+  [QQ("Are you feeling okay?","괜찮으세요?",["I feel a little sick.","I have a headache.","I'm fine, thank you."],"I feel ... / I'm fine."),QQ("Do you need anything?","필요한 게 있으세요?",["Could I have some water, please?","Do you have medicine for a headache?","No, thank you."],"Could I have ...?")]),
+ LS('입국 카드 작성',[['arrival card','입국 카드'],['address','주소'],['flight number','항공편 번호']],
+  [["Could I have an arrival card, please?","입국 카드를 주시겠어요?"],["Do you have a pen I could borrow?","펜 좀 빌릴 수 있을까요?"],["What should I write in this box?","이 칸에는 무엇을 쓰나요?"],["Is this the right form for tourists?","이게 관광객용 서류가 맞나요?"],["Where should I write the hotel address?","호텔 주소는 어디에 쓰나요?"]],
+  '입국 카드',[M_("Excuse me, could I have an arrival card?","실례합니다, 입국 카드를 받을 수 있을까요?"),S_("Of course. Here you are.","그럼요. 여기 있습니다."),M_("Do you have a pen I could borrow?","빌릴 펜이 있을까요?"),S_("Sure. Please return it when you're done.","네. 다 쓰시면 돌려주세요."),M_("What should I write here, in 'address'?","여기 '주소'에는 뭘 쓰나요?"),S_("Your hotel address in Lisbon.","리스본 호텔 주소를 쓰시면 돼요.")],
+  [QQ("Do you need an arrival card?","입국 카드가 필요하세요?",["Yes, please.","Yes, one for each of us.","No, thank you. I already have one."],"Yes, please. / No, ..."),QQ("Do you need a pen?","펜이 필요하세요?",["Yes, thank you.","No, I have one.","Yes, could I borrow yours?"],"Yes, ... / No, ...")]),
+ LS('옆 승객과 짧은 대화',[['passenger','승객'],['vacation','휴가'],['first time','처음']],
+  [["Hi, are you traveling for work or vacation?","안녕하세요, 출장이세요, 휴가세요?"],["I'm going on vacation with my family.","가족과 휴가를 가요."],["Is this your first time in Portugal?","포르투갈은 처음이세요?"],["Do you have any recommendations?","추천해 주실 곳이 있나요?"],["Enjoy your trip!","즐거운 여행 되세요!"]],
+  '기내 스몰토크',[S_("Hi! Are you traveling for work or vacation?","안녕하세요! 출장이세요, 휴가세요?"),M_("I'm on vacation. We're going to Portugal and Spain.","휴가예요. 포르투갈과 스페인에 가요."),S_("That sounds wonderful. Is it your first time?","멋지네요. 처음이세요?"),M_("Yes, it is. Do you have any recommendations?","네, 처음이에요. 추천해 주실 곳이 있나요?"),S_("You should try the pastries in Lisbon!","리스본에서 페이스트리를 꼭 드셔 보세요!"),M_("Thank you. I will. Enjoy your trip too!","감사합니다, 꼭 먹어 볼게요. 즐거운 여행 되세요!")],
+  [QQ("Are you traveling for work or vacation?","출장이세요, 휴가세요?",["I'm on vacation.","I'm traveling for vacation.","For vacation, with my family."],"I'm on vacation."),QQ("Is this your first time in Portugal?","포르투갈은 처음이세요?",["Yes, it's my first time.","No, I've been here before.","Yes, I'm very excited."],"Yes, ... / No, ...")])
+]},
+{theme:'입국심사·세관',ic:'🛂',days:[
+ LS('입국심사 기본',[['immigration officer','입국 심사관'],['purpose of visit','방문 목적'],['sightseeing','관광']],
+  [["I'm here for sightseeing.","관광하러 왔어요."],["I'm on vacation with my family.","가족과 휴가 중이에요."],["I'll be staying for about three weeks.","약 3주 동안 머물 예정이에요."],["This is my first time in Portugal.","포르투갈은 처음이에요."],["Here is my passport.","여권 여기 있습니다."]],
+  '입국심사',[S_("Next, please. May I see your passport?","다음 분이요. 여권 좀 보여주시겠어요?"),M_("Here you are.","여기 있습니다."),S_("What is the purpose of your visit?","방문 목적이 무엇입니까?"),M_("Sightseeing. I'm here on vacation.","관광입니다. 휴가로 왔어요."),S_("How long will you stay in Portugal?","포르투갈에는 얼마나 머무실 건가요?"),M_("About one week, and then we go to Spain.","일주일쯤이고, 그다음 스페인으로 갑니다.")],
+  [QQ("What is the purpose of your visit?","방문 목적이 무엇입니까?",["I'm here for sightseeing.","Tourism.","I'm on vacation."],"sightseeing / vacation"),QQ("How long will you stay in Portugal?","포르투갈에 얼마나 머무세요?",["About one week.","Six days.","Until June twenty-fourth."],"about ... / until ...")]),
+ LS('숙소·동행·일정 질문',[['accommodation','숙소'],['itinerary','여행 일정'],['reservation','예약']],
+  [["I'm staying at a hotel in Lisbon.","리스본의 호텔에 묵어요."],["Here is my hotel reservation.","호텔 예약 내역입니다."],["We are visiting Lisbon and Porto, and then Spain.","리스본, 포르투를 거쳐 스페인으로 갑니다."],["I'm traveling with my family.","가족과 함께 여행 중이에요."],["Would you like to see my itinerary?","제 여행 일정을 보여드릴까요?"]],
+  '숙소·일정',[S_("Where will you be staying?","어디에서 묵으실 건가요?"),M_("I'm staying at a hotel in Lisbon. Here is the reservation.","리스본의 호텔에 묵어요. 예약 내역 여기 있습니다."),S_("Who are you traveling with?","누구와 함께 여행하세요?"),M_("I'm traveling with my family.","가족과 함께요."),S_("And where are you going after Lisbon?","리스본 다음엔 어디로 가시나요?"),M_("We're going to Porto, and then Spain.","포르투로 갔다가 스페인으로 갈 거예요.")],
+  [QQ("Where will you be staying?","어디에서 묵으실 건가요?",["I'm staying at a hotel in Lisbon.","At the Corpo Santo Hotel.","Here is my reservation."],"I'm staying at ..."),QQ("Who are you traveling with?","누구와 함께 여행하세요?",["I'm traveling with my family.","With my wife.","I'm traveling alone."],"I'm traveling with ...")]),
+ LS('서류 제시·귀국 항공권',[['return ticket','귀국 항공권'],['booking confirmation','예약 확인서'],['credit card','신용카드']],
+  [["I have a return ticket to Seoul.","서울로 돌아가는 항공권이 있어요."],["Here is my booking confirmation.","예약 확인서 여기 있습니다."],["We fly home from Barcelona on July tenth.","7월 10일 바르셀로나에서 귀국 비행기를 탑니다."],["I have a credit card and some cash.","신용카드와 현금이 있어요."],["Could you repeat the question, please?","질문을 다시 말씀해 주시겠어요?"]],
+  '서류 확인',[S_("Do you have a return ticket?","귀국 항공권이 있나요?"),M_("Yes, I do. Here is my e-ticket.","네, 있어요. 전자 항공권입니다."),S_("When are you leaving?","언제 떠나시나요?"),M_("We fly home from Barcelona on July tenth.","7월 10일 바르셀로나에서 귀국 비행기를 탑니다."),S_("Thank you. Do you have a hotel booking for each city?","감사합니다. 도시마다 호텔 예약이 있나요?"),M_("Yes, I have all my booking confirmations.","네, 예약 확인서가 모두 있어요.")],
+  [QQ("Do you have a return ticket?","귀국 항공권이 있나요?",["Yes, I do. Here it is.","Yes, here is my e-ticket.","Yes, I fly home on July tenth."],"Yes, ..."),QQ("When are you leaving?","언제 떠나시나요?",["On July tenth.","We leave on July tenth from Barcelona.","In about three weeks."],"On ... / In ...")]),
+ LS('세관 신고·검사',[['customs','세관'],['declare','신고하다'],['prohibited items','반입 금지 품목']],
+  [["I have nothing to declare.","신고할 물건은 없습니다."],["I have some gifts for friends.","친구들에게 줄 선물이 좀 있어요."],["It's for my personal use.","개인 용도예요."],["Do I need to pay duty on this?","이건 관세를 내야 하나요?"],["Should I open my bag?","가방을 열까요?"]],
+  '세관',[S_("Good evening. Do you have anything to declare?","안녕하세요. 신고할 물건이 있나요?"),M_("No, I have nothing to declare.","아니요, 신고할 건 없어요."),S_("Do you have any food, plants, or large amounts of cash?","음식이나 식물, 많은 현금이 있나요?"),M_("No. Just clothes and some snacks.","아니요. 옷과 간식 조금뿐이에요."),S_("Could you open this bag, please?","이 가방을 열어 주시겠어요?"),M_("Of course. Here you are.","물론이죠. 여기 있습니다.")],
+  [QQ("Do you have anything to declare?","신고할 물건이 있나요?",["No, I have nothing to declare.","No, nothing.","Just some gifts."],"No, nothing to declare."),QQ("What is in this bag?","이 가방에는 뭐가 들어 있나요?",["Just clothes and personal items.","Some snacks and gifts.","My camera and clothes."],"Just ...")]),
+ LS('못 알아들었을 때',[['slowly','천천히'],['repeat','반복하다'],['interpreter','통역사']],
+  [["Sorry, I didn't understand. Could you repeat that?","죄송해요, 이해하지 못했어요. 다시 말씀해 주시겠어요?"],["Could you speak more slowly, please?","좀 더 천천히 말씀해 주시겠어요?"],["My English is not good.","제 영어는 서툴러요."],["Is there someone who speaks Korean?","한국어 하시는 분이 있나요?"],["Could you write it down for me?","적어서 보여 주시겠어요?"]],
+  '이해 못했을 때',[S_("What is your occupation?","직업이 무엇인가요?"),M_("Sorry, could you speak more slowly?","죄송해요, 좀 더 천천히 말씀해 주시겠어요?"),S_("What do you do for work?","어떤 일을 하세요?"),M_("I work at an office. Sorry, my English is not good.","사무실에서 일해요. 죄송해요, 제 영어가 서툴러요."),S_("That's okay. Welcome to Portugal.","괜찮아요. 포르투갈에 오신 걸 환영합니다."),M_("Thank you very much.","정말 감사합니다.")],
+  [QQ("What do you do for work?","직업이 무엇인가요?",["I work at an office.","I'm a teacher.","I'm retired."],"I'm a ... / I work at ..."),QQ("Do you understand?","이해하셨나요?",["Yes, thank you.","Sorry, could you say that again?","Could you speak more slowly, please?"],"Yes. / Sorry, could you ...")]),
+ LS('심사 후·출구 찾기',[['exit','출구'],['arrivals','도착 홀'],['baggage claim','수하물 수취대']],
+  [["Where is the baggage claim for my flight?","제 항공편 수하물 찾는 곳이 어디예요?"],["Which way to the exit?","출구는 어느 쪽이에요?"],["Where can I meet my driver?","기사님은 어디서 만날 수 있나요?"],["Is there an ATM near here?","근처에 ATM이 있나요?"],["Where is the taxi stand?","택시 승강장이 어디예요?"]],
+  '출구 찾기',[M_("Excuse me, where is the baggage claim?","실례합니다, 수하물 찾는 곳이 어디예요?"),S_("Go down the stairs and follow the signs.","계단을 내려가서 표지판을 따라가세요."),M_("Which belt is for my flight?","제 항공편은 몇 번 벨트인가요?"),S_("Belt number four.","4번 벨트예요."),M_("Thank you. And where is the exit?","감사합니다. 출구는 어디예요?"),S_("Right after the baggage area.","수하물 구역 바로 뒤에 있어요.")],
+  [QQ("Are you looking for something?","찾으시는 게 있나요?",["Yes, where is the baggage claim?","Yes, where is the exit?","No, thank you."],"Yes, where is ...?"),QQ("Do you need a taxi?","택시가 필요하세요?",["Yes, please.","No, thank you. My driver is waiting.","Yes, to the city center."],"Yes, please. / No, ...")])
+]},
+{theme:'수하물·도착 후',ic:'🧳',days:[
+ LS('수하물 찾기',[['baggage belt','수하물 벨트'],['trolley','카트'],['baggage tag','수하물 태그']],
+  [["Which baggage belt is for my flight?","제 항공편은 몇 번 수하물 벨트인가요?"],["That suitcase is mine.","저 캐리어가 제 거예요."],["Could you help me lift this bag?","이 가방을 드는 걸 도와주시겠어요?"],["Where can I get a trolley?","카트는 어디서 가져가요?"],["Here is my baggage tag.","제 수하물 태그입니다."]],
+  '수하물 찾기',[M_("Excuse me, which belt is for my flight?","실례합니다, 제 항공편은 몇 번 벨트인가요?"),S_("It's belt number three.","3번 벨트예요."),M_("Thank you. Where can I get a trolley?","감사합니다. 카트는 어디서 가져가나요?"),S_("They are over there, near the pillar.","저쪽 기둥 근처에 있어요."),M_("Excuse me, that black suitcase is mine.","실례합니다, 저 검은 캐리어가 제 거예요."),S_("Please check the tag.","태그를 확인해 주세요.")],
+  [QQ("Is this your suitcase?","이 캐리어가 손님 거예요?",["Yes, it's mine.","Yes, that's my suitcase.","No, mine is black."],"Yes, it's mine. / No, ..."),QQ("Can I see your baggage tag?","수하물 태그를 보여주시겠어요?",["Here you are.","Sure, here it is.","Just a moment, please."],"Here you are.")]),
+ LS('수하물 분실·파손',[['lost luggage','분실 수하물'],['damaged','파손된'],['claim form','신고서']],
+  [["My luggage hasn't arrived.","제 짐이 도착하지 않았어요."],["My suitcase is damaged.","캐리어가 파손됐어요."],["Where is the lost luggage office?","수하물 분실 센터가 어디예요?"],["Could you deliver it to my hotel?","호텔로 배송해 주실 수 있나요?"],["Here is my baggage claim tag.","수하물 확인 태그입니다."]],
+  '분실 신고',[M_("Excuse me, my suitcase didn't come out.","실례합니다, 제 캐리어가 나오지 않았어요."),S_("I'm sorry. May I see your baggage tag?","죄송합니다. 수하물 태그를 볼 수 있을까요?"),M_("Here you are. It's a black suitcase.","여기요. 검은색 캐리어예요."),S_("Please fill out this claim form.","이 신고서를 작성해 주세요."),M_("Could you deliver it to my hotel?","호텔로 배송해 주실 수 있나요?"),S_("Yes. We'll contact you as soon as we find it.","네. 찾는 대로 연락드리겠습니다.")],
+  [QQ("What does your suitcase look like?","캐리어가 어떻게 생겼나요?",["It's a big black suitcase.","It's blue with a red tag.","It's a medium silver one."],"It's a ... suitcase."),QQ("Where should we send it?","어디로 보내 드릴까요?",["Please send it to my hotel.","To the Corpo Santo Hotel in Lisbon.","I'll give you the address."],"Please send it to ...")]),
+ LS('환전·ATM',[['currency exchange','환전소'],['exchange rate','환율'],['ATM','현금인출기']],
+  [["Where can I exchange money?","환전은 어디서 할 수 있나요?"],["What is the exchange rate for euros?","유로 환율이 어떻게 되나요?"],["I'd like to change a hundred thousand won to euros.","10만 원을 유로로 바꾸고 싶어요."],["Is there a fee?","수수료가 있나요?"],["Does this ATM accept foreign cards?","이 ATM은 해외 카드가 되나요?"]],
+  '환전',[M_("Hello, I'd like to change Korean won to euros.","안녕하세요, 원화를 유로로 바꾸고 싶어요."),S_("Sure. How much would you like to change?","그럼요. 얼마를 바꾸시겠어요?"),M_("A hundred thousand won. What is the rate?","10만 원이요. 환율이 어떻게 되나요?"),S_("The rate is on the screen. There is a small fee.","환율은 화면에 있어요. 수수료가 조금 있습니다."),M_("Okay. Could I have small bills, please?","알겠습니다. 잔돈 단위로 주시겠어요?"),S_("Of course. Here you are.","물론이죠. 여기 있습니다.")],
+  [QQ("How much would you like to change?","얼마를 바꾸시겠어요?",["A hundred thousand won, please.","Fifty thousand won, please.","About two hundred euros."],"숫자 + won"),QQ("Would you like small bills?","잔돈 단위로 드릴까요?",["Yes, please.","Some small bills, please.","No, thank you."],"Yes, please. / No, ...")]),
+ LS('유심·와이파이',[['SIM card','유심'],['data plan','데이터 요금제'],['Wi-Fi','와이파이']],
+  [["Do you sell SIM cards?","유심 판매하나요?"],["I need a data plan for three weeks.","3주짜리 데이터 요금제가 필요해요."],["How much data does it include?","데이터는 얼마나 포함되나요?"],["Could you help me set it up?","설정하는 걸 도와주시겠어요?"],["Is there free Wi-Fi in the airport?","공항에 무료 와이파이가 있나요?"]],
+  '유심 구입',[M_("Hi, do you sell SIM cards for tourists?","안녕하세요, 관광객용 유심 파나요?"),S_("Yes. How long will you stay?","네. 얼마나 머무세요?"),M_("About three weeks. How much data is included?","3주쯤이요. 데이터는 얼마나 포함되나요?"),S_("Twenty gigabytes for thirty days.","30일간 20기가예요."),M_("Great. Could you help me set it up?","좋아요. 설정하는 걸 도와주시겠어요?"),S_("Sure. Please give me your phone.","그럼요. 휴대폰 주세요.")],
+  [QQ("How long will you stay?","얼마나 머무세요?",["About three weeks.","Twenty-four days.","Until July tenth."],"about ... / until ..."),QQ("Cash or card?","현금이세요, 카드세요?",["Card, please.","Cash, please.","I'll pay by card."],"Card, please.")]),
+ LS('공항에서 시내·호텔로',[['taxi stand','택시 승강장'],['meter','미터기'],['metro','지하철']],
+  [["How do I get to the city center?","시내까지 어떻게 가나요?"],["How much is a taxi to the hotel?","호텔까지 택시비가 얼마예요?"],["Is there a metro station nearby?","근처에 지하철역이 있나요?"],["Could you turn on the meter, please?","미터기를 켜 주시겠어요?"],["To this address, please.","이 주소로 가 주세요."]],
+  '택시 타기',[M_("Excuse me, I'd like to go to this hotel.","실례합니다, 이 호텔로 가고 싶어요."),S_("Sure. Please get in.","그럼요. 타세요."),M_("Could you turn on the meter, please?","미터기를 켜 주시겠어요?"),S_("Of course. It's about twenty minutes.","물론이죠. 약 20분 걸립니다."),M_("How much will it be?","요금이 얼마나 나올까요?"),S_("Around twenty euros.","20유로쯤이에요.")],
+  [QQ("Where to?","어디로 가시나요?",["To this address, please.","To the Corpo Santo Hotel, please.","To the city center, please."],"To ..., please."),QQ("Do you need help with your bags?","짐을 도와드릴까요?",["Yes, please.","No, thank you. I can manage.","Yes, thank you."],"Yes, please. / No, ...")]),
+ LS('호텔 픽업 기사 만나기',[['driver','기사'],['pickup','픽업'],['name sign','이름 팻말']],
+  [["Hello, I'm looking for my driver.","안녕하세요, 제 기사님을 찾고 있어요."],["My name is Kim. I booked a hotel pickup.","김입니다. 호텔 픽업을 예약했어요."],["Are you the driver from the hotel?","호텔에서 오신 기사님이세요?"],["My flight was late. Sorry to keep you waiting.","비행기가 늦었어요. 기다리게 해서 죄송해요."],["Could you help me with my luggage?","짐 좀 도와주시겠어요?"]],
+  '픽업 기사',[S_("Good evening. Are you here for the hotel pickup?","안녕하세요. 호텔 픽업 때문에 오셨나요?"),M_("Yes, I am. My name is Kim.","네, 맞아요. 김입니다."),S_("Welcome. I'll take you to the Corpo Santo Hotel.","환영합니다. 코르푸 산투 호텔까지 모시겠습니다."),M_("Thank you. Sorry, my flight was late.","감사합니다. 비행기가 늦어서 죄송해요."),S_("No problem. Let me take your bags.","괜찮습니다. 짐은 제가 들게요."),M_("Thank you so much. How long is the drive?","정말 감사합니다. 가는 데 얼마나 걸려요?")],
+  [QQ("Are you here for the hotel pickup?","호텔 픽업 때문에 오셨나요?",["Yes, I am.","Yes, my name is Kim.","Yes, are you the driver?"],"Yes, I am."),QQ("How was your flight?","비행은 어땠어요?",["It was good, thank you.","It was long, but fine.","It was a little late."],"It was ...")])
+]}
+];
+
+const NPRE=28;   /* 1구간: 4주 × (월~토 레슨 6 + 일요일 퀴즈 1) */
 const FLAT={ph:[],w:[],q:[]};
-CATS.forEach(c=>{c.ph.forEach(x=>FLAT.ph.push(x));c.words.forEach(x=>FLAT.w.push(x));c.qs.forEach((q,i)=>FLAT.q.push({c,i}))});
+PART1.forEach((W,wi)=>W.days.forEach((l,di)=>{const c={id:'p1w'+wi+'d'+di,ic:W.ic,name:l.t};l.ph.forEach(x=>FLAT.ph.push(x));l.w.forEach(x=>FLAT.w.push(x));l.qs.forEach((q,i)=>FLAT.q.push({id:c.id+'-'+i,c,q}))}));
+CATS.forEach(c=>{c.ph.forEach(x=>FLAT.ph.push(x));c.words.forEach(x=>FLAT.w.push(x));c.qs.forEach((q,i)=>FLAT.q.push({id:c.id+'-'+i,c,q}))});
 /* 여행 일정표(2027 포르투갈·스페인 24일)와 같은 날짜 순서. c = 그날 쓰는 상황 카테고리 */
 const TRIP=[
  {ic:'🛫',t:'인천 → 리스본',c:['airport','plane','arrival'],tip:'12:45 인천 출발 → 20:15 리스본 도착. 호텔 픽업이 포함돼 있어요.'},
@@ -350,23 +463,35 @@ const TRIP=[
 ];
 function tripItem(t){
   const d=TRIP[t],occ=id=>TRIP.slice(0,t).filter(x=>x.c.includes(id)).length;
-  const ph=[],words=[],qrefs=[],cs=d.c.map(id=>CATS.find(x=>x.id===id));
-  cs.forEach((c,ix)=>{const o=occ(c.id);for(let j=0;j<(ix<2?2:1);j++)ph.push(c.ph[(o*2+j)%c.ph.length]);words.push(c.words[o%c.words.length]);if(ix<2)qrefs.push({c,i:o%c.qs.length})});
-  return{type:'trip',title:d.t,ic:d.ic,cat:null,dcat:cs.find(c=>c.dlg)||null,tip:d.tip,words:words.slice(0,3),ph:ph.slice(0,5),qrefs};
+  const ph=[],words=[],qitems=[],cs=d.c.map(id=>CATS.find(x=>x.id===id));
+  cs.forEach((c,ix)=>{const o=occ(c.id);for(let j=0;j<(ix<2?2:1);j++)ph.push(c.ph[(o*2+j)%c.ph.length]);words.push(c.words[o%c.words.length]);if(ix<2){const i=o%c.qs.length;qitems.push({id:c.id+'-'+i,c,q:c.qs[i]})}});
+  return{type:'trip',title:d.t,ic:d.ic,dlg:(cs.find(c=>c.dlg)||{}).dlg||null,tip:d.tip,words:words.slice(0,3),ph:ph.slice(0,5),qitems};
 }
 /* 날짜(YYYY-MM-DD) → 그날의 학습 항목 */
 function dayInfo(key){
   const date=parseD(key),n=daysTo(date),k=Math.round((date-parseD(S.set.start))/864e5),base={key,date,n,label:dl(n)};
   if(n<=0){if(-n>23)return null;return Object.assign(base,tripItem(-n))}
   if(k<0)return null;
-  if(k<NLESS){const cat=CATS[k>>1],part=k&1;
-    return Object.assign(base,{type:'lesson',title:cat.name+(part?' ②':' ①'),ic:cat.ic,cat,dcat:cat.dlg?cat:null,tip:cat.tip,
-      words:cat.words.slice(part*3,part*3+3),ph:cat.ph.slice(part*5,part*5+5),qrefs:(part?[1,2]:[0]).map(i=>({c:cat,i}))})}
-  const r=k-NLESS,at=(arr,i)=>arr[i%arr.length];
-  return Object.assign(base,{type:'review',title:'복습',ic:'🔁',cat:null,dcat:null,tip:'지금까지 배운 표현을 순서대로 다시 익힙니다. 소리 내어 따라 말해 보세요.',
-    words:[0,1,2].map(j=>at(FLAT.w,r*3+j)),ph:[0,1,2,3,4].map(j=>at(FLAT.ph,r*5+j)),qrefs:[0,1].map(j=>at(FLAT.q,r*2+j))});
+  if(k<NPRE){
+    const wk=k/7|0,dow=k%7,W=PART1[wk];
+    if(dow===6)return Object.assign(base,quizItem(wk));
+    const l=W.days[dow];
+    return Object.assign(base,{type:'lesson',week:wk,dow,theme:W.theme,title:l.t,ic:W.ic,
+      tip:`${wk+1}주차 · ${W.theme} (${'월화수목금토'[dow]}) — 핵심 표현 5 · 단어 3 · 대화 1 · 질문 2`,words:l.w,ph:l.ph,dlg:l.dlg,
+      qitems:l.qs.map((q,i)=>({id:'p1w'+wk+'d'+dow+'-'+i,c:{ic:W.ic,name:l.t},q}))});
+  }
+  const r=k-NPRE,at=(arr,i)=>arr[i%arr.length];
+  return Object.assign(base,{type:'review',title:'복습',ic:'🔁',dlg:null,tip:'1구간(출발·공항)을 마쳤어요. 다음 구간이 추가될 때까지 지금까지 배운 표현을 다시 익힙니다. 소리 내어 따라 말해 보세요.',
+    words:[0,1,2].map(j=>at(FLAT.w,r*3+j)),ph:[0,1,2,3,4].map(j=>at(FLAT.ph,r*5+j)),qitems:[0,1].map(j=>at(FLAT.q,r*2+j))});
 }
-const qOf=d=>d.qrefs.map(r=>r.c.qs[r.i]);
+/* 일요일 주간 퀴즈 항목 */
+function quizItem(wk){
+  const W=PART1[wk],ph=[],qitems=[];
+  W.days.forEach((l,di)=>{l.ph.forEach(x=>ph.push(x));l.qs.forEach((q,i)=>qitems.push({id:'p1w'+wk+'d'+di+'-'+i,c:{ic:W.ic,name:l.t},q}))});
+  return{type:'quiz',week:wk,dow:6,theme:W.theme,title:'주간 복습 퀴즈',ic:'📝',dlg:null,words:[],ph,qitems,
+    tip:`${wk+1}주차(${W.theme}) 복습 · 듣고 고르기 4 · 빈칸 4 · 말하기 2 · 상황 답변 2 = 12문제. 틀린 문장은 📓 오답노트에 쌓여요.`};
+}
+const qOf=d=>d.qitems.map(x=>x.q);
 function daysLeft(){const t=new Date();t.setHours(0,0,0,0);return Math.round((parseD(S.set.depart)-t)/864e5)}
 function todayKey(){const t=new Date();t.setHours(0,0,0,0);const first=parseD(S.set.start),last=addDays(parseD(S.set.depart),23);return iso(t<first?first:t>last?parseD(S.set.depart):t)}
 const doneCount=()=>Object.keys(S.done).filter(k=>S.done[k]&&/^\d{4}-/.test(k)).length;
@@ -477,20 +602,25 @@ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target
 let TD={tab:null,view:null,sc:true};
 function rToday(){
   const el=$('#p-today');
-  if(TD.view)return rDay(el,TD.view);
+  if(TD.view==='wrong')return rWrong(el);
+  if(TD.view){if(QZ.on&&QZ.key===TD.view)return rQuiz(el);return rDay(el,TD.view)}
   const left=daysLeft(),tk=todayKey(),ti=dayInfo(tk),dc=doneCount(),first=parseD(S.set.start),dep=parseD(S.set.depart);
   if(!TD.tab)TD.tab=left<0?'trip':'pre';
   const pre=[];for(let d=new Date(first);d<dep;d=addDays(d,1))pre.push(iso(d));
   const trip=[...Array(24)].map((_,i)=>iso(addDays(dep,i))),total=pre.length+24;
   const t0=new Date();t0.setHours(0,0,0,0);
   const lbl=left>0?`출발까지 <span class="big-d">D-${left}</span>`:left===0?'<span class="big-d">오늘 출발! ✈️</span>':`<span class="big-d">여행 중 · D+${-left}</span>`;
-  const card=k=>{const d=dayInfo(k);return `<button class="day ${d.type==='review'?'rv':''} ${S.done[k]?'done':''} ${k===tk?'today':''}" data-a="openday" data-k="${k}"><span class="d">${d.label}</span><span class="t">${d.ic} ${esc(d.title)}</span><span class="s">${d.date.getMonth()+1}/${d.date.getDate()}(${WD[d.date.getDay()]})${d.type==='lesson'?' · 레슨':''}</span></button>`};
+  const card=k=>{const d=dayInfo(k);return `<button class="day ${d.type==='review'?'rv':''} ${d.type==='quiz'?'qz':''} ${S.done[k]?'done':''} ${k===tk?'today':''}" data-a="openday" data-k="${k}"><span class="d">${d.label}</span><span class="t">${d.ic} ${esc(d.title)}</span><span class="s">${d.date.getMonth()+1}/${d.date.getDate()}(${WD[d.date.getDay()]})${d.type==='lesson'?' · 레슨':d.type==='quiz'?' · 퀴즈':''}</span></button>`};
   let list='',mon='';
-  if(TD.tab==='pre')pre.forEach(k=>{const d=parseD(k),m=d.getFullYear()+'년 '+(d.getMonth()+1)+'월';if(m!==mon){mon=m;list+=`<h3 class="mh">${m}</h3>`}list+=card(k)});
+  if(TD.tab==='pre')pre.forEach((k,i)=>{const d=parseD(k);
+    if(i<NPRE){if(i%7===0){const wk=i/7,e=addDays(d,6);list+=`<h3 class="mh">${wk===0?'1구간 · 출발·공항 — ':''}${wk+1}주차 · ${PART1[wk].ic} ${esc(PART1[wk].theme)} <span class="sub">(${d.getMonth()+1}/${d.getDate()}~${e.getMonth()+1}/${e.getDate()})</span></h3>`}}
+    else{const m=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 · 복습';if(m!==mon){mon=m;list+=`<h3 class="mh">${m}</h3>`}}
+    list+=card(k)});
   else trip.forEach(k=>list+=card(k));
-  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 하루 1세트(레슨 ${NLESS}일) 후 출발 전날까지는 매일 복습이에요.</div>`:'';
+  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 1구간(4주)을 진행하고, 그 뒤 출발 전날까지는 복습이에요.</div>`:'';
   el.innerHTML=`<div class="card"><div class="flex"><div class="grow">${lbl}<div class="sub">출발 ${fmtD(dep)} · 하루 단어 3 + 문장 5 + 질문·대화 1세트</div></div>
     <button class="big" data-a="openday" data-k="${tk}">▶ ${t0<first?'첫 학습 보기':'오늘 학습'} (${ti.label})</button></div>${startMsg}
+    ${ti.week!=null?`<div class="hint">📚 <b>${ti.week+1}주차 · ${esc(ti.theme)}</b> — 이번 주 ${weekDone(ti.week)}/7 완료 &nbsp; <button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`:`<div class="hint"><button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`}
     <div class="flex" style="margin-top:12px"><div class="pg grow"><i style="width:${Math.round(dc/total*100)}%"></i></div><span class="sub">${dc} / ${total}일 완료</span></div></div>
   <div class="tabs"><button class="tab ${TD.tab==='pre'?'on':''}" data-a="tab" data-v="pre">출발 전 학습 (${pre.length}일)</button><button class="tab ${TD.tab==='trip'?'on':''}" data-a="tab" data-v="trip">여행 중 D-Day ~ D+23</button></div>
   <div class="dayg">${list}</div>`;
@@ -498,19 +628,94 @@ function rToday(){
   $('#ddChip').textContent=dl(left);
   if(TD.sc){TD.sc=false;const t=el.querySelector('.day.today');if(t)setTimeout(()=>t.scrollIntoView({block:'center'}),30)}
 }
+const weekDone=wk=>{const f=parseD(S.set.start);let n=0;for(let j=0;j<7;j++)if(S.done[iso(addDays(f,wk*7+j))])n++;return n};
 function rDay(el,key){
   const d=dayInfo(key);if(!d){TD.view=null;return rToday()}
-  const qs=qOf(d),tag={lesson:'레슨',review:'복습',trip:'여행 일정'}[d.type];
+  const qs=qOf(d),tag={lesson:'레슨',review:'복습',trip:'여행 일정',quiz:'주간 퀴즈'}[d.type];
   el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="backday">← 목록</button><div class="grow"><b style="font-size:19px">${d.label} · ${d.ic} ${esc(d.title)}</b><div class="sub">${fmtD(d.date)} · ${tag}</div></div>
     <button class="big ${S.done[key]?'g':''}" data-a="finish" data-k="${key}">${S.done[key]?'✔ 완료됨':'학습 완료'}</button></div>
     ${d.tip?`<div class="hint">💡 ${esc(d.tip)}</div>`:''}
-    <div class="flex" style="margin-top:8px"><button class="big g" data-a="dpractice" data-m="listen" data-k="${key}">🎧 듣기·따라하기</button><button class="big g" data-a="dpractice" data-m="dict" data-k="${key}">✍ 받아쓰기</button>${d.dcat?`<button class="big g" data-a="dpractice" data-m="role" data-k="${key}">🎭 대화 연습</button>`:''}<button class="big g" data-a="dqa" data-k="${key}">❓ 질문 답하기</button></div></div>
-  <div class="card"><h2>📝 오늘의 단어</h2>${d.words.map(w=>row(w[0],w[1])).join('')}</div>
-  <div class="card"><h2>💬 오늘의 문장</h2>${d.ph.map(w=>row(w[0],w[1])).join('')}</div>
-  ${d.dcat?`<div class="card"><h2>🎭 오늘의 대화 · ${esc(d.dcat.dlg.t)}</h2>${dlgHtml(d.dcat.dlg)}<div class="flex"><button class="big g" data-a="playdlg" data-c="${d.dcat.id}">▶ 대화 전체 듣기</button></div></div>`:''}
-  <div class="card"><h2>❓ 오늘의 질문</h2>${qs.map(q=>`<div class="row"><div class="tx"><div class="en">${esc(q[0])}</div><div class="ko">${esc(q[1])}</div></div><div class="rb"><button class="sm" data-a="say" data-t="${esc(q[0])}">🔊</button></div></div>`).join('')}</div>`;
+    <div class="flex" style="margin-top:8px"><button class="big g" data-a="dpractice" data-m="listen" data-k="${key}">🎧 듣기·따라하기</button><button class="big g" data-a="dpractice" data-m="dict" data-k="${key}">✍ 받아쓰기</button>${d.type==='quiz'?`<button class="big" data-a="qzstart" data-k="${key}">📝 퀴즈 시작 (12문제)</button>`:''}${d.dlg?`<button class="big g" data-a="dpractice" data-m="role" data-k="${key}">🎭 대화 연습</button>`:''}<button class="big g" data-a="dqa" data-k="${key}">❓ 질문 답하기</button></div></div>
+  ${d.type==='quiz'&&S.quiz[key]?`<div class="card"><h2>🏅 지난 결과</h2><div class="sub">${S.quiz[key].score} / ${S.quiz[key].total}점 · ${esc(S.quiz[key].date)}</div></div>`:''}
+  ${d.words.length?`<div class="card"><h2>📝 오늘의 단어</h2>${d.words.map(w=>row(w[0],w[1])).join('')}</div>`:''}
+  <div class="card"><h2>${d.type==='quiz'?'💬 이번 주 핵심 표현 30':'💬 오늘의 문장'}</h2>${d.ph.map(w=>row(w[0],w[1])).join('')}</div>
+  ${d.dlg?`<div class="card"><h2>🎭 오늘의 대화 · ${esc(d.dlg.t)}</h2>${dlgHtml(d.dlg)}<div class="flex"><button class="big g" data-a="playdlg" data-c="day:${key}">▶ 대화 전체 듣기</button></div></div>`:''}
+  <div class="card"><h2>${d.type==='quiz'?'❓ 이번 주 질문 12':'❓ 오늘의 질문'}</h2>${qs.map(q=>`<div class="row"><div class="tx"><div class="en">${esc(q[0])}</div><div class="ko">${esc(q[1])}</div></div><div class="rb"><button class="sm" data-a="say" data-t="${esc(q[0])}">🔊</button></div></div>`).join('')}</div>`;
 }
 const dlgHtml=d=>d.lines.map(l=>`<div class="bubble ${l[0]==='Me'?'me':''}" data-a="reveal"><div class="who">${l[0]==='Me'?'나':'직원/상대'}</div><div class="en">${esc(l[1])} <button class="sm" style="min-width:32px;height:30px;font-size:14px" data-a="say" data-t="${esc(l[1])}">🔊</button></div><div class="ko">${esc(l[2])}</div></div>`).join('');
+
+/* ======================= 일요일 주간 퀴즈 + 오답노트 ======================= */
+let QZ={on:false};
+const sRng=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const sShuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function quizList(wk){
+  const W=PART1[wk],r=sRng(wk*7919+13),PH=[];W.days.forEach(l=>l.ph.forEach(x=>PH.push(x)));
+  const out=[],pickKo=o=>{const p=PH[o],others=sShuf(PH.filter((_,i)=>i!==o).map(x=>x[1]),r).slice(0,3);return{p,opts:sShuf([p[1]].concat(others),r)}};
+  [1,8,15,22].forEach(o=>{const{p,opts}=pickKo(o);out.push({t:'listen',en:p[0],ko:p[1],ans:p[1],opts})});
+  [4,11,18,25].forEach(o=>{
+    const p=PH[o],ws=p[0].split(/\s+/),clean=w=>w.replace(/[^A-Za-z'’-]/g,'');
+    let bi=-1,bl=0;ws.forEach((w,i)=>{const c=clean(w);if(c.length>=4&&c.length>bl){bl=c.length;bi=i}});if(bi<0)bi=0;
+    const ans=clean(ws[bi]),pool=[];PH.forEach((x,i)=>{if(i!==o)x[0].split(/\s+/).forEach(w=>{const c=clean(w);if(c.length>=4&&c.toLowerCase()!==ans.toLowerCase()&&!pool.includes(c))pool.push(c)})});
+    const opts=sShuf([ans].concat(sShuf(pool,r).slice(0,3)),r);
+    const masked=ws.map((w,i)=>i===bi?w.replace(clean(w),'＿＿＿＿'):w).join(' ');
+    out.push({t:'fill',en:p[0],ko:p[1],masked,ans,opts});
+  });
+  [6,20].forEach(o=>{const p=PH[o];out.push({t:'speak',en:p[0],ko:p[1],ans:p[0]})});
+  [wk%6,(wk+3)%6].forEach((di,n)=>{const q=W.days[di].qs[n];out.push({t:'sit',en:q[0],ko:q[1],models:q[2],ans:q[2][0],hint:q[3]})});
+  return out;
+}
+function qzStart(key){const d=dayInfo(key);QZ={on:true,key,wk:d.week,list:quizList(d.week),i:0,ok:0,wrong:[],ans:null,fin:false};rToday()}
+function qzWrongItem(q){return q.t==='sit'?[q.ans,'질문: '+q.ko]:[q.en,q.ko]}
+function qzFinish(){
+  const total=QZ.list.length;
+  QZ.wrong.forEach(w=>{if(!S.wrong.some(x=>x[0]===w[0]))S.wrong.push(w)});
+  S.quiz[QZ.key]={score:QZ.ok,total,date:iso(new Date())};S.done[QZ.key]=true;save();QZ.fin=true;
+}
+function rQuiz(el){
+  const total=QZ.list.length;
+  if(QZ.fin){
+    const pct=Math.round(QZ.ok/total*100);
+    el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="qzexit">← 목록</button><b style="font-size:19px">📝 ${QZ.wk+1}주차 퀴즈 결과</b></div>
+    <div style="text-align:center;margin:14px 0"><div class="big-d">${QZ.ok} / ${total}</div><div class="sub">${pct>=80?'훌륭해요! 👏 이 주의 표현이 몸에 붙었어요.':pct>=50?'좋아요. 틀린 문장은 오답노트에서 한 번 더 들어 보세요.':'괜찮아요. 오답노트로 다시 들어 보고 한 번 더 풀어 보세요.'}</div></div>
+    ${QZ.wrong.length?`<h2>📓 이번에 틀린 문장 (${QZ.wrong.length}) — 오답노트에 저장됨</h2>${QZ.wrong.map(w=>row(w[0],w[1])).join('')}`:'<div class="res">전부 맞혔어요! 오답노트에 추가된 문장이 없습니다. 🎉</div>'}
+    <div class="flex" style="margin-top:12px"><button class="big" data-a="qzretry">🔁 다시 풀기</button><button class="big g" data-a="wrongnote">📓 오답노트</button><button class="big g" data-a="qzexit">목록으로</button></div></div>`;
+    return;
+  }
+  const q=QZ.list[QZ.i],ans=QZ.ans,tag={listen:'🎧 듣고 고르기',fill:'✏ 빈칸 채우기',speak:'🗣 한→영 말하기',sit:'💬 상황 답변'}[q.t];
+  let body='';
+  const optHtml=()=>q.opts.map((o,i)=>`<button class="qzo ${ans!==null?(o===q.ans?'qok':i===ans?'qbad':''):''}" data-a="qzopt" data-i="${i}" ${ans!==null?'disabled':''}>${esc(o)}</button>`).join('');
+  const fb=ok=>`<div class="res"><div>${ok?'✅ 정답!':'❌ 아쉬워요. 정답을 확인하세요.'}</div><div class="big-en" style="margin-top:6px">${esc(q.en)}</div><div class="sub">${esc(q.ko)}</div><div class="flex" style="margin-top:8px"><button class="big g" data-a="say" data-t="${esc(q.en)}">🔊 정답 듣기</button></div></div>`;
+  if(q.t==='listen'){
+    body=`<div class="sub">잘 듣고 알맞은 한국어 뜻을 고르세요.</div><div class="flex" style="margin:10px 0"><button class="big" data-a="say" data-t="${esc(q.en)}">🔊 다시 듣기</button><button class="big g" data-a="slow" data-t="${esc(q.en)}">🐢 천천히</button></div><div class="qzg">${optHtml()}</div>${ans!==null?fb(q.opts[ans]===q.ans):''}`;
+  }else if(q.t==='fill'){
+    body=`<div class="sub">빈칸에 들어갈 알맞은 단어를 고르세요.</div><div class="big-en" style="margin:8px 0">${esc(q.masked)}</div><div class="sub">${esc(q.ko)}</div><div class="flex" style="margin:8px 0"><button class="big g" data-a="say" data-t="${esc(q.en)}">🔊 문장 듣기</button></div><div class="qzg">${optHtml()}</div>${ans!==null?fb(q.opts[ans]===q.ans):''}`;
+  }else{
+    const prompt=q.t==='speak'?`<div class="sub">한국어를 영어로 말하거나 입력해 보세요.</div><div class="big-en" style="margin:8px 0;font-size:21px">${esc(q.ko)}</div>`:`<div class="sub">상대방이 이렇게 물어봅니다. 영어로 답해 보세요.</div><div class="big-en" style="margin:8px 0">${esc(q.en)}</div><div class="sub">${esc(q.ko)}</div><div class="flex" style="margin:8px 0"><button class="big g" data-a="say" data-t="${esc(q.en)}">🔊 질문 듣기</button></div>`;
+    let res='';
+    if(ans!==null){
+      if(q.t==='speak'){res=`<div class="res"><div>${scoreBadge(ans.score)} ${ans.ok?'✅ 통과!':'❌ 아쉬워요.'}</div><div style="margin-top:8px;font-size:18px">${ans.html}</div><div class="sub" style="margin-top:6px">정답: ${esc(q.en)}</div><div class="flex" style="margin-top:8px"><button class="big g" data-a="say" data-t="${esc(q.en)}">🔊 정답 듣기</button></div></div>`}
+      else{res=`<div class="res"><div>${scoreBadge(ans.score)} ${ans.ok?'✅ 통하는 답변이에요!':'❌ 모범 답안과 비교해 보세요.'}</div><div class="sub" style="margin-top:8px">모범 답안</div>${q.models.map(m=>row(m,'')).join('')}</div>`}
+    }
+    body=`${prompt}<textarea id="qzIn" placeholder="영어로 말하거나 입력" style="min-height:56px" ${ans!==null?'disabled':''}>${ans!==null?esc(ans.text):''}</textarea>${ans===null?`<div class="flex" style="margin-top:8px">${micBtn('qzMic','big')}<button class="big g" data-a="qzcheck">✔ 확인</button></div>`:''}${res}`;
+  }
+  el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="qzexit">← 그만두기</button><div class="grow"><b style="font-size:18px">📝 ${QZ.wk+1}주차 퀴즈 · ${QZ.i+1} / ${total}</b><div class="sub">${tag}</div></div></div>
+  <div class="pg" style="margin:10px 0"><i style="width:${Math.round(QZ.i/total*100)}%"></i></div>${body}
+  ${ans!==null?`<div class="flex" style="margin-top:12px"><button class="big" data-a="qznext">${QZ.i+1>=total?'🏁 결과 보기':'다음 ▶'}</button></div>`:''}</div>`;
+  const mb=$('#qzMic');if(mb){mb.textContent='🎤 말하기';mb.onclick=async()=>{const r=await mic(mb,'en-US',t=>$('#qzIn').value=t);if(r){$('#qzIn').value=r.text;qzCheck()}}}
+  if(q.t==='listen'&&ans===null)setTimeout(()=>{try{say(q.en)}catch(e){}},200);
+}
+function qzCheck(){
+  const q=QZ.list[QZ.i],a=$('#qzIn').value.trim();if(!a)return toast('먼저 말하거나 입력해 주세요.');
+  let ok,score,html='';
+  if(q.t==='speak'){const d=diff(q.en,a);score=d.score;html=d.html;ok=score>=60}else{score=grade(a,q.models);ok=score>=30}
+  QZ.ans={text:a,score,ok,html};if(ok)QZ.ok++;else QZ.wrong.push(qzWrongItem(q));rToday();
+}
+function rWrong(el){
+  const w=S.wrong;
+  el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="backday">← 목록</button><div class="grow"><b style="font-size:19px">📓 오답노트</b><div class="sub">퀴즈에서 틀린 문장 ${w.length}개 · 다시 듣고 따라 해 보세요</div></div></div>
+  ${w.length?`<div class="flex" style="margin-top:8px"><button class="big g" data-a="wrongpractice" data-m="listen">🎧 듣기·따라하기</button><button class="big g" data-a="wrongpractice" data-m="dict">✍ 받아쓰기</button><button class="big g" data-a="wrongclear">🗑 모두 지우기</button></div>`:'<div class="hint">아직 틀린 문장이 없어요. 일요일 퀴즈를 풀면 여기에 쌓입니다.</div>'}</div>
+  ${w.length?`<div class="card">${w.map(x=>row(x[0],x[1],'').replace('</div></div></div>',`</div><button class="sm" data-a="wrongdel" data-t="${esc(x[0])}" title="삭제">✕</button></div></div>`)).join('')}</div>`:''}`;
+}
 
 /* ======================= ② 상황별 카테고리 ======================= */
 let CT={cat:null,tab:'ph'};
@@ -539,7 +744,7 @@ function rCats(){
 /* ======================= ③ 질문·답변 ======================= */
 let QA={cat:'all',i:0,list:[]};
 function qaList(){
-  if(String(QA.cat).startsWith('day:')){const d=dayInfo(QA.cat.slice(4));return d?d.qrefs.map(r=>({id:r.c.id+'-'+r.i,c:r.c,q:r.c.qs[r.i]})):[]}
+  if(String(QA.cat).startsWith('day:')){const d=dayInfo(QA.cat.slice(4));return d?d.qitems.slice():[]}
   const out=[];(QA.cat==='all'?CATS:CATS.filter(c=>c.id===QA.cat)).forEach(c=>c.qs.forEach((q,i)=>out.push({id:c.id+'-'+i,c,q})));
   return out;
 }
@@ -572,6 +777,7 @@ let L={mode:'listen',src:null,i:0,ri:0,rpc:'airport',dictShow:false};
 function poolFor(src){
   if(!src)src='day:'+todayKey();
   if(src==='tmp')return L.tmp||[];
+  if(src==='wrong')return S.wrong.slice();
   if(src.startsWith('day:')){const d=dayInfo(src.slice(4));return d?d.words.concat(d.ph):[]}
   if(src.startsWith('cat:')){const c=catById(src.slice(4));return c?catPool(c):[]}
   if(src==='fav'){const all=[];cats().forEach(c=>catPool(c).forEach(p=>all.push(p)));return all.filter(p=>S.fav[p[0]])}
@@ -580,7 +786,7 @@ function poolFor(src){
 function rListen(){
   const el=$('#p-listen');if(!L.src)L.src='day:'+todayKey();
   const pool=poolFor(L.src);if(L.i>=pool.length)L.i=0;
-  const srcOpts=[['day:'+todayKey(),'오늘 학습 ('+dayInfo(todayKey()).label+')'],['all','전체 문장'],['fav','★ 즐겨찾기']].concat(cats().map(c=>['cat:'+c.id,c.ic+' '+c.name]));
+  const srcOpts=[['day:'+todayKey(),'오늘 학습 ('+dayInfo(todayKey()).label+')'],['all','전체 문장'],['fav','★ 즐겨찾기'],['wrong','📓 오답노트 ('+S.wrong.length+')']].concat(cats().map(c=>['cat:'+c.id,c.ic+' '+c.name]));
   if(L.src==='tmp')srcOpts.unshift(['tmp','🔀 섞은 순서']);
   if(L.src.startsWith('day:')&&!srcOpts.some(o=>o[0]===L.src))srcOpts.unshift([L.src,(dayInfo(L.src.slice(4))||{label:'선택한 날'}).label+' 학습']);
   el.innerHTML=`<div class="card"><h2>${hdIc('ic-ear')}원어민 듣기·말하기</h2>
@@ -622,15 +828,17 @@ function lbDict(pool){
   $('#dtMic').textContent='🎤 말해서 입력';
   $('#dtMic').onclick=async()=>{const r=await mic($('#dtMic'),'en-US',t=>$('#dtIn').value=t);if(r)$('#dtIn').value=r.text};
 }
+const getDlg=id=>{if(String(id).startsWith('day:')){const d=dayInfo(id.slice(4));return d&&d.dlg}const c=catById(id);return c&&c.dlg};
 function lbRole(){
-  const cl=CATS.filter(c=>c.dlg);
+  const cl=CATS.filter(c=>c.dlg).map(c=>({id:c.id,ic:c.ic,name:c.name,dlg:c.dlg}));
+  [todayKey(),L.rpc&&String(L.rpc).startsWith('day:')?L.rpc.slice(4):null].forEach(k=>{if(!k)return;const d=dayInfo(k);if(d&&d.dlg&&!cl.some(c=>c.id==='day:'+k))cl.unshift({id:'day:'+k,ic:d.ic,name:d.label+' 학습',dlg:d.dlg})});
   if(!cl.some(c=>c.id===L.rpc))L.rpc=cl[0].id;
   $('#lBody').innerHTML=`<div class="flex"><div class="grow"><label class="l">대화 선택</label><select id="rpSel">${cl.map(c=>`<option value="${c.id}" ${c.id===L.rpc?'selected':''}>${c.ic} ${esc(c.name)} · ${esc(c.dlg.t)}</option>`).join('')}</select></div><button class="big" data-a="rpstart">▶ 시작</button></div>
   <div class="hint">상대방(직원) 말은 원어민 음성으로 나오고, <b>내 차례</b>에는 영어로 말하거나 입력해 보세요. 한글 뜻을 보고 답합니다.</div><div id="rpLog"></div><div id="rpMine"></div>`;
   $('#rpSel').onchange=e=>{L.rpc=e.target.value;runTok++;stopSay();lbRole()};
 }
 async function rpStep(tok){
-  const d=catById(L.rpc).dlg;
+  const d=getDlg(L.rpc);
   while(L.ri<d.lines.length&&tok===runTok){
     const[w,en,ko]=d.lines[L.ri];
     if(w==='S'){bubble('S',en,ko);await say(en);if(tok!==runTok)return;await sleep(250);L.ri++}
@@ -650,7 +858,7 @@ function rpMine(en,ko,tok){
   $('#rpMic').onclick=async()=>{const r=await mic($('#rpMic'),'en-US',t=>$('#rpIn').value=t);if(r){$('#rpIn').value=r.text;rpCheck()}};
 }
 function rpCheck(){
-  const tok=runTok,line=catById(L.rpc).dlg.lines[L.ri],a=$('#rpIn').value.trim();if(!a)return toast('말하거나 입력해 주세요.');
+  const tok=runTok,line=getDlg(L.rpc).lines[L.ri],a=$('#rpIn').value.trim();if(!a)return toast('말하거나 입력해 주세요.');
   const d=diff(line[1],a);
   $('#rpRes').innerHTML=`<div style="margin-top:8px">${scoreBadge(d.score)} <span style="font-size:17px">${d.html}</span></div><div class="flex" style="margin-top:8px"><button class="big" id="rpNext">다음 ▶</button><button class="big g" data-a="say" data-t="${esc(line[1])}">🔊 정답 듣기</button></div>`;
   $('#rpNext').onclick=()=>{bubble('Me',line[1],line[2],`<div class="sub">내 답: ${esc(a)} ${d.score}점</div>`);$('#rpMine').innerHTML='';L.ri++;rpStep(tok)};
@@ -679,6 +887,9 @@ function searchAll(q){
     c.words.forEach(p=>add(p,'단어'));c.ph.forEach(p=>add(p,'문장'));cph(c).forEach(p=>add(p,'내 문장'));
     if(c.dlg)c.dlg.lines.forEach(l=>add([l[1],l[2]],'대화'));
   });
+  PART1.forEach((W,wi)=>W.days.forEach(l=>{const c={id:'p1',ic:W.ic,name:'1구간 '+l.t};
+    const add=(p,kind)=>{const h=(p[0]+' '+p[1]+' '+l.t+' '+W.theme).toLowerCase();const s=tk.reduce((a,t)=>a+hit(h,t),0);if(s>.5)items.push({p,c,kind,s:s-.2})};
+    l.w.forEach(p=>add(p,'단어'));l.ph.forEach(p=>add(p,'문장'));l.dlg.lines.forEach(x=>add([x[1],x[2]],'대화'))}));
   const seen=new Set(),uniq=items.sort((a,b)=>b.s-a.s).filter(x=>!seen.has(x.p[0])&&seen.add(x.p[0]));
   return{cats:cs,items:uniq.slice(0,30),tk};
 }
@@ -791,9 +1002,19 @@ const A={
   openday:b=>{TD.view=b.dataset.k;rToday();window.scrollTo(0,0)},
   backday:()=>{TD.view=null;TD.sc=true;rToday()},
   finish:b=>{const k=b.dataset.k;S.done[k]=!S.done[k];save();rToday();toast(S.done[k]?'👏 '+dayInfo(k).label+' 학습 완료!':'완료 표시를 해제했어요.')},
-  dpractice:b=>{const k=b.dataset.k;L.src='day:'+k;L.i=0;L.mode=b.dataset.m==='listen'?'shadow':b.dataset.m==='dict'?'dict':'role';const c=dayInfo(k).dcat;if(c)L.rpc=c.id;go('listen')},
+  dpractice:b=>{const k=b.dataset.k;L.src='day:'+k;L.i=0;L.mode=b.dataset.m==='listen'?'shadow':b.dataset.m==='dict'?'dict':'role';if(dayInfo(k).dlg)L.rpc='day:'+k;go('listen')},
   dqa:b=>{QA.cat='day:'+b.dataset.k;QA.list=[];QA.i=0;go('qa')},
-  playdlg:async b=>{const tok=++runTok,c=catById(b.dataset.c);for(const l of c.dlg.lines){if(tok!==runTok)return;await say(l[1]);await sleep(300)}},
+  qzstart:b=>qzStart(b.dataset.k),
+  qzopt:b=>{if(QZ.ans!==null)return;const q=QZ.list[QZ.i],i=+b.dataset.i;QZ.ans=i;if(q.opts[i]===q.ans)QZ.ok++;else QZ.wrong.push(qzWrongItem(q));rToday()},
+  qzcheck:qzCheck,
+  qznext:()=>{QZ.i++;QZ.ans=null;if(QZ.i>=QZ.list.length)qzFinish();rToday();window.scrollTo(0,0)},
+  qzretry:()=>qzStart(QZ.key),
+  qzexit:()=>{QZ.on=false;runTok++;stopSay();TD.view=null;TD.sc=true;rToday()},
+  wrongnote:()=>{QZ.on=false;TD.view='wrong';rToday();window.scrollTo(0,0)},
+  wrongdel:b=>{S.wrong=S.wrong.filter(x=>x[0]!==b.dataset.t);save();rToday()},
+  wrongclear:()=>{if(confirm('오답노트를 모두 지울까요?')){S.wrong=[];save();rToday()}},
+  wrongpractice:b=>{L.src='wrong';L.i=0;L.mode=b.dataset.m==='listen'?'shadow':'dict';go('listen')},
+  playdlg:async b=>{const tok=++runTok,dg=getDlg(b.dataset.c);if(!dg)return;for(const l of dg.lines){if(tok!==runTok)return;await say(l[1]);await sleep(300)}},
   /* 상황별 */
   opencat:b=>{CT.cat=b.dataset.c;CT.tab='ph';go('cats')},
   backcat:()=>{CT.cat=null;rCats()},
