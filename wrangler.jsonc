@@ -1,0 +1,6 @@
+{
+  // english-trip 폴더만 정적 사이트로 배포 (Cloudflare 프로젝트 이름과 같아야 합니다)
+  "name": "english-trip",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./english-trip" }
+}

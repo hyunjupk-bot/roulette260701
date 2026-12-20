@@ -21,5 +21,5 @@
 - 2~5구간은 같은 형식으로 `PART1` 옆에 추가 예정.
 
 ## Cloudflare Pages 배포
-- 빌드 명령: 없음 / 빌드 출력 디렉터리: `english-trip` (저장소 루트가 아니라 이 폴더)
+- Cloudflare(Workers 방식): 저장소 루트의 `wrangler.jsonc`가 `english-trip` 폴더를 배포합니다. 프로젝트 이름은 `english-trip`, 빌드 명령 없음, 배포 명령 `npx wrangler deploy`.
 - 헤더(마이크 허용·CSP)는 `_headers` 파일이 적용합니다. (Netlify는 `netlify.toml`)
