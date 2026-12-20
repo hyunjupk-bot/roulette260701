@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>트래블 영어 회화</title>
+<meta name="theme-color" content="#14161c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#14161c;--panel:#1d2029;--panel2:#252936;--line:#2f3445;--tx:#eceef5;--mut:#9aa1b5;--ac:#ff7a1a;--ac2:#ffb347;--ok:#3ddc97;--red:#ff4d5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#2a1608,#14161c 65%);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:19px;margin:0;letter-spacing:-.4px}
+header .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#12141a;border-radius:99px;padding:5px 12px;font-size:14px;color:var(--tx)}
+.chip.dd{border-color:var(--ac);color:var(--ac2);font-weight:800}
+.hb{border:1px solid var(--line);background:#12141a;border-radius:10px;padding:6px 11px;font-size:14px}
+.hb:hover{border-color:var(--ac)}
+/* ===== 3D 버튼 덱 (드럼 반주기와 같은 모양) ===== */
+.deck{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:980px;margin:0 auto;padding:22px 14px 6px}
+.dk{position:relative;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:11px;color:var(--mut)}
+.dk .cap{width:100%;max-width:112px;height:92px;border-radius:24px;display:grid;place-items:center;
+  background:linear-gradient(165deg,#4a5169 0%,#272b3a 52%,#181b25 100%);
+  box-shadow:0 8px 0 #090a0e,0 16px 26px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -8px 12px rgba(0,0,0,.5);
+  transition:transform .09s,box-shadow .09s,filter .15s}
+.dk:hover .cap{filter:brightness(1.15)}
+.dk:active .cap,.dk.on .cap{transform:translateY(6px)}
+.dk:active .cap{box-shadow:0 2px 0 #090a0e,0 5px 12px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.2),inset 0 -8px 12px rgba(0,0,0,.5)}
+.dk.on .cap{background:linear-gradient(165deg,#7a4318 0%,#43230b 55%,#281507 100%);
+  box-shadow:0 2px 0 #090a0e,0 6px 14px rgba(0,0,0,.5),0 0 26px rgba(255,122,26,.55),inset 0 0 0 2px var(--ac),inset 0 2px 0 rgba(255,220,170,.35),inset 0 -8px 12px rgba(0,0,0,.45)}
+.dk b{font-size:14px;font-weight:700;letter-spacing:-.3px;margin-top:2px;text-align:center}
+.dk.on b{color:var(--ac2)}
+.ic{width:62px;height:62px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.6))}
+.emo{font-size:44px;line-height:1;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6))}
+.bdg{position:absolute;top:-8px;right:6px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:var(--ac);color:#1a1000;font:800 12px/26px system-ui;text-align:center;box-shadow:0 3px 8px #000a;z-index:2}
+.bdg:empty{display:none}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 10px;padding:14px 0 18px}
+.catgrid .dk .cap{height:78px;max-width:104px}
+.catgrid .emo{font-size:38px}
+/* ===== 패널 공통 ===== */
+main{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+.panel.hidden{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}
+.card h2 .ic{width:32px;height:32px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.sub{color:var(--mut);font-size:13.5px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .tx{flex:1;min-width:0}
+.row .en{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.row .ko{color:var(--mut);font-size:14px}
+.row.on{background:rgba(255,122,26,.12);border-radius:10px}
+.rb{display:flex;gap:6px;flex:none}
+.sm{min-width:40px;height:40px;border-radius:12px;border:1px solid #3a4054;background:linear-gradient(#2c3142,#1b1e28);box-shadow:0 3px 0 #090a0e,inset 0 1px 0 rgba(255,255,255,.12);font-size:17px;padding:0 8px;color:var(--tx)}
+.sm:active{transform:translateY(2px);box-shadow:0 1px 0 #090a0e}
+.sm.fav{color:var(--ac2);border-color:var(--ac)}
+.sm.rec,.big.rec{background:linear-gradient(#ff6a78,#c01f33);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.55}}
+.big{border:0;border-radius:14px;padding:11px 18px;font-weight:700;background:linear-gradient(#ffa24a,#ff6a0a);color:#1a1000;box-shadow:0 4px 0 #8a3a05,0 8px 14px rgba(0,0,0,.4)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3a05}
+.big.g{background:linear-gradient(#3a4054,#252936);color:var(--tx);box-shadow:0 4px 0 #090a0e,0 8px 14px rgba(0,0,0,.4)}
+.big[disabled]{opacity:.45}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tab{border:1px solid var(--line);background:#12141a;border-radius:99px;padding:6px 14px;font-size:14px;color:var(--mut)}
+.tab.on{background:var(--ac);color:#1a1000;border-color:var(--ac);font-weight:700}
+input[type=text],input[type=password],input[type=date],textarea,select{width:100%;background:#12141a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--ac)}
+textarea{resize:vertical;min-height:70px}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.flex>.grow{flex:1;min-width:140px}
+label.l{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px}
+.bubble{max-width:88%;padding:10px 14px;border-radius:16px;margin:8px 0;background:var(--panel2);border:1px solid var(--line)}
+.bubble.me{margin-left:auto;background:#3a2410;border-color:#6b3d14}
+.bubble .who{font-size:12px;color:var(--mut);margin-bottom:2px}
+.bubble .en{font-weight:600}
+.bubble .ko{color:var(--mut);font-size:13.5px}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--red);text-decoration:underline wavy;font-weight:600}
+.score{display:inline-block;min-width:54px;text-align:center;border-radius:99px;padding:3px 12px;font-weight:800;background:var(--ok);color:#042b1a}
+.score.mid{background:var(--ac2);color:#2b1a00}.score.low{background:var(--red);color:#fff}
+.dayg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.day{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:linear-gradient(165deg,#2b3042,#1a1d27);border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #090a0e;position:relative}
+.day:active{transform:translateY(3px);box-shadow:0 1px 0 #090a0e}
+.day .d{font-size:21px;font-weight:800;color:var(--ac2);letter-spacing:-.5px}
+.day .t{font-size:14px;font-weight:600}
+.day .s{font-size:12px;color:var(--mut)}
+.day.done{border-color:#1d6b4a;background:linear-gradient(165deg,#173528,#12201a)}
+.day.done::after{content:"✔";position:absolute;right:10px;top:8px;color:var(--ok);font-weight:800}
+.day.today{border-color:var(--ac);box-shadow:0 4px 0 #090a0e,0 0 18px rgba(255,122,26,.5)}
+.pg{height:10px;background:#0c0d12;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.pg i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac));width:0}
+.big-d{font-size:38px;font-weight:900;color:var(--ac2);letter-spacing:-1px;line-height:1.1}
+.hint{background:#12141a;border:1px dashed #3a4054;border-radius:12px;padding:8px 12px;color:var(--mut);font-size:13.5px;margin:8px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.cbtn{border:1px solid var(--line);background:#12141a;border-radius:99px;padding:5px 12px;font-size:13.5px;color:var(--tx)}
+.cbtn:hover,.cbtn.on{border-color:var(--ac);color:var(--ac2)}
+.big-en{font-size:23px;font-weight:700;letter-spacing:-.3px;margin:6px 0}
+.res{background:#12141a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.tag{font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mut);margin-left:6px;vertical-align:2px}
+body.hideko .row .ko,body.hideko .bubble .ko{filter:blur(7px);cursor:pointer}
+body.hideko .row.show .ko,body.hideko .bubble.show .ko{filter:none}
+dialog{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(520px,94vw);max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#000d;color:#fff;border:1px solid #444;border-radius:12px;padding:10px 16px;z-index:99;max-width:92vw;font-size:14px;display:none;text-align:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.seg button{flex:1;border:0;background:#12141a;padding:10px 4px;font-size:14px;color:var(--mut);border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button{white-space:nowrap}
+.seg button.on{background:linear-gradient(#ffa24a,#ff6a0a);color:#1a1000;font-weight:800}
+a{color:var(--ac2)}
+@media(max-width:700px){
+  body{padding-bottom:104px}
+  .deck{position:fixed;left:0;right:0;bottom:0;z-index:50;gap:4px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#171a22ee,#0d0e13);border-top:1px solid var(--line);max-width:none}
+  .dk{gap:5px}.dk .cap{height:54px;border-radius:16px;box-shadow:0 5px 0 #090a0e,0 9px 14px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -5px 8px rgba(0,0,0,.5)}
+  .dk:active .cap,.dk.on .cap{transform:translateY(3px)}
+  .ic{width:36px;height:36px}.dk b{font-size:11px;margin-top:0}.bdg{top:-8px;right:0;min-width:20px;height:20px;font-size:10.5px;line-height:20px}
+  .dk.on .cap{box-shadow:0 2px 0 #090a0e,0 0 18px rgba(255,122,26,.55),inset 0 0 0 2px var(--ac),inset 0 2px 0 rgba(255,220,170,.35)}
+  .big-d{font-size:30px}
+  .seg button{font-size:12.5px;padding:10px 0}
+  .big{padding:10px 13px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <linearGradient id="gOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff6a0a"/></linearGradient>
+ <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fb"/><stop offset=".5" stop-color="#aab1c4"/><stop offset="1" stop-color="#6d7488"/></linearGradient>
+ <linearGradient id="gPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b536b"/><stop offset="1" stop-color="#1a1d27"/></linearGradient>
+ <radialGradient id="gGlass" cx=".35" cy=".3"><stop offset="0" stop-color="#e3f0ff" stop-opacity=".7"/><stop offset="1" stop-color="#6b93c8" stop-opacity=".3"/></radialGradient>
+ <radialGradient id="gDisc" cx=".35" cy=".3"><stop offset="0" stop-color="#7a829b"/><stop offset="1" stop-color="#1b1e28"/></radialGradient>
+</defs>
+<symbol id="ic-today" viewBox="0 0 64 64">
+ <rect x="6" y="10" width="52" height="48" rx="9" fill="url(#gPanel)" stroke="#6a7292" stroke-width="1.2"/>
+ <rect x="6" y="10" width="52" height="17" rx="9" fill="url(#gOr)"/><rect x="6" y="19" width="52" height="8" fill="url(#gOr)"/>
+ <rect x="17" y="3" width="6" height="13" rx="3" fill="url(#gMetal)"/><rect x="41" y="3" width="6" height="13" rx="3" fill="url(#gMetal)"/>
+ <path d="M12 20h18" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
+ <text x="32" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="17" fill="#fff">D-day</text>
+</symbol>
+<symbol id="ic-cat" viewBox="0 0 64 64">
+ <path d="M22 18v-6a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6" fill="none" stroke="url(#gMetal)" stroke-width="4.5" stroke-linecap="round"/>
+ <rect x="5" y="17" width="54" height="40" rx="9" fill="url(#gOr)"/>
+ <path d="M5 33h54" stroke="#8a3a05" stroke-opacity=".55" stroke-width="2"/>
+ <rect x="26" y="29" width="12" height="9" rx="2.5" fill="url(#gMetal)" stroke="#555c72" stroke-width=".7"/>
+ <rect x="15" y="17" width="5" height="40" fill="#8a3a05" fill-opacity=".35"/><rect x="44" y="17" width="5" height="40" fill="#8a3a05" fill-opacity=".35"/>
+ <path d="M10 22A6 6 0 0 1 16 20" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="ic-qa" viewBox="0 0 64 64">
+ <path d="M9 8h34a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H27l-10 9v-9h-8a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="url(#gPanel)" stroke="#6a7292" stroke-width="1.3"/>
+ <text x="26" y="31" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="22" fill="url(#gMetal)">?</text>
+ <path d="M34 38h14a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-3v6l-8-6H34a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z" fill="url(#gOr)" transform="translate(4 -6)"/>
+ <path d="M42 41h8M42 46h12" stroke="#7a2a00" stroke-width="2.4" stroke-linecap="round" transform="translate(4 -3)"/>
+</symbol>
+<symbol id="ic-ear" viewBox="0 0 64 64">
+ <path d="M10 38V30a22 22 0 0 1 44 0v8" fill="none" stroke="url(#gMetal)" stroke-width="5" stroke-linecap="round"/>
+ <rect x="5" y="34" width="15" height="24" rx="7" fill="url(#gOr)"/><rect x="44" y="34" width="15" height="24" rx="7" fill="url(#gOr)"/>
+ <rect x="8.5" y="39" width="4" height="12" rx="2" fill="#fff" fill-opacity=".45"/><rect x="47.5" y="39" width="4" height="12" rx="2" fill="#fff" fill-opacity=".45"/>
+ <path d="M27 36a8 8 0 0 1 0 12M32 32a14 14 0 0 1 0 20" fill="none" stroke="#e3f0ff" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="ic-search" viewBox="0 0 64 64">
+ <path d="M42 42L58 58" stroke="url(#gMetal)" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="27" cy="27" r="20" fill="url(#gGlass)" stroke="url(#gMetal)" stroke-width="5.5"/>
+ <path d="M14 22A14 14 0 0 1 24 13" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+ <text x="27" y="34" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="18" fill="#ff7a1a">Aa</text>
+</symbol>
+<symbol id="ic-trans" viewBox="0 0 64 64">
+ <rect x="4" y="6" width="36" height="36" rx="9" fill="url(#gOr)"/>
+ <text x="22" y="33" text-anchor="middle" font-family="system-ui,'Apple SD Gothic Neo',sans-serif" font-weight="900" font-size="22" fill="#fff">가</text>
+ <rect x="24" y="22" width="36" height="36" rx="9" fill="url(#gPanel)" stroke="url(#gMetal)" stroke-width="2.2"/>
+ <text x="42" y="49" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="23" fill="url(#gMetal)">A</text>
+ <path d="M44 12h10m0 0l-4-4m4 4l-4 4" stroke="#ffd27a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+</svg>
+
+<header>
+  <h1>✈️ 트래블 영어 회화</h1>
+  <span class="chip dd" id="ddChip">D-?</span>
+  <span class="sp"></span>
+  <button class="hb" data-a="hideko" id="hbKo" title="한글 뜻 가리기(눌러서 확인)">👁 한글 가리기</button>
+  <button class="hb" data-a="settings">⚙ 설정</button>
+</header>
+
+<nav class="deck" id="deck">
+  <button class="dk on" data-p="today"><i class="bdg" id="bdToday"></i><span class="cap"><svg class="ic"><use href="#ic-today"/></svg></span><b>일자별</b></button>
+  <button class="dk" data-p="cats"><span class="cap"><svg class="ic"><use href="#ic-cat"/></svg></span><b>상황별</b></button>
+  <button class="dk" data-p="qa"><span class="cap"><svg class="ic"><use href="#ic-qa"/></svg></span><b>질문·답변</b></button>
+  <button class="dk" data-p="listen"><span class="cap"><svg class="ic"><use href="#ic-ear"/></svg></span><b>듣기·말하기</b></button>
+  <button class="dk" data-p="search"><span class="cap"><svg class="ic"><use href="#ic-search"/></svg></span><b>검색</b></button>
+  <button class="dk" data-p="trans"><span class="cap"><svg class="ic"><use href="#ic-trans"/></svg></span><b>번역</b></button>
+</nav>
+
+<main>
+  <section class="panel" id="p-today"></section>
+  <section class="panel hidden" id="p-cats"></section>
+  <section class="panel hidden" id="p-qa"></section>
+  <section class="panel hidden" id="p-listen"></section>
+  <section class="panel hidden" id="p-search"></section>
+  <section class="panel hidden" id="p-trans"></section>
+</main>
+
+<dialog id="dlgSet"></dialog>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   학습 데이터: 상황별 카테고리 12개 (여행 순서: 포르투갈·스페인 24일)
+   words [영어,한글] 6개 / ph [영어,한글] 10개 / dlg 대화 / qs [질문,한글,[모범답안],힌트]
+   → 카테고리마다 이틀(① 단어3·문장5·질문, ② 단어3·문장5·질문)로 나눠 D-24 ~ D-1 에 배치합니다.
+   ===================================================================== */
+const CATS=[
+{id:'airport',ic:'🛫',name:'공항·출국',kw:'공항 출국 체크인 탑승 수하물 짐 여권 게이트 면세 보안 비행기 항공',tip:'6/18 인천 12:45 출발 → 리스본 20:15 도착. 짐 무게와 게이트 번호를 꼭 확인하세요.',
+ words:[['passport','여권'],['boarding pass','탑승권'],['gate','탑승구'],['luggage','수하물'],['carry-on','기내 휴대 가방'],['window seat','창가 좌석']],
+ ph:[['Where is the check-in counter for Lisbon?','리스본행 체크인 카운터가 어디예요?'],['I\'d like a window seat, please.','창가 좌석으로 부탁드립니다.'],['Can I check this bag?','이 가방을 부쳐도 될까요?'],['How much is the overweight fee?','초과 수하물 요금은 얼마예요?'],['Which gate does my flight leave from?','제 비행기는 어느 게이트에서 출발하나요?'],['What time does boarding start?','탑승은 몇 시에 시작해요?'],['Is the flight on time?','비행기는 정시에 출발하나요?'],['Where is the duty-free shop?','면세점은 어디예요?'],['Do I need to take out my laptop?','노트북을 꺼내야 하나요?'],['I have a connecting flight.','연결(환승) 항공편이 있어요.']],
+ dlg:{t:'체크인 카운터',lines:[['S','Good morning. Passport, please.','안녕하세요. 여권 주세요.'],['Me','Here you are.','여기 있습니다.'],['S','Are you checking any bags?','부칠 짐이 있나요?'],['Me','Yes, one suitcase.','네, 캐리어 하나요.'],['S','Window or aisle seat?','창가석과 통로석 중 어느 쪽이요?'],['Me','A window seat, please.','창가석으로 부탁드려요.']]},
+ qs:[['Are you checking any bags?','부칠 짐이 있나요?',['Yes, one suitcase.','Yes, I have one bag to check.','No, just a carry-on.'],'one suitcase / carry-on'],['Window or aisle?','창가석과 통로석 중 어느 쪽이요?',['A window seat, please.','Aisle, please.','Window, please.'],'window / aisle'],['What is your final destination?','최종 목적지가 어디예요?',['Lisbon, Portugal.','I\'m going to Lisbon.','Lisbon.'],'I\'m going to ...']]},
+{id:'plane',ic:'💺',name:'기내',kw:'기내 비행기 좌석 기내식 음료 담요 승무원 착륙 입국카드',tip:'입국 카드·세관 서류는 기내에서 미리 작성하면 입국이 빨라집니다.',
+ words:[['seat belt','안전벨트'],['blanket','담요'],['aisle','통로'],['headphones','이어폰'],['vegetarian','채식'],['turbulence','난기류']],
+ ph:[['Excuse me, I think this is my seat.','실례합니다, 여기가 제 자리인 것 같아요.'],['Could I have a blanket, please?','담요 좀 주시겠어요?'],['Could I have some water, please?','물 좀 주시겠어요?'],['Chicken, please.','치킨으로 주세요.'],['Could you help me put my bag up there?','가방을 위에 올리는 것 좀 도와주시겠어요?'],['May I recline my seat?','의자를 뒤로 젖혀도 될까요?'],['Could I get through, please?','잠시 지나가도 될까요?'],['What time do we land?','몇 시에 착륙하나요?'],['Could you tell me how to use the screen?','화면 사용법 좀 알려주시겠어요?'],['Do you have a pen? I need to fill out the arrival card.','펜 있으세요? 입국 카드를 써야 해요.']],
+ dlg:{t:'기내식 주문',lines:[['S','Would you like chicken or beef?','치킨과 소고기 중 어느 걸로 드릴까요?'],['Me','Chicken, please.','치킨으로 주세요.'],['S','Anything to drink?','음료는 뭐로 드릴까요?'],['Me','Orange juice, please.','오렌지 주스 주세요.'],['S','Here you go. Enjoy your meal.','여기 있습니다. 맛있게 드세요.'],['Me','Thank you. Could I have some water too?','감사합니다. 물도 주시겠어요?']]},
+ qs:[['Chicken or beef?','치킨과 소고기 중 어느 걸로 드릴까요?',['Chicken, please.','Beef, please.','I\'ll have the chicken.'],'Chicken, please.'],['Anything to drink?','음료는 뭐로 드릴까요?',['Orange juice, please.','Water, please.','Just water, please.'],'water / juice / coffee'],['Would you like a blanket?','담요 필요하세요?',['Yes, please.','No, thank you.','Yes, thank you.'],'Yes, please. / No, thank you.']]},
+{id:'arrival',ic:'🛂',name:'입국·세관',kw:'입국 심사 세관 신고 비자 수하물 도착 리스본 관광 목적 체류',tip:'리스본 공항 20:15 도착. 묵는 호텔 이름·주소와 귀국 항공권을 바로 보여줄 수 있게 준비하세요.',
+ words:[['immigration','입국심사'],['customs','세관'],['visa','비자'],['purpose','목적'],['tourist','관광객'],['baggage claim','수하물 수취대']],
+ ph:[['I\'m here for sightseeing.','관광하러 왔습니다.'],['I\'m staying for twenty-four days.','24일 동안 머물 예정입니다.'],['I\'m staying at a hotel in Lisbon.','리스본의 호텔에 묵습니다.'],['I\'m traveling with my family.','가족과 함께 여행 중이에요.'],['I have a return ticket.','돌아가는 항공권이 있어요.'],['I have nothing to declare.','신고할 물건은 없습니다.'],['This is my first time in Portugal.','포르투갈은 처음이에요.'],['Where is the baggage claim?','수하물 찾는 곳이 어디예요?'],['My luggage hasn\'t arrived.','제 짐이 나오지 않았어요.'],['Where can I take a taxi?','택시는 어디서 탈 수 있나요?']],
+ dlg:{t:'입국 심사',lines:[['S','What is the purpose of your visit?','방문 목적이 무엇입니까?'],['Me','Tourism. I\'m here on vacation.','관광입니다. 휴가로 왔어요.'],['S','How long will you stay?','얼마나 머무실 건가요?'],['Me','Twenty-four days.','24일이요.'],['S','Where will you stay?','어디에서 묵으시나요?'],['Me','At a hotel in Lisbon.','리스본에 있는 호텔이요.']]},
+ qs:[['What is the purpose of your visit?','방문 목적이 무엇입니까?',['I\'m here for sightseeing.','Tourism.','I\'m on vacation.'],'sightseeing / vacation'],['How long will you stay?','얼마나 머무실 건가요?',['Twenty-four days.','I\'m staying for twenty-four days.','About three weeks.'],'숫자 + days'],['Do you have anything to declare?','신고할 물건이 있나요?',['No, nothing to declare.','I have nothing to declare.','No, I don\'t.'],'No, nothing to declare.']]},
+{id:'transport',ic:'🚆',name:'교통',kw:'교통 택시 지하철 기차 버스 표 승강장 환승 정거장 포르투 세비야 마드리드 바르셀로나',tip:'리스본→포르투→마드리드→안달루시아→바르셀로나 이동이 많습니다. 승강장(platform) 번호는 출발 직전에 바뀔 수 있어요.',
+ words:[['taxi','택시'],['subway','지하철'],['platform','승강장'],['ticket machine','발매기'],['one-way','편도'],['round trip','왕복']],
+ ph:[['To this address, please.','이 주소로 가 주세요.'],['How much is it to the city center?','시내까지 얼마예요?'],['Could you turn on the meter, please?','미터기를 켜 주시겠어요?'],['Keep the change.','잔돈은 가지세요.'],['One ticket to Porto, please.','포르투행 표 한 장 주세요.'],['Which platform does the train leave from?','기차는 몇 번 승강장에서 출발하나요?'],['Does this train stop at Sevilla?','이 기차는 세비야에 서나요?'],['Is this seat taken?','이 자리 비어 있나요?'],['Where do I change trains?','어디서 갈아타야 하나요?'],['What is the next stop?','다음 정거장이 어디예요?']],
+ dlg:{t:'기차표 사기',lines:[['S','Where to?','어디로 가시나요?'],['Me','One ticket to Porto, please.','포르투행 표 한 장 주세요.'],['S','One-way or round trip?','편도인가요, 왕복인가요?'],['Me','One-way. What time is the next train?','편도요. 다음 기차는 몇 시예요?'],['S','At ten thirty, from platform four.','10시 30분, 4번 승강장입니다.'],['Me','Thank you very much.','정말 감사합니다.']]},
+ qs:[['Where to?','어디로 가시나요?',['To this address, please.','To the city center, please.','To the hotel, please.'],'To ... , please.'],['One-way or round trip?','편도인가요, 왕복인가요?',['One-way, please.','Round trip, please.','One-way.'],'one-way / round trip'],['What time would you like to leave?','몇 시에 출발하고 싶으세요?',['Around ten in the morning.','As soon as possible.','In the afternoon, please.'],'Around ...']]},
+{id:'hotel',ic:'🏨',name:'호텔',kw:'호텔 숙소 체크인 체크아웃 예약 조식 와이파이 객실 수건 짐 보관 모닝콜',tip:'도시마다 호텔이 바뀝니다. 짐 보관(luggage storage)과 늦은 체크아웃 표현이 특히 유용해요.',
+ words:[['reservation','예약'],['check-in','체크인'],['key card','카드키'],['breakfast','조식'],['towel','수건'],['luggage storage','짐 보관']],
+ ph:[['I have a reservation for two nights.','이틀 밤 예약했어요.'],['Could I check in early?','일찍 체크인할 수 있을까요?'],['Could you keep my luggage until check-in?','체크인 때까지 짐을 맡아 주시겠어요?'],['What time is breakfast?','조식은 몇 시예요?'],['What\'s the Wi-Fi password?','와이파이 비밀번호가 뭐예요?'],['Could I have extra towels?','수건을 더 주시겠어요?'],['The air conditioning doesn\'t work.','에어컨이 작동하지 않아요.'],['Could you call a taxi for me?','택시를 불러 주시겠어요?'],['I\'d like a late check-out.','늦은 체크아웃을 하고 싶어요.'],['Could I have a wake-up call at seven?','7시에 모닝콜 부탁드려요.']],
+ dlg:{t:'호텔 체크인',lines:[['S','Welcome. Do you have a reservation?','어서 오세요. 예약하셨나요?'],['Me','Yes, under the name Kim.','네, 김 이름으로요.'],['S','May I see your passport, please?','여권 좀 보여주시겠어요?'],['Me','Here you are. What time is breakfast?','여기요. 조식은 몇 시예요?'],['S','From seven to ten. Your room is on the third floor.','7시부터 10시까지입니다. 방은 3층이에요.'],['Me','Thank you. Could you call a taxi tomorrow morning?','감사합니다. 내일 아침에 택시 불러주시겠어요?']]},
+ qs:[['Do you have a reservation?','예약하셨나요?',['Yes, I do.','Yes, under the name Kim.','Yes, I have a reservation.'],'Yes, under the name ...'],['How many nights will you stay?','몇 박 하세요?',['Two nights.','Three nights, please.','Just one night.'],'숫자 + nights'],['Would you like a wake-up call?','모닝콜 해드릴까요?',['Yes, at seven, please.','No, thank you.','Yes, please.'],'Yes, at ... / No, thank you.']]},
+{id:'food',ic:'🍽️',name:'식당·카페',kw:'식당 카페 음식 주문 메뉴 계산 팁 알레르기 포장 레스토랑 식사 커피',tip:'유럽 식당은 앉아서 기다리면 주문받으러 옵니다. 계산서는 "The bill, please."로 요청해야 가져다줍니다.',
+ words:[['menu','메뉴'],['bill','계산서'],['tip','팁'],['allergy','알레르기'],['spicy','매운'],['takeaway','포장']],
+ ph:[['A table for two, please.','두 명 자리 부탁드려요.'],['Could we see the menu, please?','메뉴판 좀 볼 수 있을까요?'],['What do you recommend?','추천 메뉴가 뭐예요?'],['I\'ll have this one.','이걸로 할게요.'],['I\'m allergic to nuts.','저는 견과류 알레르기가 있어요.'],['Is this dish spicy?','이 요리는 매운가요?'],['Could I have some water, please?','물 좀 주시겠어요?'],['Could we have the bill, please?','계산서 부탁드려요.'],['Is service included?','봉사료가 포함돼 있나요?'],['Can I get this to go?','포장해 갈 수 있나요?']],
+ dlg:{t:'식당 주문',lines:[['S','Hello! A table for how many?','어서 오세요! 몇 분이세요?'],['Me','A table for two, please.','두 명이요.'],['S','Here is the menu. Are you ready to order?','메뉴판 여기 있어요. 주문하시겠어요?'],['Me','What do you recommend?','추천 메뉴가 뭐예요?'],['S','Our grilled fish is very popular.','구운 생선 요리가 인기가 많아요.'],['Me','Great, we\'ll have that, and two glasses of water.','좋아요, 그걸로 주세요. 그리고 물 두 잔이요.']]},
+ qs:[['A table for how many?','몇 분이세요?',['A table for two, please.','Two people.','Just two of us.'],'A table for ...'],['Are you ready to order?','주문하시겠어요?',['Yes, I\'ll have the grilled fish.','Not yet, one more minute, please.','Yes, what do you recommend?'],'I\'ll have ...'],['Do you have any allergies?','알레르기가 있으세요?',['No allergies.','I\'m allergic to nuts.','No, thank you.'],'No allergies. / I\'m allergic to ...']]},
+{id:'wine',ic:'🍷',name:'와인·바',kw:'와인 맥주 바 술 레드 화이트 건배 잔 병 하우스 와이너리 안주',tip:'포르투 와인, 안달루시아 셰리·맥주 등 현지 한 잔 즐길 때. 마시기 전 "Cheers!" 한마디면 분위기가 좋아집니다.',
+ words:[['red wine','레드 와인'],['white wine','화이트 와인'],['glass','잔'],['bottle','병'],['draft beer','생맥주'],['dry','드라이(단맛이 적은)']],
+ ph:[['A glass of red wine, please.','레드 와인 한 잔 주세요.'],['What wine do you recommend with fish?','생선에는 어떤 와인이 어울려요?'],['Is this wine dry or sweet?','이 와인은 드라이한가요, 단가요?'],['Could I try a small taste first?','먼저 조금 맛봐도 될까요?'],['A bottle of the house wine, please.','하우스 와인 한 병 주세요.'],['Two beers, please.','맥주 두 잔 주세요.'],['Do you have a local beer?','이 지역 맥주 있나요?'],['Cheers!','건배!'],['Could we have some water for the table?','테이블에 물 좀 주시겠어요?'],['This one is on me.','이건 제가 살게요.']],
+ dlg:{t:'바에서 주문',lines:[['S','What can I get you?','뭘 드릴까요?'],['Me','A glass of red wine, please.','레드 와인 한 잔 주세요.'],['S','Dry or fruity?','드라이한 걸로 드릴까요, 과일 향 나는 걸로 드릴까요?'],['Me','Dry, please.','드라이한 걸로요.'],['S','Would you like anything to eat with it?','곁들일 음식도 드릴까요?'],['Me','Some olives, please.','올리브 주세요.']]},
+ qs:[['What can I get you?','뭘 드릴까요?',['A glass of red wine, please.','Two beers, please.','A glass of white wine, please.'],'A glass of ..., please.'],['Red or white?','레드와 화이트 중 어느 걸로요?',['Red, please.','White, please.','Red wine, please.'],'Red / White'],['Would you like another round?','한 잔 더 하시겠어요?',['Yes, please.','No, thank you. Just the bill, please.','One more, please.'],'Yes, please. / No, thank you.']]},
+{id:'shop',ic:'🛍️',name:'쇼핑·결제',kw:'쇼핑 결제 가격 할인 카드 현금 영수증 사이즈 환급 선물 기념품 시장',tip:'택스리펀드(tax refund)는 매장에서 서류를 받아 출국 공항에서 확인 도장을 받는 방식이 일반적입니다.',
+ words:[['price','가격'],['discount','할인'],['receipt','영수증'],['size','사이즈'],['cash','현금'],['credit card','신용카드']],
+ ph:[['How much is this?','이거 얼마예요?'],['Do you have this in a bigger size?','이거 더 큰 사이즈 있나요?'],['Can I try this on?','입어 봐도 될까요?'],['Where is the fitting room?','탈의실이 어디예요?'],['I\'m just looking, thank you.','그냥 구경 중이에요, 감사합니다.'],['Can I get a discount?','할인 가능한가요?'],['Do you accept credit cards?','신용카드 되나요?'],['I\'ll pay in cash.','현금으로 낼게요.'],['Could I have a receipt?','영수증 주시겠어요?'],['Is a tax refund available?','세금 환급(택스리펀드) 가능한가요?']],
+ dlg:{t:'기념품 가게',lines:[['S','Can I help you?','도와드릴까요?'],['Me','I\'m looking for a gift.','선물을 찾고 있어요.'],['S','How about this one? It\'s very popular.','이건 어때요? 인기가 많아요.'],['Me','How much is it?','얼마예요?'],['S','Twenty-five euros.','25유로예요.'],['Me','I\'ll take it. Do you accept cards?','그걸로 할게요. 카드 되나요?']]},
+ qs:[['Can I help you?','도와드릴까요?',['I\'m just looking, thank you.','I\'m looking for a gift.','Yes, do you have this in a bigger size?'],'I\'m just looking. / I\'m looking for ...'],['Cash or card?','현금이세요, 카드세요?',['Card, please.','Cash, please.','I\'ll pay by card.'],'Card, please.'],['Do you need a bag?','봉투 필요하세요?',['Yes, please.','No, thank you.','Yes, one bag, please.'],'Yes, please. / No, thank you.']]},
+{id:'sight',ic:'🗺️',name:'관광·길찾기',kw:'관광 길찾기 길 입장권 표 지도 박물관 대성당 사진 화장실 멀어요 걸어서 입구',tip:'구글맵과 함께 쓰세요. 길을 물을 땐 먼저 "Excuse me,"로 시작하고, 마지막에 꼭 지도에서 짚어 달라고 하세요.',
+ words:[['ticket','입장권'],['map','지도'],['entrance','입구'],['museum','박물관'],['cathedral','대성당'],['restroom','화장실']],
+ ph:[['Excuse me, how do I get to the cathedral?','실례지만 대성당은 어떻게 가나요?'],['Is it far from here?','여기서 멀어요?'],['How long does it take on foot?','걸어서 얼마나 걸려요?'],['Could you show me on the map?','지도에서 보여주시겠어요?'],['Two tickets, please.','표 두 장 주세요.'],['Is there a student or senior discount?','학생·경로 할인이 있나요?'],['What time does it close?','몇 시에 문 닫아요?'],['Can I take photos here?','여기서 사진 찍어도 되나요?'],['Could you take a picture of us?','저희 사진 좀 찍어주시겠어요?'],['Where is the restroom?','화장실이 어디예요?']],
+ dlg:{t:'입장권 사기',lines:[['S','Hello, how many tickets?','안녕하세요, 몇 장 드릴까요?'],['Me','Two adults, please.','성인 두 장이요.'],['S','That\'s thirty euros.','30유로입니다.'],['Me','Is there an audio guide in Korean?','한국어 오디오 가이드가 있나요?'],['S','Yes, here you go.','네, 여기 있어요.'],['Me','What time does it close?','몇 시에 닫나요?']]},
+ qs:[['How many tickets?','몇 장 드릴까요?',['Two adults, please.','Two tickets, please.','Two, please.'],'Two adults, please.'],['Do you need an audio guide?','오디오 가이드 필요하세요?',['Yes, in Korean, please.','No, thank you.','Yes, in English, please.'],'Yes, in ... / No, thank you.'],['Can I help you find something?','찾으시는 게 있나요?',['Yes, how do I get to the cathedral?','Yes, where is the restroom?','No, thank you. I\'m just looking.'],'how do I get to ...?']]},
+{id:'health',ic:'💊',name:'건강·응급',kw:'건강 응급 병원 약국 아파요 의사 두통 복통 열 약 보험 구급차 감기',tip:'약 알레르기와 복용 중인 약 이름은 영어로 메모해 두세요. 응급 시 유럽 공통 번호는 112 입니다.',
+ words:[['pharmacy','약국'],['headache','두통'],['stomachache','복통'],['fever','열'],['allergy','알레르기'],['ambulance','구급차']],
+ ph:[['I need a doctor.','의사가 필요해요.'],['Please call an ambulance.','구급차를 불러 주세요.'],['I have a headache.','머리가 아파요.'],['I have a stomachache.','배가 아파요.'],['I have a fever.','열이 나요.'],['Do you have something for a cold?','감기에 먹을 약 있나요?'],['I\'m allergic to penicillin.','페니실린 알레르기가 있어요.'],['How often should I take this?','이건 얼마나 자주 먹어야 하나요?'],['Where is the nearest hospital?','가장 가까운 병원이 어디예요?'],['I have travel insurance.','여행자 보험이 있어요.']],
+ dlg:{t:'병원·약국',lines:[['S','What seems to be the problem?','어디가 불편하세요?'],['Me','I have a stomachache and a fever.','배가 아프고 열이 나요.'],['S','Since when?','언제부터요?'],['Me','Since last night.','어젯밤부터요.'],['S','Are you allergic to any medicine?','약 알레르기가 있나요?'],['Me','No, I\'m not.','아니요, 없어요.']]},
+ qs:[['What seems to be the problem?','어디가 불편하세요?',['I have a stomachache.','I have a headache.','I have a fever.'],'I have a ...'],['Since when?','언제부터요?',['Since last night.','Since this morning.','Since yesterday.'],'Since ...'],['Are you allergic to any medicine?','약 알레르기가 있나요?',['No, I\'m not.','Yes, I\'m allergic to penicillin.','No allergies.'],'No, I\'m not. / Yes, I\'m allergic to ...']]},
+{id:'chat',ic:'💬',name:'인사·대화',kw:'인사 대화 소개 감사 사과 천천히 다시 한국 이해 못 만나서 반갑 안녕',tip:'현지어 한마디: 포르투갈어 Obrigado/Obrigada(오브리가두/다), 스페인어 Gracias(그라시아스). 영어와 함께 쓰면 반응이 훨씬 좋아요.',
+ words:[['hello','안녕하세요'],['thank you','감사합니다'],['sorry','죄송합니다'],['please','부탁합니다'],['excuse me','실례합니다'],['help','도움']],
+ ph:[['Hello, how are you?','안녕하세요, 잘 지내세요?'],['I\'m fine, thank you. And you?','잘 지내요, 감사합니다. 당신은요?'],['Nice to meet you.','만나서 반갑습니다.'],['I\'m from Korea.','한국에서 왔어요.'],['My English is not good.','제 영어는 서툴러요.'],['Could you speak more slowly, please?','좀 더 천천히 말씀해 주시겠어요?'],['Could you say that again?','다시 말씀해 주시겠어요?'],['I don\'t understand.','이해하지 못했어요.'],['What does this mean?','이게 무슨 뜻이에요?'],['Thank you so much.','정말 감사합니다.']],
+ dlg:{t:'가벼운 대화',lines:[['S','Hi! Where are you from?','안녕하세요! 어디서 오셨어요?'],['Me','I\'m from Korea.','한국에서 왔어요.'],['S','Nice! Is this your first time here?','좋네요! 여기는 처음인가요?'],['Me','Yes. It\'s a beautiful city.','네. 아름다운 도시예요.'],['S','Enjoy your stay!','즐거운 여행 되세요!'],['Me','Thank you. Nice to meet you.','감사합니다. 만나서 반가웠어요.']]},
+ qs:[['Where are you from?','어디서 오셨어요?',['I\'m from Korea.','I\'m from South Korea.','Korea.'],'I\'m from ...'],['How are you today?','오늘 어떠세요?',['I\'m fine, thank you. And you?','I\'m good, thanks.','Great, thank you.'],'I\'m fine, thank you. And you?'],['How do you like the city?','이 도시 어때요?',['I love it. It\'s beautiful.','It\'s very beautiful.','I like it very much.'],'It\'s beautiful.']]},
+{id:'trouble',ic:'🆘',name:'문제 해결',kw:'문제 분실 도난 지연 취소 환불 경찰 잃어버렸 도와 대사관 오류 항공편',tip:'여권 사본과 사진을 휴대폰에 따로 저장해 두세요. 분실·도난 시 경찰서 신고 확인서(report)가 보험 청구에 필요합니다.',
+ words:[['lost','잃어버린'],['stolen','도난당한'],['delayed','지연된'],['cancelled','취소된'],['refund','환불'],['police','경찰']],
+ ph:[['I lost my passport.','여권을 잃어버렸어요.'],['My bag was stolen.','가방을 도난당했어요.'],['Where is the police station?','경찰서가 어디예요?'],['I need to report a lost item.','분실물 신고를 하고 싶어요.'],['My flight was delayed.','제 항공편이 지연됐어요.'],['My flight was cancelled. Can I rebook?','항공편이 취소됐어요. 재예약할 수 있나요?'],['I\'d like a refund, please.','환불해 주세요.'],['There is a mistake on the bill.','계산서에 오류가 있어요.'],['Can you help me, please?','도와주시겠어요?'],['Could you call the Korean embassy?','한국 대사관에 연락해 주시겠어요?']],
+ dlg:{t:'분실 신고',lines:[['S','How can I help you?','무엇을 도와드릴까요?'],['Me','I lost my wallet.','지갑을 잃어버렸어요.'],['S','Where did you last see it?','마지막으로 본 곳이 어디예요?'],['Me','I think I left it in a taxi.','택시에 두고 내린 것 같아요.'],['S','Please fill out this form.','이 양식을 작성해 주세요.'],['Me','Thank you for your help.','도와주셔서 감사합니다.']]},
+ qs:[['How can I help you?','무엇을 도와드릴까요?',['I lost my wallet.','I lost my passport.','My bag was stolen.'],'I lost my ...'],['Where did you last see it?','마지막으로 본 곳이 어디예요?',['I think I left it in a taxi.','At the hotel.','In the restaurant.'],'I think I left it ...'],['Do you have a copy of your passport?','여권 사본이 있나요?',['Yes, I have a copy.','Yes, here it is.','No, but I have a photo of it.'],'Yes, here it is. / No, but ...']]}
+];
+</script>
+<script>
+/* ======================= 공통 도구 ======================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const KEY='etrip.v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+S=Object.assign({done:{},fav:{},custom:{},cc:[],myans:{},hideKo:false,set:{}},S||{});
+S.set=Object.assign({rate:.9,accent:'en-US',voice:'',repeat:1,depart:'2027-06-18',key:''},S.set||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let toastTm;function toast(m,ms=2800){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTm);toastTm=setTimeout(()=>t.style.display='none',ms)}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* 카테고리(기본 12개 + 직접 만든 카테고리) */
+const cats=()=>CATS.concat((S.cc||[]).map(c=>({id:c.id,ic:c.ic||'📌',name:c.name,kw:c.name,tip:'직접 만든 카테고리입니다.',words:[],ph:[],dlg:null,qs:[],mine:true})));
+const catById=id=>cats().find(c=>c.id===id);
+const cph=c=>S.custom[c.id]||[];
+const catPool=c=>c.words.concat(c.ph,cph(c));   // [[en,ko],...]
+
+/* ======================= 일자별(D-day) 커리큘럼 ======================= */
+const dayDate=N=>{const d=new Date(S.set.depart+'T00:00:00');d.setDate(d.getDate()-N);return d};
+const WD=['일','월','화','수','목','금','토'];
+const fmtD=d=>`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}(${WD[d.getDay()]})`;
+function dayInfo(N){
+  const date=dayDate(N);
+  if(N===0)return{n:0,date,title:'출발일 총복습',ic:'🛫',words:[],ph:CATS.map(c=>c.ph[0]),qs:CATS.map(c=>c.qs[0]),cat:null};
+  const idx=24-N,cat=CATS[idx>>1],part=idx&1;
+  return{n:N,date,cat,part,title:cat.name+(part?' ②':' ①'),ic:cat.ic,
+    words:cat.words.slice(part*3,part*3+3),ph:cat.ph.slice(part*5,part*5+5),qs:part?cat.qs.slice(1):cat.qs.slice(0,1)};
+}
+const dLabel=n=>n===0?'D-Day':'D-'+n;
+function daysLeft(){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(S.set.depart+'T00:00:00')-t)/864e5)}
+function todayN(){const l=daysLeft();if(l>=1&&l<=24)return l;for(let n=24;n>=1;n--)if(!S.done[n])return n;return S.done[0]?1:0}
+const doneCount=()=>Object.keys(S.done).filter(k=>S.done[k]).length;
+
+/* ======================= 음성: 원어민 발음(TTS) ======================= */
+let voices=[];
+const loadVoices=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}};
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+const vlang=v=>(v.lang||'').replace('_','-');
+function pickVoice(lang){
+  const pre=S.set.voice&&voices.find(v=>v.name===S.set.voice);
+  if(pre&&vlang(pre).slice(0,2)===lang.slice(0,2)&&(lang.slice(0,2)!=='en'||vlang(pre)===lang||true))return pre;
+  return voices.find(v=>vlang(v)===lang)||voices.find(v=>vlang(v).slice(0,2)===lang.slice(0,2));
+}
+function say(text,o={}){
+  return new Promise(res=>{
+    try{
+      speechSynthesis.cancel();
+      const lang=o.lang||S.set.accent,u=new SpeechSynthesisUtterance(text);
+      u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;u.rate=o.rate||S.set.rate;
+      let fin=false,tm;const done=()=>{if(!fin){fin=true;clearTimeout(tm);res()}};
+      u.onend=done;u.onerror=done;tm=setTimeout(done,Math.max(4000,text.length*150/u.rate));
+      speechSynthesis.speak(u);
+    }catch(e){toast('이 브라우저는 음성 재생을 지원하지 않습니다.');res()}
+  });
+}
+const stopSay=()=>{try{speechSynthesis.cancel()}catch(e){}};
+
+/* ======================= 음성: 말하기 인식(STT) ======================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function listen(lang,onInterim){
+  return new Promise((res,rej)=>{
+    if(!SR)return rej(new Error('unsupported'));
+    try{rec&&rec.abort()}catch(e){}
+    const r=new SR();rec=r;r.lang=lang;r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
+    let final='',interim='',alts=[],fin=false,tm;
+    const done=err=>{if(fin)return;fin=true;clearTimeout(tm);try{r.stop()}catch(e){}if(rec===r)rec=null;
+      const text=(final||interim).trim();if(!text&&err)rej(new Error(err));else if(!text)rej(new Error('no-speech'));else res({text,alts})};
+    r.onresult=e=>{interim='';for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i];if(R.isFinal){final+=R[0].transcript+' ';alts=[...R].map(a=>a.transcript)}else interim+=R[0].transcript}
+      onInterim&&onInterim((final+interim).trim())};
+    r.onerror=e=>done(e.error||'error');r.onend=()=>done();
+    tm=setTimeout(()=>done(),15000);
+    try{r.start()}catch(e){done('start')}
+  });
+}
+const sttMsg=m=>({unsupported:'이 브라우저는 음성 인식을 지원하지 않아요. Chrome·Safari를 쓰거나, 키보드의 마이크(받아쓰기) 버튼으로 입력해 보세요.','not-allowed':'마이크 권한을 허용해 주세요.','service-not-allowed':'마이크 권한을 허용해 주세요.','no-speech':'목소리가 들리지 않았어요. 다시 말씀해 주세요.','audio-capture':'마이크를 찾을 수 없어요.','network':'음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'}[m]||'음성 인식 오류: '+m);
+/* 마이크 버튼: 누르면 듣기 시작, 다시 누르면 종료. 결과 {text} 또는 null */
+async function mic(btn,lang,onInterim){
+  if(btn.classList.contains('rec')){try{rec&&rec.stop()}catch(e){}return null}
+  stopSay();btn.classList.add('rec');
+  try{return await listen(lang,onInterim)}
+  catch(e){if(e.message!=='aborted')toast(sttMsg(e.message));return null}
+  finally{btn.classList.remove('rec')}
+}
+
+/* ======================= 채점(발음·답변) ======================= */
+const norm=s=>String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/\b(\d+)\b/g,m=>NUM[m]||m).replace(/-/g,' ').replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+const NUM={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','24':'twenty four','25':'twenty five','30':'thirty'};
+const toks=s=>norm(s).split(' ').filter(Boolean);
+function diff(target,said){
+  const t=toks(target),s=toks(said),n=t.length,m=s.length,dp=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)dp[i][j]=t[i-1]===s[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+  const ok=Array(n).fill(false);let i=n,j=m;
+  while(i>0&&j>0){if(t[i-1]===s[j-1]){ok[i-1]=true;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+  return{score:n?Math.round(100*dp[n][m]/n):0,html:t.map((w,k)=>`<span class="${ok[k]?'ok':'bad'}">${esc(w)}</span>`).join(' ')};
+}
+const scoreCls=n=>n>=80?'':n>=50?'mid':'low';
+const SW=new Set(['a','the','please','i','you','it']);
+function grade(ans,models){
+  const a=new Set(toks(ans).filter(w=>!SW.has(w)));let best=0;
+  models.forEach(m=>{const mt=new Set(toks(m).filter(w=>!SW.has(w)));if(!mt.size||!a.size)return;let x=0;a.forEach(w=>mt.has(w)&&x++);best=Math.max(best,2*x/(a.size+mt.size))});
+  return Math.round(best*100);
+}
+
+/* ======================= 공통 UI 조각 ======================= */
+const row=(en,ko,extra='')=>`<div class="row" data-a="reveal"><div class="tx"><div class="en">${esc(en)}</div><div class="ko">${esc(ko)}</div></div><div class="rb"><button class="sm" data-a="say" data-t="${esc(en)}" title="원어민 발음">🔊</button><button class="sm" data-a="slow" data-t="${esc(en)}" title="천천히">🐢</button><button class="sm ${S.fav[en]?'fav':''}" data-a="fav" data-t="${esc(en)}" title="즐겨찾기">★</button>${extra}</div></div>`;
+const micBtn=(id,cls='sm')=>`<button class="${cls}" id="${id}" title="마이크로 말하기">🎤</button>`;
+const scoreBadge=n=>`<span class="score ${scoreCls(n)}">${n}점</span>`;
+function sheet(title,ic){return `<h2>${ic}${esc(title)}</h2>`}
+const hdIc=id=>`<svg class="ic"><use href="#${id}"/></svg>`;
+
+/* ======================= 화면 전환 ======================= */
+let runTok=0;
+function go(p){
+  runTok++;stopSay();try{rec&&rec.abort()}catch(e){}
+  $$('.panel').forEach(x=>x.classList.toggle('hidden',x.id!=='p-'+p));
+  $$('#deck .dk').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  ({today:rToday,cats:rCats,qa:rQa,listen:rListen,search:rSearch,trans:rTrans})[p]();
+  window.scrollTo(0,0);
+}
+$('#deck').addEventListener('click',e=>{const b=e.target.closest('.dk');if(b)go(b.dataset.p)});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const k='123456'.indexOf(e.key);if(k>=0)go(['today','cats','qa','listen','search','trans'][k])});
+
+/* ======================= ① 일자별 (D-day) ======================= */
+let TD={sort:'learn',view:null}; // view: 일차 N 상세
+function rToday(){
+  const el=$('#p-today');
+  if(TD.view!==null)return rDay(el,TD.view);
+  const left=daysLeft(),tn=todayN(),dc=doneCount(),order=TD.sort==='learn'?[...Array(24)].map((_,i)=>24-i).concat(0):[0].concat([...Array(24)].map((_,i)=>i+1));
+  const lbl=left>0?`여행까지 <span class="big-d">D-${left}</span>`:left===0?'<span class="big-d">오늘 출발! ✈️</span>':`<span class="big-d">여행 중 · D+${-left}</span>`;
+  el.innerHTML=`<div class="card"><div class="flex"><div class="grow">${lbl}<div class="sub">출발 ${fmtD(new Date(S.set.depart+'T00:00:00'))} · 매일 단어 3 + 문장 5 + 질문·대화 1세트</div></div>
+    <button class="big" data-a="openday" data-n="${tn}">▶ 오늘 학습 (${dLabel(tn)})</button></div>
+    <div class="flex" style="margin-top:12px"><div class="pg grow"><i style="width:${Math.round(dc/25*100)}%"></i></div><span class="sub">${dc} / 25일 완료</span></div></div>
+  <div class="flex" style="margin-bottom:10px"><div class="tabs" style="margin:0"><button class="tab ${TD.sort==='learn'?'on':''}" data-a="sort" data-v="learn">학습 순서 (D-24 → D-1)</button><button class="tab ${TD.sort==='near'?'on':''}" data-a="sort" data-v="near">출발 임박순 (D-Day → D-24)</button></div></div>
+  <div class="dayg">${order.map(n=>{const d=dayInfo(n);return `<button class="day ${S.done[n]?'done':''} ${n===tn?'today':''}" data-a="openday" data-n="${n}"><span class="d">${dLabel(n)}</span><span class="t">${d.ic} ${esc(d.title)}</span><span class="s">${n?n+'일차 · ':''}${d.date.getMonth()+1}/${d.date.getDate()}(${WD[d.date.getDay()]})</span></button>`}).join('')}</div>`;
+  $('#bdToday').textContent=left>0?left:'';
+  $('#ddChip').textContent=left>0?'D-'+left:left===0?'D-Day':'D+'+(-left);
+}
+function rDay(el,N){
+  const d=dayInfo(N),qs=d.qs,cat=d.cat;
+  el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="backday">← 목록</button><div class="grow"><b style="font-size:19px">${dLabel(N)} · ${d.ic} ${esc(d.title)}</b><div class="sub">${N?N+'일차 · ':''}${fmtD(d.date)}</div></div>
+    <button class="big ${S.done[N]?'g':''}" data-a="finish" data-n="${N}">${S.done[N]?'✔ 완료됨':'학습 완료'}</button></div>
+    ${cat&&cat.tip?`<div class="hint">💡 ${esc(cat.tip)}</div>`:''}
+    <div class="flex" style="margin-top:8px"><button class="big g" data-a="dpractice" data-m="listen" data-n="${N}">🎧 듣기·따라하기</button><button class="big g" data-a="dpractice" data-m="dict" data-n="${N}">✍ 받아쓰기</button>${cat&&cat.dlg?`<button class="big g" data-a="dpractice" data-m="role" data-n="${N}">🎭 대화 연습</button>`:''}<button class="big g" data-a="dqa" data-n="${N}">❓ 질문 답하기</button></div></div>
+  ${d.words.length?`<div class="card"><h2>📝 오늘의 단어</h2>${d.words.map(w=>row(w[0],w[1])).join('')}</div>`:''}
+  <div class="card"><h2>💬 ${N?'오늘의 문장':'각 상황 대표 문장 (복습)'}</h2>${d.ph.map(w=>row(w[0],w[1])).join('')}</div>
+  ${cat&&cat.dlg?`<div class="card"><h2>🎭 오늘의 대화 · ${esc(cat.dlg.t)}</h2>${dlgHtml(cat.dlg)}<div class="flex"><button class="big g" data-a="playdlg" data-c="${cat.id}">▶ 대화 전체 듣기</button></div></div>`:''}
+  <div class="card"><h2>❓ 오늘의 질문</h2>${qs.map(q=>`<div class="row"><div class="tx"><div class="en">${esc(q[0])}</div><div class="ko">${esc(q[1])}</div></div><div class="rb"><button class="sm" data-a="say" data-t="${esc(q[0])}">🔊</button></div></div>`).join('')}</div>`;
+}
+const dlgHtml=d=>d.lines.map(l=>`<div class="bubble ${l[0]==='Me'?'me':''}" data-a="reveal"><div class="who">${l[0]==='Me'?'나':'직원/상대'}</div><div class="en">${esc(l[1])} <button class="sm" style="min-width:32px;height:30px;font-size:14px" data-a="say" data-t="${esc(l[1])}">🔊</button></div><div class="ko">${esc(l[2])}</div></div>`).join('');
+
+/* ======================= ② 상황별 카테고리 ======================= */
+let CT={cat:null,tab:'ph'};
+function rCats(){
+  const el=$('#p-cats');
+  if(!CT.cat){
+    el.innerHTML=`<div class="card"><h2>${hdIc('ic-cat')}여행 상황별 카테고리</h2><div class="sub">상황을 눌러 단어·문장·대화를 보고, 내 문장을 추가해 카테고리를 계속 업데이트하세요.</div>
+    <div class="catgrid">${cats().map(c=>`<button class="dk" data-a="opencat" data-c="${c.id}"><i class="bdg">${c.words.length+c.ph.length+cph(c).length}</i><span class="cap"><span class="emo">${c.ic}</span></span><b>${esc(c.name)}</b></button>`).join('')}</div>
+    <div class="flex"><button class="big g" data-a="addcat">＋ 카테고리 추가</button><button class="big g" data-a="export">⬇ 내 학습내용 내보내기</button><button class="big g" data-a="import">⬆ 가져오기(업데이트)</button></div></div>`;
+    return;
+  }
+  const c=catById(CT.cat);if(!c){CT.cat=null;return rCats()}
+  const tabs=[['ph','문장'],['w','단어'],['d','대화'],['me','내 문장']].filter(t=>!(t[0]==='d'&&!c.dlg));
+  let body='';
+  if(CT.tab==='ph')body=c.ph.length?c.ph.map(p=>row(p[0],p[1])).join(''):'<div class="sub">이 카테고리에는 아직 기본 문장이 없어요. 「내 문장」에서 추가하세요.</div>';
+  else if(CT.tab==='w')body=c.words.length?c.words.map(p=>row(p[0],p[1])).join(''):'<div class="sub">단어가 없습니다.</div>';
+  else if(CT.tab==='d')body=dlgHtml(c.dlg)+`<div class="flex"><button class="big g" data-a="playdlg" data-c="${c.id}">▶ 전체 듣기</button><button class="big" data-a="roleplay" data-c="${c.id}">🎭 역할 연습</button></div>`;
+  else body=`<div class="flex"><input type="text" class="grow" id="newEn" placeholder="영어 문장 (예: Is there a pharmacy nearby?)"><input type="text" class="grow" id="newKo" placeholder="한글 뜻"><button class="big" data-a="addph">추가</button></div>
+    <div style="margin-top:10px">${cph(c).map((p,i)=>row(p[0],p[1],`<button class="sm" data-a="delph" data-i="${i}" title="삭제">🗑</button>`)).join('')||'<div class="sub">아직 추가한 문장이 없습니다.</div>'}</div>`;
+  el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="backcat">← 상황 목록</button><b style="font-size:19px">${c.ic} ${esc(c.name)}</b>${c.mine?`<button class="hb" data-a="delcat">카테고리 삭제</button>`:''}</div>
+    ${c.tip?`<div class="hint">💡 ${esc(c.tip)}</div>`:''}
+    <div class="tabs">${tabs.map(t=>`<button class="tab ${CT.tab===t[0]?'on':''}" data-a="cattab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>${body}
+    <div class="flex" style="margin-top:12px"><button class="big g" data-a="catlisten" data-c="${c.id}">🎧 이 상황 듣기·말하기</button>${c.qs.length?`<button class="big g" data-a="catqa" data-c="${c.id}">❓ 이 상황 질문</button>`:''}</div></div>`;
+}
+
+/* ======================= ③ 질문·답변 ======================= */
+let QA={cat:'all',i:0,list:[]};
+function qaList(){
+  const out=[];(QA.cat==='all'?CATS:CATS.filter(c=>c.id===QA.cat)).forEach(c=>c.qs.forEach((q,i)=>out.push({id:c.id+'-'+i,c,q})));
+  return out;
+}
+function rQa(){
+  const el=$('#p-qa');QA.list=QA.list.length&&QA.listCat===QA.cat?QA.list:(QA.listCat=QA.cat,qaList());
+  if(QA.i>=QA.list.length)QA.i=0;
+  const it=QA.list[QA.i],q=it.q,saved=S.myans[it.id]||'';
+  el.innerHTML=`<div class="card"><h2>${hdIc('ic-qa')}여행 상황별 질문</h2><div class="sub">현지 직원이 물어볼 만한 질문에 직접 쓰거나 말로 답해 보세요.</div>
+  <div class="chips" style="margin:10px 0"><button class="cbtn ${QA.cat==='all'?'on':''}" data-a="qacat" data-c="all">전체</button>${CATS.map(c=>`<button class="cbtn ${QA.cat===c.id?'on':''}" data-a="qacat" data-c="${c.id}">${c.ic} ${esc(c.name)}</button>`).join('')}</div>
+  <div class="sub">${esc(it.c.ic+' '+it.c.name)} · ${QA.i+1} / ${QA.list.length}</div>
+  <div class="bubble"><div class="who">상대방</div><div class="big-en">${esc(q[0])}</div><div class="ko" data-a="reveal">${esc(q[1])}</div>
+    <div class="flex" style="margin-top:6px"><button class="big g" data-a="qsay">🔊 질문 듣기</button><button class="big g" data-a="qslow">🐢 천천히</button></div></div>
+  <label class="l">내 답변 (직접 입력하거나 🎤로 말하기)</label>
+  <textarea id="qaAns" placeholder="영어로 답해 보세요. 예: ${esc(q[2][0])}">${esc(saved)}</textarea>
+  <div class="flex" style="margin-top:8px">${micBtn('qaMic','big g')}<button class="big" data-a="qcheck">✔ 답변 확인</button><button class="big g" data-a="qsave">💾 내 답변 저장</button><button class="big g" data-a="qhint">💡 힌트</button><span class="sp" style="flex:1"></span><button class="hb" data-a="qprev">◀</button><button class="hb" data-a="qnext">다음 ▶</button><button class="hb" data-a="qrand">🔀</button></div>
+  <div id="qaRes"></div></div>`;
+  $('#qaMic').textContent='🎤 말하기';
+  $('#qaMic').onclick=async()=>{const r=await mic($('#qaMic'),'en-US',t=>$('#qaAns').value=t);if(r){$('#qaAns').value=r.text;qCheck()}};
+}
+function qCheck(){
+  const it=QA.list[QA.i],a=$('#qaAns').value.trim();
+  if(!a)return toast('먼저 답변을 입력하거나 말해 주세요.');
+  const g=grade(a,it.q[2]);
+  $('#qaRes').innerHTML=`<div class="res"><div>${scoreBadge(g)} ${g>=60?'아주 좋아요! 바로 통하는 답변이에요.':g>=30?'좋아요. 모범 답안과 비교해 보세요.':'모범 답안을 듣고 따라 해 보세요. (다르게 말해도 뜻이 통하면 괜찮아요)'}</div>
+  <div class="sub" style="margin-top:8px">모범 답안</div>${it.q[2].map(m=>row(m,'')).join('')}</div>`;
+}
+
+/* ======================= ④ 듣기·말하기 (the listening skill) ======================= */
+let L={mode:'listen',src:null,i:0,ri:0,rpc:'airport',dictShow:false};
+function poolFor(src){
+  if(!src)src='day:'+todayN();
+  if(src==='tmp')return L.tmp||[];
+  if(src.startsWith('day:')){const d=dayInfo(+src.slice(4));return d.words.concat(d.ph)}
+  if(src.startsWith('cat:')){const c=catById(src.slice(4));return c?catPool(c):[]}
+  if(src==='fav'){const all=[];cats().forEach(c=>catPool(c).forEach(p=>all.push(p)));return all.filter(p=>S.fav[p[0]])}
+  const all=[];cats().forEach(c=>c.ph.concat(cph(c)).forEach(p=>all.push(p)));return all;
+}
+function rListen(){
+  const el=$('#p-listen');if(!L.src)L.src='day:'+todayN();
+  const pool=poolFor(L.src);if(L.i>=pool.length)L.i=0;
+  const srcOpts=[['day:'+todayN(),'오늘 학습 ('+dLabel(todayN())+')'],['all','전체 문장'],['fav','★ 즐겨찾기']].concat(cats().map(c=>['cat:'+c.id,c.ic+' '+c.name]));
+  if(L.src==='tmp')srcOpts.unshift(['tmp','🔀 섞은 순서']);
+  if(L.src.startsWith('day:')&&!srcOpts.some(o=>o[0]===L.src))srcOpts.unshift([L.src,dLabel(+L.src.slice(4))+' 학습']);
+  el.innerHTML=`<div class="card"><h2>${hdIc('ic-ear')}원어민 듣기·말하기</h2>
+  <div class="seg">${[['listen','🎧 듣기'],['shadow','🗣 따라하기'],['dict','✍ 받아쓰기'],['role','🎭 롤플레이']].map(m=>`<button class="${L.mode===m[0]?'on':''}" data-a="lmode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>
+  <div class="flex"><div class="grow"><label class="l">학습 범위</label><select id="lSrc">${srcOpts.map(o=>`<option value="${esc(o[0])}" ${o[0]===L.src?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>
+   <div><label class="l">억양</label><select id="lAcc"><option value="en-US" ${S.set.accent==='en-US'?'selected':''}>미국식</option><option value="en-GB" ${S.set.accent==='en-GB'?'selected':''}>영국식</option></select></div>
+   <div><label class="l">반복</label><select id="lRep">${[1,2,3].map(n=>`<option ${S.set.repeat===n?'selected':''} value="${n}">${n}회</option>`).join('')}</select></div></div>
+  <label class="l">속도 <b id="rateV">${S.set.rate.toFixed(2)}x</b></label><input type="range" id="lRate" min="0.5" max="1.1" step="0.05" value="${S.set.rate}" style="width:100%;accent-color:#ff7a1a"></div>
+  <div class="card" id="lBody"></div>`;
+  $('#lSrc').onchange=e=>{L.src=e.target.value;L.i=0;rListen()};
+  $('#lAcc').onchange=e=>{S.set.accent=e.target.value;save()};
+  $('#lRep').onchange=e=>{S.set.repeat=+e.target.value;save()};
+  $('#lRate').oninput=e=>{S.set.rate=+e.target.value;$('#rateV').textContent=S.set.rate.toFixed(2)+'x';save()};
+  ({listen:lbListen,shadow:lbShadow,dict:lbDict,role:lbRole})[L.mode](pool);
+}
+function lbListen(pool){
+  $('#lBody').innerHTML=`<div class="flex"><button class="big" data-a="playall">▶ 전체 연속 재생</button><button class="big g" data-a="stopall">■ 정지</button><button class="big g" data-a="lshuf">🔀 섞기</button><span class="sub">${pool.length}개 · 눈을 감고 소리만 들어 보세요</span></div>
+  <div id="lList" style="margin-top:6px">${pool.map((p,i)=>`<div class="row" id="lr${i}" data-a="reveal"><div class="tx"><div class="en">${esc(p[0])}</div><div class="ko">${esc(p[1])}</div></div><div class="rb"><button class="sm" data-a="say" data-t="${esc(p[0])}">🔊</button><button class="sm" data-a="slow" data-t="${esc(p[0])}">🐢</button></div></div>`).join('')||'<div class="sub">학습 범위에 문장이 없습니다.</div>'}</div>`;
+}
+function lbShadow(pool){
+  const p=pool[L.i];if(!p){$('#lBody').innerHTML='<div class="sub">학습 범위에 문장이 없습니다.</div>';return}
+  $('#lBody').innerHTML=`<div class="sub">${L.i+1} / ${pool.length} · ① 원어민 듣기 → ② 천천히 → ③ 🎤 따라 말하기</div>
+  <div class="big-en">${esc(p[0])}</div><div class="ko sub" data-a="reveal" style="font-size:15px">${esc(p[1])}</div>
+  <div class="flex" style="margin:10px 0"><button class="big" data-a="say" data-t="${esc(p[0])}">🔊 원어민</button><button class="big g" data-a="slow" data-t="${esc(p[0])}">🐢 느리게</button>${micBtn('shMic','big')}</div>
+  <div id="shRes"></div>
+  <div class="flex" style="margin-top:10px"><button class="hb" data-a="lprev">◀ 이전</button><button class="hb" data-a="lnext">다음 ▶</button></div>`;
+  $('#shMic').textContent='🎤 따라 말하기';
+  $('#shMic').onclick=async()=>{const r=await mic($('#shMic'),'en-US',t=>$('#shRes').innerHTML=`<div class="res sub">듣는 중… ${esc(t)}</div>`);if(!r)return;
+    const d=diff(p[0],r.text);$('#shRes').innerHTML=`<div class="res"><div>${scoreBadge(d.score)} ${d.score>=80?'원어민처럼 정확해요! 👏':d.score>=50?'좋아요, 빨간 단어를 다시 연습해 보세요.':'천천히 한 번 더 들어 보고 따라 해 보세요.'}</div><div style="margin-top:8px;font-size:18px">${d.html}</div><div class="sub" style="margin-top:6px">인식된 말: ${esc(r.text)}</div></div>`};
+}
+function lbDict(pool){
+  const p=pool[L.i];if(!p){$('#lBody').innerHTML='<div class="sub">학습 범위에 문장이 없습니다.</div>';return}
+  $('#lBody').innerHTML=`<div class="sub">${L.i+1} / ${pool.length} · 소리를 듣고 영어로 받아 적어 보세요</div>
+  <div class="hint">뜻 힌트: <span data-a="reveal" class="ko">${esc(p[1])}</span></div>
+  <div class="flex" style="margin:8px 0"><button class="big" data-a="say" data-t="${esc(p[0])}">🔊 듣기</button><button class="big g" data-a="slow" data-t="${esc(p[0])}">🐢 천천히</button></div>
+  <textarea id="dtIn" placeholder="들리는 대로 영어로 적어 보세요" style="min-height:60px"></textarea>
+  <div class="flex" style="margin-top:8px"><button class="big" data-a="dcheck">✔ 정답 확인</button><button class="big g" data-a="dshow">정답 보기</button>${micBtn('dtMic','big g')}</div>
+  <div id="dtRes"></div><div class="flex" style="margin-top:10px"><button class="hb" data-a="lprev">◀ 이전</button><button class="hb" data-a="lnext">다음 ▶</button></div>`;
+  $('#dtMic').textContent='🎤 말해서 입력';
+  $('#dtMic').onclick=async()=>{const r=await mic($('#dtMic'),'en-US',t=>$('#dtIn').value=t);if(r)$('#dtIn').value=r.text};
+}
+function lbRole(){
+  const cl=CATS.filter(c=>c.dlg);
+  if(!cl.some(c=>c.id===L.rpc))L.rpc=cl[0].id;
+  $('#lBody').innerHTML=`<div class="flex"><div class="grow"><label class="l">대화 선택</label><select id="rpSel">${cl.map(c=>`<option value="${c.id}" ${c.id===L.rpc?'selected':''}>${c.ic} ${esc(c.name)} · ${esc(c.dlg.t)}</option>`).join('')}</select></div><button class="big" data-a="rpstart">▶ 시작</button></div>
+  <div class="hint">상대방(직원) 말은 원어민 음성으로 나오고, <b>내 차례</b>에는 영어로 말하거나 입력해 보세요. 한글 뜻을 보고 답합니다.</div><div id="rpLog"></div><div id="rpMine"></div>`;
+  $('#rpSel').onchange=e=>{L.rpc=e.target.value;runTok++;stopSay();lbRole()};
+}
+async function rpStep(tok){
+  const d=catById(L.rpc).dlg;
+  while(L.ri<d.lines.length&&tok===runTok){
+    const[w,en,ko]=d.lines[L.ri];
+    if(w==='S'){bubble('S',en,ko);await say(en);if(tok!==runTok)return;await sleep(250);L.ri++}
+    else{rpMine(en,ko,tok);return}
+  }
+  if(tok===runTok){$('#rpMine').innerHTML='<div class="res">🎉 대화를 끝까지 마쳤어요! 다른 대화도 도전해 보세요.</div>'}
+}
+function bubble(w,en,ko,extra=''){
+  const log=$('#rpLog');if(!log)return;log.insertAdjacentHTML('beforeend',`<div class="bubble ${w==='Me'?'me':''}" data-a="reveal"><div class="who">${w==='Me'?'나':'직원/상대'}</div><div class="en">${esc(en)}</div><div class="ko">${esc(ko)}</div>${extra}</div>`);
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+function rpMine(en,ko,tok){
+  $('#rpMine').innerHTML=`<div class="res"><div class="who sub">내 차례 — 이렇게 말해 보세요</div><div style="font-size:18px;font-weight:700;margin:4px 0">${esc(ko)}</div>
+   <textarea id="rpIn" placeholder="영어로 말하거나 입력" style="min-height:56px"></textarea>
+   <div class="flex" style="margin-top:8px">${micBtn('rpMic','big')}<button class="big g" data-a="rpcheck">✔ 확인</button><button class="big g" data-a="rphint" data-t="${esc(en)}">💡 정답 힌트</button></div><div id="rpRes"></div></div>`;
+  $('#rpMic').textContent='🎤 말하기';
+  $('#rpMic').onclick=async()=>{const r=await mic($('#rpMic'),'en-US',t=>$('#rpIn').value=t);if(r){$('#rpIn').value=r.text;rpCheck()}};
+}
+function rpCheck(){
+  const tok=runTok,line=catById(L.rpc).dlg.lines[L.ri],a=$('#rpIn').value.trim();if(!a)return toast('말하거나 입력해 주세요.');
+  const d=diff(line[1],a);
+  $('#rpRes').innerHTML=`<div style="margin-top:8px">${scoreBadge(d.score)} <span style="font-size:17px">${d.html}</span></div><div class="flex" style="margin-top:8px"><button class="big" id="rpNext">다음 ▶</button><button class="big g" data-a="say" data-t="${esc(line[1])}">🔊 정답 듣기</button></div>`;
+  $('#rpNext').onclick=()=>{bubble('Me',line[1],line[2],`<div class="sub">내 답: ${esc(a)} ${d.score}점</div>`);$('#rpMine').innerHTML='';L.ri++;rpStep(tok)};
+}
+async function playAll(){
+  const tok=++runTok,pool=poolFor(L.src);
+  for(let k=0;k<pool.length&&tok===runTok;k++){
+    $$('#lList .row').forEach((r,i)=>r.classList.toggle('on',i===k));const r=$('#lr'+k);r&&r.scrollIntoView({block:'center',behavior:'smooth'});
+    for(let n=0;n<S.set.repeat&&tok===runTok;n++){await say(pool[k][0]);await sleep(500)}
+  }
+  if(tok===runTok)$$('#lList .row').forEach(r=>r.classList.remove('on'));
+}
+
+/* ======================= ⑤ 검색 (대화로 문장·카테고리 찾기) ======================= */
+let SQ={lang:'ko-KR',q:''};
+const KO_P=/(에서|에게|한테|으로|이랑|하고|께서|이|가|은|는|을|를|의|에|도|로|와|과|요|해요|할래|하면|해)$/;
+const STOPK=new Set(['때','어떻게','말해','말','하는','할','싶어','싶어요','알려줘','알려','줘','좀','뭐라고','있어','있나요','관련','문장','표현','찾아줘','찾아','보여줘','그','저','제','내']);
+const qtok=q=>{const out=[];q.toLowerCase().split(/[\s,.?!~]+/).filter(Boolean).forEach(t=>{if(/[가-힣]/.test(t)){let k=t.length>2?t.replace(KO_P,''):t;if(k&&!STOPK.has(k))out.push(k)}else if(t.length>1||/\d/.test(t))out.push(t)});return out};
+function searchAll(q){
+  const tk=qtok(q);if(!tk.length)return{cats:[],items:[]};
+  const hit=(h,t)=>h.includes(t)?1:(t.length>=3&&/[가-힣]/.test(t)&&h.includes(t.slice(0,2))?.4:0);
+  const cs=cats().map(c=>{const h=(c.name+' '+c.kw+' '+c.id).toLowerCase();return{c,s:tk.reduce((a,t)=>a+hit(h,t),0)}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);
+  const items=[];
+  cats().forEach(c=>{
+    const add=(p,kind)=>{const h=(p[0]+' '+p[1]).toLowerCase();let s=tk.reduce((a,t)=>a+hit(h,t),0);if(cs.length&&cs[0].c===c)s+=.3;if(s>.5)items.push({p,c,kind,s})};
+    c.words.forEach(p=>add(p,'단어'));c.ph.forEach(p=>add(p,'문장'));cph(c).forEach(p=>add(p,'내 문장'));
+    if(c.dlg)c.dlg.lines.forEach(l=>add([l[1],l[2]],'대화'));
+  });
+  const seen=new Set(),uniq=items.sort((a,b)=>b.s-a.s).filter(x=>!seen.has(x.p[0])&&seen.add(x.p[0]));
+  return{cats:cs,items:uniq.slice(0,30),tk};
+}
+function rSearch(){
+  const el=$('#p-search');
+  el.innerHTML=`<div class="card"><h2>${hdIc('ic-search')}대화로 찾기</h2><div class="sub">말하거나 입력해서 문장·카테고리를 찾아요. 한글/영어 모두 가능 (예: “공항에서 체크인할 때”, “배가 아파요”, “bill”).</div>
+  <div class="flex" style="margin-top:10px"><input type="text" class="grow" id="sqIn" placeholder="찾고 싶은 상황이나 문장" value="${esc(SQ.q)}"><button class="big" data-a="dosearch">검색</button>${micBtn('sqMic','big g')}
+   <button class="hb" data-a="sqlang" id="sqLang">${SQ.lang==='ko-KR'?'🇰🇷 한국어로 말하기':'🇺🇸 영어로 말하기'}</button></div>
+  <div class="chips" style="margin-top:10px">${['공항 체크인','택시 타기','배가 아파요','메뉴 추천','할인','길 물어보기','여권 분실','와인 주문','bill'].map(s=>`<button class="cbtn" data-a="sqchip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div></div><div id="sqOut"></div>`;
+  $('#sqMic').textContent='🎤 말해서 검색';
+  $('#sqIn').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});
+  $('#sqMic').onclick=async()=>{const r=await mic($('#sqMic'),SQ.lang,t=>$('#sqIn').value=t);if(r){$('#sqIn').value=r.text;runSearch()}};
+  if(SQ.q)runSearch();
+}
+function runSearch(){
+  const q=$('#sqIn').value.trim();SQ.q=q;if(!q)return;
+  const r=searchAll(q),out=$('#sqOut');
+  const msg=r.cats.length||r.items.length?`‘${esc(q)}’ 관련 상황 ${r.cats.length}개, 표현 ${r.items.length}개를 찾았어요.`:`‘${esc(q)}’에 맞는 표현을 못 찾았어요. 다른 말로 다시 말해 보시거나 「번역」에서 직접 번역해 보세요.`;
+  out.innerHTML=`<div class="bubble"><div class="who">도우미</div>${msg}</div>
+  ${r.cats.length?`<div class="card"><h2>📂 관련 카테고리</h2><div class="chips">${r.cats.map(x=>`<button class="cbtn" data-a="opencat" data-c="${x.c.id}">${x.c.ic} ${esc(x.c.name)}</button>`).join('')}</div></div>`:''}
+  ${r.items.length?`<div class="card"><h2>💬 문장·단어</h2>${r.items.map(x=>row(x.p[0],x.p[1],'').replace('</div></div></div>',`</div></div></div>`).replace(/<div class="en">(.*?)<\/div>/,`<div class="en">$1<span class="tag">${x.c.ic} ${esc(x.c.name)} · ${x.kind}</span></div>`)).join('')}</div>`:''}
+  ${!r.items.length?`<div class="card"><button class="big g" data-a="totrans" data-q="${esc(q)}">🌐 이 문장 번역하기</button></div>`:''}`;
+}
+
+/* ======================= ⑥ 번역 (한글↔영어 음성 자동번역, 구글 번역) ======================= */
+let T={dir:'ko-en',text:'',out:''};
+const tl=()=>T.dir==='ko-en'?['ko','en']:['en','ko'];
+const decode=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
+async function gtranslate(text,sl,tl){
+  const r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+encodeURIComponent(S.set.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:text,source:sl,target:tl,format:'text'})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return decode((await r.json()).data.translations[0].translatedText);
+}
+const gLink=(text,sl,tl)=>`https://translate.google.com/?sl=${sl}&tl=${tl}&text=${encodeURIComponent(text)}&op=translate`;
+function rTrans(){
+  const[sl,tg]=tl(),el=$('#p-trans');
+  el.innerHTML=`<div class="card"><h2>${hdIc('ic-trans')}음성 번역</h2>
+  <div class="flex" style="justify-content:center;margin-bottom:8px"><span class="chip dd">${sl==='ko'?'🇰🇷 한국어':'🇺🇸 English'}</span><button class="sm" data-a="swap" title="방향 바꾸기">⇄</button><span class="chip dd">${tg==='ko'?'🇰🇷 한국어':'🇺🇸 English'}</span></div>
+  <textarea id="trIn" placeholder="${sl==='ko'?'한국어로 말하거나 입력하세요':'Speak or type in English'}">${esc(T.text)}</textarea>
+  <div class="flex" style="margin-top:8px">${micBtn('trMic','big')}<button class="big g" data-a="dotrans">번역</button><button class="big g" data-a="trclear">지우기</button></div>
+  <div id="trOut"></div>
+  <div class="hint">${S.set.key?'✔ 구글 번역 API 키가 설정되어 앱 안에서 바로 번역합니다.':'API 키가 없으면 「구글 번역에서 열기」로 연결됩니다. ⚙ 설정에서 구글 클라우드 번역 API 키를 넣으면 앱 안에서 바로 번역돼요.'}<br>입력한 문장은 번역을 위해 구글로 전송됩니다.</div></div>`;
+  $('#trMic').textContent='🎤 말하기 (자동 번역)';
+  $('#trMic').onclick=async()=>{const r=await mic($('#trMic'),sl==='ko'?'ko-KR':'en-US',t=>$('#trIn').value=t);if(r){$('#trIn').value=r.text;doTrans(true)}};
+  $('#trIn').addEventListener('input',e=>T.text=e.target.value);
+  if(T.text&&T.out)showTrans();
+}
+function showTrans(){
+  const[sl,tg]=tl(),text=$('#trIn').value.trim();
+  // 여행 회화집에서 비슷한 표현 추천
+  const sug=text?searchAll(text).items.slice(0,3):[];
+  $('#trOut').innerHTML=`<div class="res">${T.out?`<div class="sub">${tg==='en'?'English':'한국어'}</div><div class="big-en">${esc(T.out)}</div>
+   <div class="flex"><button class="big" data-a="trsay">🔊 ${tg==='en'?'읽어주기 (보여주기용)':'읽어주기'}</button><button class="big g" data-a="trcopy">복사</button>`:`<div class="flex">`}<a class="big g" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="${gLink(text,sl,tg)}">구글 번역에서 열기 ↗</a></div></div>
+   ${sug.length?`<div class="card" style="margin-top:10px"><h2>📘 회화집의 비슷한 표현</h2>${sug.map(x=>row(x.p[0],x.p[1])).join('')}</div>`:''}`;
+}
+async function doTrans(autoSay){
+  const[sl,tg]=tl(),text=$('#trIn').value.trim();T.text=text;if(!text)return toast('번역할 문장을 말하거나 입력해 주세요.');
+  T.out='';
+  if(S.set.key){
+    $('#trOut').innerHTML='<div class="res sub">번역 중…</div>';
+    try{T.out=await gtranslate(text,sl,tg)}catch(e){toast('번역 실패 ('+e.message+'). API 키·네트워크를 확인하세요.',4500)}
+  }
+  showTrans();
+  if(T.out&&autoSay)say(T.out,{lang:tg==='en'?S.set.accent:'ko-KR',rate:.85});
+}
+
+/* ======================= 설정·내보내기·가져오기 ======================= */
+function openSettings(){
+  const d=$('#dlgSet'),ev=voices.filter(v=>vlang(v).startsWith('en'));
+  d.innerHTML=`<h2 style="margin:0 0 6px">⚙ 설정</h2>
+  <label class="l">여행 출발일 (D-Day)</label><input type="date" id="sDep" value="${esc(S.set.depart)}">
+  <label class="l">원어민 목소리 (기기에 설치된 영어 음성)</label><select id="sVoice"><option value="">자동 (억양 설정에 따름)</option>${ev.map(v=>`<option value="${esc(v.name)}" ${S.set.voice===v.name?'selected':''}>${esc(v.name)} (${esc(vlang(v))})</option>`).join('')}</select>
+  <label class="l">구글 클라우드 번역 API 키 (선택 · 이 기기에만 저장)</label><input type="password" id="sKey" value="${esc(S.set.key)}" placeholder="비워 두면 구글 번역 링크로 연결" autocomplete="off">
+  <div class="sub">키는 Google Cloud 콘솔에서 Translation API를 켜고 발급합니다. 키 사용량은 요금이 부과될 수 있으니 허용 도메인·사용 한도를 꼭 제한하세요.</div>
+  <div class="flex" style="margin-top:14px"><button class="big" data-a="setsave">저장</button><button class="big g" data-a="export">⬇ 내보내기</button><button class="big g" data-a="import">⬆ 가져오기</button><button class="big g" data-a="resetprog">진도 초기화</button><button class="big g" data-a="closeset">닫기</button></div>`;
+  d.showModal();
+}
+function doExport(){
+  const data={app:'english-trip',version:1,custom:S.custom,cc:S.cc,myans:S.myans,fav:S.fav,done:S.done};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='english-trip-내학습.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('#fileIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());let n=0;
+    // 형식1: 내보내기 파일 / 형식2: {cats:[{name,ic,phrases:[[en,ko]]}]} 로 카테고리별 일괄 업데이트
+    if(j.custom)Object.keys(j.custom).forEach(k=>{S.custom[k]=S.custom[k]||[];j.custom[k].forEach(p=>{if(!S.custom[k].some(x=>x[0]===p[0])){S.custom[k].push(p);n++}})});
+    (j.cc||[]).forEach(c=>{if(!S.cc.some(x=>x.id===c.id))S.cc.push(c)});
+    Object.assign(S.myans,j.myans||{});Object.assign(S.fav,j.fav||{});Object.assign(S.done,j.done||{});
+    (j.cats||[]).forEach(c=>{let t=cats().find(x=>x.id===c.id||x.name===c.name);if(!t){t={id:'u'+Date.now()+Math.floor(Math.random()*999),ic:c.ic||'📌',name:c.name};S.cc.push(t)}
+      S.custom[t.id]=S.custom[t.id]||[];(c.phrases||[]).forEach(p=>{if(Array.isArray(p)&&p[0]&&!S.custom[t.id].some(x=>x[0]===p[0])){S.custom[t.id].push([p[0],p[1]||'']);n++}})});
+    save();toast(`가져오기 완료 (새 문장 ${n}개 반영)`);const cur=$$('.panel').find(p=>!p.classList.contains('hidden'));go(cur.id.slice(2));
+  }catch(err){toast('가져오기 실패: 올바른 JSON 파일이 아닙니다.')}
+});
+
+/* ======================= 클릭 이벤트 (data-a 위임) ======================= */
+const A={
+  say:b=>say(b.dataset.t),
+  slow:b=>say(b.dataset.t,{rate:.6}),
+  fav:b=>{const t=b.dataset.t;S.fav[t]?delete S.fav[t]:S.fav[t]=1;save();$$('[data-a=fav]').forEach(x=>{if(x.dataset.t===t)x.classList.toggle('fav',!!S.fav[t])})},
+  reveal:(b,e)=>{if(e.target.closest('button'))return;b.classList.toggle('show')},
+  hideko:()=>{S.hideKo=!S.hideKo;save();applyKo()},
+  settings:openSettings,closeset:()=>$('#dlgSet').close(),
+  setsave:()=>{S.set.depart=$('#sDep').value||S.set.depart;S.set.voice=$('#sVoice').value;S.set.key=$('#sKey').value.trim();save();$('#dlgSet').close();toast('설정을 저장했어요.');go($$('.panel').find(p=>!p.classList.contains('hidden')).id.slice(2))},
+  resetprog:()=>{if(confirm('학습 완료 기록을 모두 지울까요? (내 문장·답변은 유지)')){S.done={};save();$('#dlgSet').close();go('today')}},
+  export:doExport,import:()=>$('#fileIn').click(),
+  /* 일자별 */
+  sort:b=>{TD.sort=b.dataset.v;rToday()},
+  openday:b=>{TD.view=+b.dataset.n;rToday();window.scrollTo(0,0)},
+  backday:()=>{TD.view=null;rToday()},
+  finish:b=>{const n=+b.dataset.n;S.done[n]=!S.done[n];save();rToday();toast(S.done[n]?'👏 '+dLabel(n)+' 학습 완료!':'완료 표시를 해제했어요.')},
+  dpractice:b=>{const n=+b.dataset.n;L.src='day:'+n;L.i=0;L.mode=b.dataset.m==='listen'?'shadow':b.dataset.m==='dict'?'dict':'role';const c=dayInfo(n).cat;if(c&&c.dlg)L.rpc=c.id;go('listen')},
+  dqa:b=>{const n=+b.dataset.n,c=dayInfo(n).cat;QA.cat=c?c.id:'all';QA.list=[];QA.i=0;go('qa')},
+  playdlg:async b=>{const tok=++runTok,c=catById(b.dataset.c);for(const l of c.dlg.lines){if(tok!==runTok)return;await say(l[1]);await sleep(300)}},
+  /* 상황별 */
+  opencat:b=>{CT.cat=b.dataset.c;CT.tab='ph';go('cats')},
+  backcat:()=>{CT.cat=null;rCats()},
+  cattab:b=>{CT.tab=b.dataset.v;rCats()},
+  addcat:()=>{const n=prompt('새 카테고리 이름 (예: 지하철, 병원 예약)');if(!n||!n.trim())return;S.cc.push({id:'u'+Date.now(),ic:'📌',name:n.trim()});save();rCats()},
+  delcat:()=>{if(confirm('이 카테고리와 안의 내 문장을 삭제할까요?')){S.cc=S.cc.filter(c=>c.id!==CT.cat);delete S.custom[CT.cat];CT.cat=null;save();rCats()}},
+  addph:()=>{const en=$('#newEn').value.trim(),ko=$('#newKo').value.trim();if(!en)return toast('영어 문장을 입력해 주세요.');(S.custom[CT.cat]=S.custom[CT.cat]||[]).push([en,ko]);save();CT.tab='me';rCats();toast('추가했어요. 듣기·검색에도 반영됩니다.')},
+  delph:b=>{S.custom[CT.cat].splice(+b.dataset.i,1);save();rCats()},
+  catlisten:b=>{L.src='cat:'+b.dataset.c;L.i=0;L.mode='listen';go('listen')},
+  catqa:b=>{QA.cat=b.dataset.c;QA.list=[];QA.i=0;go('qa')},
+  roleplay:b=>{L.rpc=b.dataset.c;L.mode='role';go('listen')},
+  /* 질문 */
+  qacat:b=>{QA.cat=b.dataset.c;QA.list=[];QA.i=0;rQa()},
+  qsay:()=>say(QA.list[QA.i].q[0]),qslow:()=>say(QA.list[QA.i].q[0],{rate:.6}),
+  qcheck:qCheck,
+  qsave:()=>{const a=$('#qaAns').value.trim(),id=QA.list[QA.i].id;if(a)S.myans[id]=a;else delete S.myans[id];save();toast(a?'내 답변을 저장했어요. 다음에 다시 열면 불러옵니다.':'저장된 답변을 지웠어요.')},
+  qhint:()=>{$('#qaRes').innerHTML=`<div class="res">💡 ${esc(QA.list[QA.i].q[3])}<div class="sub" style="margin-top:6px">예) ${esc(QA.list[QA.i].q[2][0])}</div></div>`},
+  qnext:()=>{QA.i=(QA.i+1)%QA.list.length;rQa();say(QA.list[QA.i].q[0])},
+  qprev:()=>{QA.i=(QA.i-1+QA.list.length)%QA.list.length;rQa();say(QA.list[QA.i].q[0])},
+  qrand:()=>{QA.i=Math.floor(Math.random()*QA.list.length);rQa();say(QA.list[QA.i].q[0])},
+  /* 듣기·말하기 */
+  lmode:b=>{runTok++;stopSay();L.mode=b.dataset.v;L.i=0;rListen()},
+  playall:playAll,stopall:()=>{runTok++;stopSay();$$('#lList .row').forEach(r=>r.classList.remove('on'))},
+  lshuf:()=>{runTok++;stopSay();const p=shuffle(poolFor(L.src));L.src='tmp';L.tmp=p;rListen()},
+  lprev:()=>{const n=poolFor(L.src).length;L.i=(L.i-1+n)%n;rListen()},
+  lnext:()=>{const n=poolFor(L.src).length;L.i=(L.i+1)%n;rListen()},
+  dcheck:()=>{const p=poolFor(L.src)[L.i],a=$('#dtIn').value.trim();if(!a)return toast('들은 문장을 적어 주세요.');const d=diff(p[0],a);$('#dtRes').innerHTML=`<div class="res">${scoreBadge(d.score)} <span style="font-size:18px">${d.html}</span></div>`},
+  dshow:()=>{const p=poolFor(L.src)[L.i];$('#dtRes').innerHTML=`<div class="res"><div class="big-en">${esc(p[0])}</div><div class="sub">${esc(p[1])}</div></div>`;say(p[0])},
+  rpstart:()=>{const tok=++runTok;stopSay();L.ri=0;$('#rpLog').innerHTML='';$('#rpMine').innerHTML='';rpStep(tok)},
+  rpcheck:rpCheck,rphint:b=>{$('#rpIn').placeholder=b.dataset.t;toast('정답: '+b.dataset.t,5000)},
+  /* 검색 */
+  dosearch:runSearch,sqchip:b=>{$('#sqIn').value=b.dataset.q;runSearch()},
+  sqlang:()=>{SQ.lang=SQ.lang==='ko-KR'?'en-US':'ko-KR';$('#sqLang').textContent=SQ.lang==='ko-KR'?'🇰🇷 한국어로 말하기':'🇺🇸 영어로 말하기'},
+  totrans:b=>{T={dir:'ko-en',text:b.dataset.q,out:''};go('trans')},
+  /* 번역 */
+  swap:()=>{T.dir=T.dir==='ko-en'?'en-ko':'ko-en';T.text=T.out||T.text;T.out='';rTrans()},
+  dotrans:()=>doTrans(false),trclear:()=>{T.text='';T.out='';rTrans()},
+  trsay:()=>say(T.out,{lang:tl()[1]==='en'?S.set.accent:'ko-KR',rate:.85}),
+  trcopy:()=>{navigator.clipboard&&navigator.clipboard.writeText(T.out).then(()=>toast('복사했어요.'),()=>toast('복사하지 못했어요.'))}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){if(b.tagName==='A')return;f(b,e)}});
+function applyKo(){document.body.classList.toggle('hideko',!!S.hideKo);$('#hbKo').textContent=S.hideKo?'👁 한글 보이기':'👁 한글 가리기'}
+applyKo();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+go('today');
+</script>
+</body>
+</html>

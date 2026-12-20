@@ -1,0 +1,26 @@
+# 여행 영어 회화 전용 정적 사이트 (빌드 없음)
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    # 음성 인식(말하기 연습·음성 번역)을 위해 마이크 허용
+    Permissions-Policy = "microphone=(self), camera=(), geolocation=()"
+    X-Robots-Tag = "noindex, nofollow"
+    # 구글 번역 API 키를 넣어 쓸 때만 translation.googleapis.com 으로 통신합니다.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://translation.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"
