@@ -671,10 +671,144 @@ const PART3=[
 ]}
 ];
 PART3[0].part='3구간 · 이동';
+/* ===== 4구간: 먹고 즐기기 (3/22~4/25, 5주) ===== */
+const PART4=[
+{theme:'식당 입장·주문',ic:'🍽️',days:[
+ LS('자리 안내·예약',[['table','테이블'],['reservation','예약'],['waiting list','대기']],
+  [["A table for two, please.","두 명 자리로 부탁합니다."],["Do you have a table by the window?","창가 자리 있나요?"],["I have a reservation at eight.","8시에 예약했어요."],["How long is the wait?","얼마나 기다려야 하나요?"],["Can we sit outside?","야외에 앉아도 될까요?"]],
+  '식당 입장',[S_("Good evening. Do you have a reservation?","안녕하세요. 예약하셨나요?"),M_("Yes, under Kim, at eight.","네, 김 이름으로 8시에 했어요."),S_("Right this way. Inside or outside?","이쪽으로 오세요. 실내가 좋으세요, 야외가 좋으세요?"),M_("Outside, please.","야외로 부탁해요."),S_("Here is your table. The menu is on the table.","여기 자리입니다. 메뉴는 테이블 위에 있어요."),M_("Thank you.","감사합니다.")],
+  [QQ("How many people?","몇 분이세요?",["Two, please.","A table for four, please.","Just me."],"... , please."),QQ("Inside or outside?","실내인가요, 야외인가요?",["Outside, please.","Inside is fine.","Do you have a table by the window?"],"Outside / Inside")]),
+ LS('메뉴 보기·추천',[['menu','메뉴'],['special','오늘의 특선'],['recommend','추천하다']],
+  [["Could I see the menu, please?","메뉴판 좀 주시겠어요?"],["Do you have an English menu?","영어 메뉴가 있나요?"],["What do you recommend?","뭘 추천하세요?"],["What is today's special?","오늘의 특선은 뭐예요?"],["What is in this dish?","이 요리에는 뭐가 들어가나요?"]],
+  '메뉴 묻기',[M_("Excuse me, do you have an English menu?","실례합니다, 영어 메뉴가 있나요?"),S_("Yes, here you are.","네, 여기 있습니다."),M_("What do you recommend?","뭘 추천하세요?"),S_("Today's special is grilled fish with potatoes.","오늘의 특선은 감자를 곁들인 생선구이예요."),M_("That sounds good. What comes with it?","좋겠네요. 같이 나오는 게 뭐예요?"),S_("It comes with a salad.","샐러드가 같이 나와요.")],
+  [QQ("Do you need more time?","시간이 더 필요하세요?",["Yes, a few more minutes, please.","No, I'm ready to order.","Could you recommend something?"],"Yes, ... / No, ..."),QQ("Would you like to hear today's special?","오늘의 특선을 들으시겠어요?",["Yes, please.","No, thank you. I know what I want.","Yes, what is it?"],"Yes, ... / No, ...")]),
+ LS('음료·와인 주문',[['glass','잔'],['bottle','병'],['still water','탄산 없는 물']],
+  [["A glass of red wine, please.","레드 와인 한 잔 주세요."],["We'll have a bottle of the house wine.","하우스 와인으로 한 병 할게요."],["Still water, please.","탄산 없는 물로 주세요."],["Could we have some tap water?","수돗물 좀 주시겠어요?"],["Two beers, please.","맥주 두 잔 주세요."]],
+  '음료 주문',[S_("Hello. Can I get you something to drink?","안녕하세요. 음료 먼저 드릴까요?"),M_("A glass of red wine, please.","레드 와인 한 잔 주세요."),S_("Of course. And for your wife?","물론이죠. 부인께는요?"),M_("She'll have a sparkling water.","아내는 탄산수로 할게요."),S_("Any bread or olives while you wait?","기다리는 동안 빵이나 올리브 드릴까요?"),M_("Yes, please. Thank you.","네, 주세요. 감사합니다.")],
+  [QQ("What would you like to drink?","음료는 뭘로 드릴까요?",["A glass of red wine, please.","Two beers, please.","Still water, please."],"A ..., please."),QQ("Still or sparkling water?","탄산 없는 물이 좋으세요, 탄산수가 좋으세요?",["Still, please.","Sparkling, please.","Tap water is fine."],"Still / Sparkling")]),
+ LS('음식 주문하기',[['starter','전식'],['main course','메인 요리'],['dessert','후식']],
+  [["I'll have the grilled fish.","구운 생선으로 할게요."],["Could we share a starter?","전식을 나눠 먹을 수 있나요?"],["Medium, please.","미디엄으로 해 주세요."],["Is the portion big?","양이 많은가요?"],["That's all for now, thank you.","일단 그게 다예요, 감사합니다."]],
+  '음식 주문',[S_("Are you ready to order?","주문하시겠어요?"),M_("Yes. We'll share a starter, the grilled octopus.","네. 전식으로 문어구이를 나눠 먹을게요."),S_("Great. And for the main course?","좋아요. 메인 요리는요?"),M_("I'll have the grilled fish.","저는 생선구이로 할게요."),S_("Anything else?","다른 건요?"),M_("That's all for now, thank you.","일단 그게 다예요, 감사합니다.")],
+  [QQ("Are you ready to order?","주문하시겠어요?",["Yes, I'll have the grilled fish.","Not yet. One more minute, please.","Yes, we'll share a starter."],"Yes, I'll have ... / Not yet."),QQ("How would you like your steak?","스테이크는 어떻게 익혀 드릴까요?",["Medium, please.","Well done, please.","Medium rare, please."],"Medium / Well done / Rare")]),
+ LS('알레르기·못 먹는 음식',[['allergy','알레르기'],['vegetarian','채식'],['spicy','매운']],
+  [["I'm allergic to nuts.","견과류 알레르기가 있어요."],["Does this contain shellfish?","이 음식에 갑각류가 들어 있나요?"],["I don't eat pork.","돼지고기는 먹지 않아요."],["Is this dish spicy?","이 음식은 매운가요?"],["Do you have a vegetarian option?","채식 메뉴가 있나요?"]],
+  '알레르기 알리기',[M_("Excuse me, I'm allergic to nuts.","실례합니다, 견과류 알레르기가 있어요."),S_("Thank you for telling me. Which dish are you thinking of?","알려 주셔서 감사합니다. 어떤 요리를 생각하세요?"),M_("The chicken salad. Does it contain nuts?","치킨 샐러드요. 견과류가 들어 있나요?"),S_("Yes, it has almonds. I can make it without.","네, 아몬드가 들어가요. 빼고 만들 수 있어요."),M_("Yes, please, without nuts.","네, 견과류 빼고 부탁해요."),S_("No problem. I'll tell the kitchen.","문제없어요. 주방에 말할게요.")],
+  [QQ("Do you have any allergies?","알레르기가 있으세요?",["Yes, I'm allergic to nuts.","No, I don't.","Yes, shellfish."],"Yes, I'm allergic to ... / No."),QQ("Is it okay if it's a little spicy?","조금 매워도 괜찮으세요?",["Yes, that's fine.","No, not spicy, please.","A little is okay."],"Yes, ... / No, ...")]),
+ LS('맛 표현·추가 주문',[['delicious','맛있는'],['another','하나 더'],['to go','포장']],
+  [["This is delicious.","정말 맛있어요."],["Could I have another glass of water?","물 한 잔 더 주시겠어요?"],["Could we have some more bread?","빵을 더 주시겠어요?"],["Could I have this to go?","이걸 포장해 주시겠어요?"],["Everything was great.","모든 게 훌륭했어요."]],
+  '식사 중',[S_("How is everything?","음식은 어떠세요?"),M_("It's delicious, thank you.","맛있어요, 감사합니다."),S_("Would you like anything else?","더 필요하신 게 있나요?"),M_("Could we have some more bread, please?","빵을 더 주시겠어요?"),S_("Of course.","물론이죠."),M_("And could I have this to go? We can't finish it.","이것도 포장해 주시겠어요? 다 못 먹겠어요.")],
+  [QQ("How is everything?","음식은 어떠세요?",["It's delicious, thank you.","Everything is great.","It's very good, thanks."],"It's ... / Everything is ..."),QQ("Would you like dessert?","후식 드시겠어요?",["Yes, what do you have?","No, thank you. We're full.","Just coffee, please."],"Yes, ... / No, ...")])
+]},
+{theme:'식당 요청·계산·문제',ic:'🧾',days:[
+ LS('요청·주문 변경',[['fork','포크'],['napkin','냅킨'],['sauce','소스']],
+  [["Could I have a fork, please?","포크 좀 주시겠어요?"],["Could I change my order?","주문을 바꿀 수 있나요?"],["Could I have it without onions?","양파는 빼 주시겠어요?"],["Could I have the sauce on the side?","소스는 따로 주시겠어요?"],["Excuse me, could you help us?","실례합니다, 도와주시겠어요?"]],
+  '주문 변경',[M_("Excuse me, could I change my order?","실례합니다, 주문을 바꿀 수 있나요?"),S_("Of course. What would you like instead?","물론이죠. 어떤 걸로 바꾸시겠어요?"),M_("Could I have the pasta instead of the fish?","생선 대신 파스타로 할 수 있나요?"),S_("Sure. Anything else?","그럼요. 다른 건요?"),M_("Could I have it without onions?","양파는 빼 주시겠어요?"),S_("No problem.","문제없어요.")],
+  [QQ("What can I do for you?","무엇을 도와드릴까요?",["Could I change my order?","Could I have a fork, please?","Could I have some water?"],"Could I ...?"),QQ("Would you like it with or without onions?","양파를 넣을까요, 뺄까요?",["Without onions, please.","With onions is fine.","The sauce on the side, please."],"Without ... / With ...")]),
+ LS('주문 문제·불만',[['wrong','잘못된'],['cold','식은'],['missing','빠진']],
+  [["This is not what I ordered.","이건 제가 주문한 게 아니에요."],["My food is cold.","음식이 식었어요."],["We're still waiting for our drinks.","음료를 아직 기다리고 있어요."],["There's a mistake on the bill.","계산서에 실수가 있어요."],["Could you take it back, please?","가져가 주시겠어요?"]],
+  '주문이 잘못됐을 때',[M_("Excuse me, this is not what I ordered.","실례합니다, 이건 제가 주문한 게 아니에요."),S_("I'm so sorry. What did you order?","정말 죄송합니다. 무엇을 주문하셨죠?"),M_("The grilled fish. This is chicken.","생선구이요. 이건 닭고기예요."),S_("I'll fix it right away.","바로 고쳐 드리겠습니다."),M_("Thank you. How long will it take?","감사합니다. 얼마나 걸릴까요?"),S_("About ten minutes. We're very sorry.","10분쯤요. 정말 죄송합니다.")],
+  [QQ("Is there a problem?","문제가 있으신가요?",["Yes, this is not what I ordered.","Yes, my food is cold.","No, everything is fine."],"Yes, ... / No, ..."),QQ("What did you order?","무엇을 주문하셨나요?",["The grilled fish.","The pasta with seafood.","One steak and one salad."],"The ... / One ...")]),
+ LS('계산서·카드·팁',[['bill','계산서'],['tip','팁'],['service charge','봉사료']],
+  [["Could we have the bill, please?","계산서 주시겠어요?"],["Is the service charge included?","봉사료가 포함돼 있나요?"],["Can we pay separately?","따로 계산할 수 있나요?"],["Can I pay by card?","카드로 계산할 수 있나요?"],["Keep the change.","잔돈은 가지세요."]],
+  '계산하기',[M_("Excuse me, could we have the bill, please?","실례합니다, 계산서 주시겠어요?"),S_("Of course. Here you are.","물론이죠. 여기 있습니다."),M_("Is the service charge included?","봉사료가 포함돼 있나요?"),S_("No, it isn't. A tip is up to you.","아니요. 팁은 마음대로 주시면 됩니다."),M_("Okay. Can I pay by card?","알겠어요. 카드로 계산할 수 있나요?"),S_("Yes. Please enter your PIN.","네. 비밀번호를 입력해 주세요.")],
+  [QQ("Together or separate?","함께 계산하시나요, 따로 하시나요?",["Together, please.","Separate, please.","Can we split it in half?"],"Together / Separate"),QQ("Cash or card?","현금인가요, 카드인가요?",["Card, please.","Cash, please.","Can I pay by card?"],"Card / Cash")]),
+ LS('카페·커피 주문',[['latte','라테'],['espresso','에스프레소'],['to go','포장']],
+  [["A coffee with milk, please.","우유 넣은 커피 주세요."],["An espresso and a small water.","에스프레소 한 잔과 작은 물이요."],["To go, please.","포장해 주세요."],["Could I have it with oat milk?","오트밀크로 주시겠어요?"],["Do you have Wi-Fi?","와이파이가 있나요?"]],
+  '카페',[S_("Hi. What can I get you?","안녕하세요. 뭘 드릴까요?"),M_("A latte, please.","라테 주세요."),S_("Hot or iced?","따뜻한 걸로요, 아이스로요?"),M_("Hot, please. To go.","따뜻한 걸로, 포장해 주세요."),S_("Anything to eat?","드실 건 없으세요?"),M_("A croissant, please.","크루아상 하나 주세요.")],
+  [QQ("What can I get you?","뭘 드릴까요?",["A latte, please.","An espresso, please.","A coffee with milk, please."],"A ..., please."),QQ("For here or to go?","드시고 가세요, 포장하세요?",["For here, please.","To go, please.","To go, with a lid, please."],"For here / To go")]),
+ LS('와인바·타파스바',[['tapas','타파스'],['house wine','하우스 와인'],['bar','바(카운터)']],
+  [["What tapas do you recommend?","어떤 타파스를 추천하세요?"],["We'd like to try a few dishes.","몇 가지 요리를 맛보고 싶어요."],["A glass of the local wine, please.","지역 와인 한 잔 주세요."],["Can we sit at the bar?","바에 앉아도 될까요?"],["What is this wine like?","이 와인은 어떤 맛이에요?"]],
+  '타파스바',[M_("Hi, can we sit at the bar?","안녕하세요, 바에 앉아도 될까요?"),S_("Sure. Here is the menu.","그럼요. 메뉴 여기 있습니다."),M_("What tapas do you recommend?","어떤 타파스를 추천하세요?"),S_("The fried squid and the ham are very popular.","오징어튀김과 하몬이 아주 인기예요."),M_("We'll take both, and two glasses of the house wine.","둘 다 주시고, 하우스 와인 두 잔 주세요."),S_("Perfect.","좋아요.")],
+  [QQ("What would you like to try?","어떤 걸 드셔 보시겠어요?",["The fried squid and the ham.","What do you recommend?","A few small dishes, please."],"The ... / What do you recommend?"),QQ("Red or white wine?","레드와 화이트 중 어느 쪽이세요?",["Red, please.","White, please.","What do you recommend?"],"Red / White")]),
+ LS('와이너리·시음',[['tasting','시음'],['vineyard','포도밭'],['dry','드라이한']],
+  [["Could we try the wine first?","먼저 와인을 시음해 볼 수 있나요?"],["Is it sweet or dry?","달콤한가요, 드라이한가요?"],["How much is a tasting?","시음은 얼마예요?"],["I'll take two bottles of this one.","이걸로 두 병 살게요."],["Can you ship it to Korea?","한국으로 배송할 수 있나요?"]],
+  '와인 시음',[M_("Hello, could we do a wine tasting?","안녕하세요, 와인 시음을 할 수 있을까요?"),S_("Of course. We have three wines today.","물론이죠. 오늘은 와인이 세 가지 있어요."),M_("Is the red wine sweet or dry?","레드 와인은 달콤한가요, 드라이한가요?"),S_("It's dry, with a fruity taste.","드라이하고 과일 향이 나요."),M_("I like it. I'll take two bottles.","마음에 들어요. 두 병 살게요."),S_("Wonderful. Thank you.","좋아요. 감사합니다.")],
+  [QQ("Would you like to taste the wine?","와인을 시음해 보시겠어요?",["Yes, please.","Yes, the red one first.","No, thank you."],"Yes, ... / No, ..."),QQ("Do you prefer sweet or dry?","단 맛과 드라이한 맛 중 어느 쪽이세요?",["Dry, please.","Sweet, please.","Either is fine."],"Dry / Sweet / Either")])
+]},
+{theme:'시장·빵집·마트',ic:'🥖',days:[
+ LS('시장 가격 묻기',[['stall','가판대'],['fresh','신선한'],['price','가격']],
+  [["How much is this?","이건 얼마예요?"],["How much per kilo?","1킬로에 얼마예요?"],["Is it fresh?","신선한가요?"],["Could I try one?","하나 맛봐도 될까요?"],["That's too expensive.","너무 비싸요."]],
+  '시장에서',[M_("Excuse me, how much per kilo?","실례합니다, 1킬로에 얼마예요?"),S_("Three euros a kilo.","1킬로에 3유로예요."),M_("Is it fresh?","신선한가요?"),S_("Yes, we got it this morning.","네, 오늘 아침에 들어왔어요."),M_("Could I try one?","하나 맛봐도 될까요?"),S_("Of course. Here you are.","물론이죠. 여기 있어요.")],
+  [QQ("How much would you like?","얼마나 드릴까요?",["Half a kilo, please.","One kilo, please.","Just five, please."],"Half a kilo / One kilo"),QQ("Would you like to try one?","하나 드셔 보시겠어요?",["Yes, please.","No, thank you.","Yes, thank you. It looks good."],"Yes, ... / No, ...")]),
+ LS('과일·채소 사기',[['apple','사과'],['tomato','토마토'],['bag','봉지']],
+  [["Half a kilo of tomatoes, please.","토마토 반 킬로 주세요."],["Six oranges, please.","오렌지 여섯 개 주세요."],["Could I have a bag?","봉지 좀 주시겠어요?"],["Is it ripe?","잘 익었나요?"],["That's all, thank you.","그게 다예요, 감사합니다."]],
+  '과일 가게',[S_("Hello! What would you like?","안녕하세요! 뭘 드릴까요?"),M_("Half a kilo of tomatoes, please.","토마토 반 킬로 주세요."),S_("Anything else?","다른 건요?"),M_("Six oranges, too. Are they sweet?","오렌지 여섯 개도요. 단가요?"),S_("Very sweet. Here you are.","아주 달아요. 여기 있습니다."),M_("Thank you. That's all.","감사합니다. 그게 다예요.")],
+  [QQ("What would you like?","뭘 드릴까요?",["Half a kilo of tomatoes, please.","Six oranges, please.","Two apples, please."],"... , please."),QQ("Anything else?","다른 건요?",["No, that's all.","Yes, some grapes.","Yes, a bag, please."],"No, ... / Yes, ...")]),
+ LS('빵집',[['bread','빵'],['pastry','페이스트리'],['custard tart','커스터드 타르트']],
+  [["Two croissants and one baguette, please.","크루아상 두 개와 바게트 하나 주세요."],["What is this pastry?","이 페이스트리는 뭐예요?"],["Is it still warm?","아직 따뜻한가요?"],["Could you cut it for me?","잘라 주시겠어요?"],["I'd like to try the custard tart.","커스터드 타르트를 먹어 보고 싶어요."]],
+  '빵집',[M_("Hello. What is this pastry?","안녕하세요. 이 페이스트리는 뭐예요?"),S_("It's a custard tart. It's famous here.","커스터드 타르트예요. 여기서 유명해요."),M_("I'll take two, please.","두 개 주세요."),S_("Anything else?","다른 건요?"),M_("A baguette too.","바게트도 하나요."),S_("That's four euros fifty.","4유로 50센트입니다.")],
+  [QQ("What can I get you?","뭘 드릴까요?",["Two custard tarts, please.","A baguette, please.","Two croissants, please."],"... , please."),QQ("Eat here or take away?","여기서 드시나요, 가져가시나요?",["Eat here, please.","Take away, please.","To go, please."],"Eat here / Take away")]),
+ LS('마트 쇼핑',[['aisle','통로'],['basket','장바구니'],['checkout','계산대']],
+  [["Where can I find the water?","물은 어디에 있나요?"],["Which aisle is the milk in?","우유는 몇 번 통로에 있어요?"],["Do I need to pay for a bag?","봉투는 돈을 내야 하나요?"],["Where is the checkout?","계산대는 어디예요?"],["Is there a self-checkout?","셀프 계산대가 있나요?"]],
+  '마트',[M_("Excuse me, where can I find the water?","실례합니다, 물은 어디에 있나요?"),S_("Aisle five, on the left.","5번 통로 왼쪽이에요."),M_("Thank you. Where is the checkout?","감사합니다. 계산대는 어디예요?"),S_("Over there, by the entrance.","저쪽 입구 옆이에요."),M_("Do I need to pay for a bag?","봉투는 돈을 내야 하나요?"),S_("Yes, it's ten cents.","네, 10센트예요.")],
+  [QQ("Are you looking for something?","찾으시는 게 있나요?",["Yes, where is the water?","Yes, where is the milk?","No, thank you. I'm just looking."],"Yes, where is ...? / No, ..."),QQ("Do you need a bag?","봉투가 필요하세요?",["Yes, please.","No, thank you. I have my own.","Yes, a big one, please."],"Yes, ... / No, ...")]),
+ LS('아이스크림·간식',[['snack','간식'],['ice cream','아이스크림'],['flavor','맛(종류)']],
+  [["Two scoops, please.","두 스쿱 주세요."],["A cone, please.","콘으로 주세요."],["What flavors do you have?","어떤 맛이 있어요?"],["Could I get a small bag?","작은 봉투를 받을 수 있나요?"],["Could you heat it up?","데워 주시겠어요?"]],
+  '아이스크림 가게',[S_("Hi! What flavor would you like?","안녕하세요! 어떤 맛으로 드릴까요?"),M_("What flavors do you have?","어떤 맛이 있어요?"),S_("Chocolate, strawberry, lemon, and pistachio.","초콜릿, 딸기, 레몬, 피스타치오요."),M_("Two scoops, please. Chocolate and lemon.","두 스쿱 주세요. 초콜릿과 레몬이요."),S_("A cone or a cup?","콘이 좋으세요, 컵이 좋으세요?"),M_("A cone, please.","콘으로 주세요.")],
+  [QQ("What flavor would you like?","어떤 맛으로 드릴까요?",["Chocolate and lemon, please.","Strawberry, please.","What do you recommend?"],"... , please."),QQ("A cone or a cup?","콘인가요, 컵인가요?",["A cone, please.","A cup, please.","A small cup, please."],"A cone / A cup")]),
+ LS('시장 흥정·할인',[['discount','할인'],['cheaper','더 싼'],['deal','거래']],
+  [["Could you give me a discount?","할인해 주시겠어요?"],["Is there a cheaper one?","더 싼 게 있나요?"],["If I buy two, how much?","두 개 사면 얼마예요?"],["I'll think about it.","생각해 볼게요."],["Okay, I'll take it.","좋아요, 살게요."]],
+  '흥정',[M_("How much is this scarf?","이 스카프 얼마예요?"),S_("Twenty euros.","20유로예요."),M_("Could you give me a discount?","할인해 주시겠어요?"),S_("If you buy two, eighteen each.","두 개 사면 하나에 18유로예요."),M_("Okay, I'll take two.","좋아요, 두 개 살게요."),S_("Great. Thank you.","좋아요. 감사합니다.")],
+  [QQ("Would you like to buy it?","사시겠어요?",["Yes, I'll take it.","I'll think about it.","Is there a cheaper one?"],"Yes, ... / I'll think ..."),QQ("How many would you like?","몇 개 드릴까요?",["Two, please.","Just one, thank you.","Three, if you give me a discount."],"숫자 + , please.")])
+]},
+{theme:'쇼핑·교환·환불',ic:'🛍️',days:[
+ LS('사이즈·피팅룸',[['size','사이즈'],['fitting room','탈의실'],['try on','입어 보다']],
+  [["Can I try this on?","이거 입어 봐도 될까요?"],["Where is the fitting room?","탈의실은 어디예요?"],["Do you have this in a medium?","이거 M 사이즈 있나요?"],["It's too small.","너무 작아요."],["Do you have another color?","다른 색이 있나요?"]],
+  '옷 가게',[M_("Excuse me, can I try this on?","실례합니다, 이거 입어 봐도 될까요?"),S_("Of course. The fitting room is over there.","물론이죠. 탈의실은 저쪽이에요."),M_("Do you have this in a medium?","이거 M 사이즈 있나요?"),S_("Let me check. Yes, here you are.","확인해 볼게요. 네, 여기 있어요."),M_("It fits well. I'll take it.","잘 맞아요. 이걸로 할게요."),S_("Great.","좋아요.")],
+  [QQ("What size are you?","사이즈가 어떻게 되세요?",["I'm a medium.","Small, please.","I'm not sure. Could you measure me?"],"I'm a ..."),QQ("How does it fit?","잘 맞나요?",["It fits well.","It's too small.","It's a bit big."],"It fits ... / It's too ...")]),
+ LS('가격·세일',[['sale','세일'],['price tag','가격표'],['on sale','할인 중']],
+  [["How much is this?","이거 얼마예요?"],["Is this on sale?","이건 할인 중인가요?"],["Is there a discount for two?","두 개 사면 할인되나요?"],["It's over my budget.","예산을 넘어요."],["Do you have anything cheaper?","더 저렴한 게 있나요?"]],
+  '세일 묻기',[M_("Excuse me, is this on sale?","실례합니다, 이건 할인 중인가요?"),S_("Yes, it's thirty percent off.","네, 30퍼센트 할인이에요."),M_("How much is it now?","지금 얼마예요?"),S_("Forty-five euros.","45유로입니다."),M_("That's good. I'll take it.","좋네요. 살게요."),S_("Would you like a bag?","봉투 드릴까요?")],
+  [QQ("Can I help you?","도와드릴까요?",["Yes, is this on sale?","Yes, how much is this?","No, thank you. I'm just looking."],"Yes, ... / No, ..."),QQ("Would you like a bag?","봉투 드릴까요?",["Yes, please.","No, thank you.","A small one, please."],"Yes, please. / No, ...")]),
+ LS('선물·포장',[['gift','선물'],['wrap','포장하다'],['souvenir','기념품']],
+  [["I'm looking for a gift.","선물을 찾고 있어요."],["Could you wrap it as a gift?","선물용으로 포장해 주시겠어요?"],["What is popular here?","여기서 인기 있는 게 뭐예요?"],["Is it made in Portugal?","포르투갈에서 만든 건가요?"],["Do you have a souvenir for about twenty euros?","20유로쯤 하는 기념품이 있나요?"]],
+  '선물 고르기',[M_("Hello, I'm looking for a gift for my friend.","안녕하세요, 친구에게 줄 선물을 찾고 있어요."),S_("What does your friend like?","친구분은 뭘 좋아하세요?"),M_("She likes tea and ceramics.","차와 도자기를 좋아해요."),S_("These tiles are popular. They are made here.","이 타일이 인기예요. 여기서 만든 거예요."),M_("They're beautiful. Could you wrap it as a gift?","예쁘네요. 선물용으로 포장해 주시겠어요?"),S_("Of course.","물론이죠.")],
+  [QQ("What are you looking for?","무엇을 찾으세요?",["I'm looking for a gift.","I'm looking for a souvenir.","A small gift for a friend."],"I'm looking for ..."),QQ("What is your budget?","예산이 어떻게 되세요?",["About twenty euros.","Under thirty euros.","I'm not sure yet."],"About ... / Under ...")]),
+ LS('결제·택스리펀드',[['tax refund','세금 환급'],['passport','여권'],['form','서류']],
+  [["Can I pay by card?","카드로 계산할 수 있나요?"],["Could I have a tax refund form?","택스리펀드 서류를 받을 수 있나요?"],["I need to show my passport.","여권을 보여 드려야 해요."],["Where do I get the refund?","환급은 어디서 받나요?"],["Could I have a receipt?","영수증 주시겠어요?"]],
+  '택스리펀드',[M_("Hello. Can I get a tax refund for this?","안녕하세요. 이건 택스리펀드가 되나요?"),S_("Yes, if you spend over fifty euros.","네, 50유로 이상 쓰셨다면요."),M_("Here is my passport.","여권 여기 있어요."),S_("Thank you. Please fill out this form.","감사합니다. 이 서류를 작성해 주세요."),M_("Where do I get the refund?","환급은 어디서 받나요?"),S_("At the airport, before you check in.","공항에서, 체크인 전에 받으세요.")],
+  [QQ("Would you like a tax refund form?","택스리펀드 서류를 드릴까요?",["Yes, please.","Yes, here is my passport.","No, thank you."],"Yes, ... / No, ..."),QQ("How would you like to pay?","어떻게 계산하시겠어요?",["By card, please.","In cash, please.","Card, please."],"By card / In cash")]),
+ LS('교환·환불',[['refund','환불'],['exchange','교환'],['receipt','영수증']],
+  [["I'd like to return this.","이걸 반품하고 싶어요."],["I'd like a refund, please.","환불해 주세요."],["Could I exchange it for a larger size?","더 큰 사이즈로 교환할 수 있나요?"],["I have the receipt.","영수증이 있어요."],["How long do I have to return it?","언제까지 반품할 수 있나요?"]],
+  '환불',[M_("Hello, I'd like to return this.","안녕하세요, 이걸 반품하고 싶어요."),S_("What's the problem?","무슨 문제가 있나요?"),M_("It's too small. I'd like a refund.","너무 작아요. 환불해 주세요."),S_("Do you have the receipt?","영수증이 있으세요?"),M_("Yes, here it is.","네, 여기 있어요."),S_("Okay. I'll refund it to your card.","알겠습니다. 카드로 환불해 드릴게요.")],
+  [QQ("What's the problem?","무슨 문제가 있나요?",["It's too small.","It doesn't work.","It has a hole."],"It's ... / It doesn't ..."),QQ("Would you like a refund or an exchange?","환불을 원하세요, 교환을 원하세요?",["A refund, please.","An exchange, please.","Could I exchange it for a larger size?"],"A refund / An exchange")]),
+ LS('불량·불만 제기',[['broken','고장 난'],['defective','결함이 있는'],['complaint','불만']],
+  [["This doesn't work.","이게 작동하지 않아요."],["It's broken.","고장 났어요."],["There's a hole in this shirt.","이 셔츠에 구멍이 있어요."],["I bought it yesterday.","어제 샀어요."],["Could I speak to the manager?","매니저와 이야기할 수 있을까요?"]],
+  '불량품',[M_("Excuse me, this doesn't work.","실례합니다, 이게 작동하지 않아요."),S_("I'm sorry. When did you buy it?","죄송합니다. 언제 사셨나요?"),M_("Yesterday. Here is the receipt.","어제요. 영수증 여기 있어요."),S_("Let me see. Yes, it's defective.","볼게요. 네, 불량이네요."),M_("Could I exchange it?","교환할 수 있을까요?"),S_("Of course. I'll get you a new one.","물론이죠. 새 걸로 가져다 드릴게요.")],
+  [QQ("When did you buy it?","언제 사셨나요?",["Yesterday.","This morning.","Two days ago."],"Yesterday. / ... ago."),QQ("Do you have the receipt?","영수증이 있으세요?",["Yes, here it is.","No, I lost it. Sorry.","It's in my email."],"Yes, ... / No, ...")])
+]},
+{theme:'관광지·입장·안내',ic:'🏛️',days:[
+ LS('입장권 구입',[['admission','입장료'],['adult','성인'],['discount','할인']],
+  [["Two adult tickets, please.","성인 표 두 장 주세요."],["How much is admission?","입장료가 얼마예요?"],["Is there a discount for students?","학생 할인이 있나요?"],["Is it free for children?","어린이는 무료인가요?"],["What time does it close?","몇 시에 닫나요?"]],
+  '매표소',[M_("Hello. Two adult tickets, please.","안녕하세요. 성인 표 두 장 주세요."),S_("That's thirty euros.","30유로입니다."),M_("Is there a discount for seniors?","경로 할인이 있나요?"),S_("Yes, fifty percent. May I see an ID?","네, 50퍼센트요. 신분증을 보여주시겠어요?"),M_("Here you are.","여기 있습니다."),S_("Thank you. Here are your tickets.","감사합니다. 표 여기 있어요.")],
+  [QQ("How many tickets?","표가 몇 장 필요하세요?",["Two adult tickets, please.","Two adults and one child.","Just one, please."],"... tickets, please."),QQ("Would you like a guided tour?","가이드 투어를 하시겠어요?",["Yes, please.","No, thank you.","How much is it?"],"Yes, ... / No, ...")]),
+ LS('예약 시간·입장',[['time slot','입장 시간대'],['booking','예약'],['entrance','입구']],
+  [["I booked tickets online.","온라인으로 표를 예약했어요."],["Here is my QR code.","QR 코드 여기 있습니다."],["Our entry time is ten thirty.","입장 시간은 10시 30분이에요."],["Are we too early?","우리가 너무 일찍 왔나요?"],["Where is the entrance?","입구는 어디예요?"]],
+  '예약 입장',[M_("Hello, I booked tickets online.","안녕하세요, 온라인으로 표를 예약했어요."),S_("May I see your QR code?","QR 코드를 보여주시겠어요?"),M_("Here you are. Our entry time is ten thirty.","여기 있습니다. 입장 시간은 10시 30분이에요."),S_("You're a little early. Please wait here.","조금 일찍 오셨네요. 여기서 기다려 주세요."),M_("How long will we wait?","얼마나 기다려야 하나요?"),S_("About ten minutes.","10분쯤요.")],
+  [QQ("Do you have a reservation?","예약하셨나요?",["Yes, I booked online.","Yes, here is my QR code.","No, can I buy tickets here?"],"Yes, ... / No, ..."),QQ("What is your entry time?","입장 시간이 몇 시인가요?",["Ten thirty.","Eleven o'clock.","Two fifteen."],"시각 + .")]),
+ LS('오디오 가이드·안내 책자',[['audio guide','오디오 가이드'],['guided tour','가이드 투어'],['language','언어']],
+  [["Do you have an audio guide in Korean?","한국어 오디오 가이드가 있나요?"],["How long is the tour?","투어는 얼마나 걸리나요?"],["Where does the tour start?","투어는 어디서 시작하나요?"],["Is there a map of the site?","안내 지도가 있나요?"],["Could I have a brochure in English?","영어 안내 책자를 받을 수 있나요?"]],
+  '오디오 가이드',[M_("Excuse me, do you have an audio guide in Korean?","실례합니다, 한국어 오디오 가이드가 있나요?"),S_("Yes, here you are. It costs five euros.","네, 여기 있습니다. 5유로예요."),M_("How long is the tour?","투어는 얼마나 걸려요?"),S_("About ninety minutes.","90분쯤요."),M_("Where does it start?","어디서 시작하나요?"),S_("At the main hall, in ten minutes.","중앙 홀에서 10분 뒤에 시작해요.")],
+  [QQ("Would you like an audio guide?","오디오 가이드를 드릴까요?",["Yes, in Korean, please.","Yes, in English, please.","No, thank you."],"Yes, in ... / No, ..."),QQ("Which language would you like?","어떤 언어로 드릴까요?",["Korean, please.","English, please.","Do you have Korean?"],"Korean / English")]),
+ LS('사진 부탁·촬영 규칙',[['photo','사진'],['flash','플래시'],['allowed','허용된']],
+  [["Could you take a photo of us?","저희 사진 좀 찍어 주시겠어요?"],["Could you take one more?","한 장만 더 찍어 주시겠어요?"],["Can I take photos here?","여기서 사진을 찍어도 되나요?"],["No flash, please.","플래시는 쓰지 말아 주세요."],["Could you get the whole building in?","건물 전체가 나오게 찍어 주시겠어요?"]],
+  '사진 부탁',[M_("Excuse me, could you take a photo of us?","실례합니다, 저희 사진 좀 찍어 주시겠어요?"),S_("Sure. Which button do I press?","그럼요. 어느 버튼을 누르나요?"),M_("Just this one. Could you get the whole building in?","이거예요. 건물 전체가 나오게 찍어 주시겠어요?"),S_("Like this?","이렇게요?"),M_("Yes, perfect. Could you take one more?","네, 좋아요. 한 장만 더 찍어 주시겠어요?"),S_("Of course. Smile!","물론이죠. 웃으세요!")],
+  [QQ("Do you want me to take a photo?","사진 찍어 드릴까요?",["Yes, please. Thank you.","No, thank you. I'm fine.","Yes, could you take two?"],"Yes, ... / No, ..."),QQ("Is it okay to take photos here?","여기서 사진을 찍어도 되나요?",["Yes, but no flash.","I'm not sure. Is it allowed?","Yes, thank you."],"Yes, ... / I'm not sure.")]),
+ LS('화장실·보관함·편의시설',[['restroom','화장실'],['locker','보관함'],['gift shop','기념품 가게']],
+  [["Where is the restroom?","화장실은 어디예요?"],["Is there a locker for my bag?","가방을 둘 보관함이 있나요?"],["Where is the gift shop?","기념품 가게는 어디예요?"],["Is there a café inside?","안에 카페가 있나요?"],["Where is the exit?","출구는 어디예요?"]],
+  '편의시설 묻기',[M_("Excuse me, where is the restroom?","실례합니다, 화장실은 어디예요?"),S_("Go straight and turn right.","직진하다가 오른쪽으로 도세요."),M_("Is there a locker for my bag?","가방을 둘 보관함이 있나요?"),S_("Yes, near the entrance. It's two euros.","네, 입구 근처에 있어요. 2유로예요."),M_("Where is the gift shop?","기념품 가게는 어디예요?"),S_("At the exit, on the left.","출구 왼쪽에 있어요.")],
+  [QQ("Are you looking for something?","찾으시는 게 있나요?",["Yes, the restroom.","Yes, a locker for my bag.","Yes, the gift shop."],"Yes, the ..."),QQ("Do you need a map?","지도가 필요하세요?",["Yes, please.","No, thank you. I have one.","Yes, in English, please."],"Yes, ... / No, ...")]),
+ LS('투어·전시·휴식',[['tour guide','가이드'],['exhibition','전시'],['break','휴식']],
+  [["What time does the next tour start?","다음 투어는 몇 시에 시작하나요?"],["Is there a break during the tour?","투어 중에 쉬는 시간이 있나요?"],["Which exhibition do you recommend?","어떤 전시를 추천하세요?"],["How long will it take?","얼마나 걸리나요?"],["Where can I sit and rest?","어디서 앉아서 쉴 수 있나요?"]],
+  '투어 문의',[M_("Hello, what time does the next tour start?","안녕하세요, 다음 투어는 몇 시에 시작하나요?"),S_("At two o'clock, in English.","2시에 영어로 진행돼요."),M_("How long will it take?","얼마나 걸리나요?"),S_("About one hour.","1시간쯤요."),M_("Is there a break during the tour?","투어 중에 쉬는 시간이 있나요?"),S_("No, but there are benches in the garden.","없지만 정원에 벤치가 있어요.")],
+  [QQ("Would you like to join the tour?","투어에 참여하시겠어요?",["Yes, please. At two o'clock.","Yes, how much is it?","No, thank you. We'll walk around."],"Yes, ... / No, ..."),QQ("How was the tour?","투어는 어땠나요?",["It was great, thank you.","It was very interesting.","It was a little long."],"It was ...")])
+]}
+];
+PART4[0].part='4구간 · 먹고 즐기기';
 PART1[0].part='1구간 · 출발·공항';PART2[0].part='2구간 · 숙소';
-const WEEKS=PART1.concat(PART2,PART3);
+const WEEKS=PART1.concat(PART2,PART3,PART4);
 const NPRE=WEEKS.length*7;   /* 구간별 4~5주 × (월~토 레슨 6 + 일요일 퀴즈 1) */
-const DONE_PARTS='3구간(이동)';
+const DONE_PARTS='4구간(먹고 즐기기)';
 const FLAT={ph:[],w:[],q:[]};
 WEEKS.forEach((W,wi)=>W.days.forEach((l,di)=>{const c={id:'p1w'+wi+'d'+di,ic:W.ic,name:l.t};l.ph.forEach(x=>FLAT.ph.push(x));l.w.forEach(x=>FLAT.w.push(x));l.qs.forEach((q,i)=>FLAT.q.push({id:c.id+'-'+i,c,q}))}));
 CATS.forEach(c=>{c.ph.forEach(x=>FLAT.ph.push(x));c.words.forEach(x=>FLAT.w.push(x));c.qs.forEach((q,i)=>FLAT.q.push({id:c.id+'-'+i,c,q}))});
@@ -861,7 +995,7 @@ function rToday(){
     else{const m=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 · 복습';if(m!==mon){mon=m;list+=`<h3 class="mh">${m}</h3>`}}
     list+=card(k)});
   else trip.forEach(k=>list+=card(k));
-  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 진행합니다(현재 1~3구간, 13주). 구간이 끝나면 출발 전날까지 복습이에요.</div>`:'';
+  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 진행합니다(현재 1~4구간, 18주). 구간이 끝나면 출발 전날까지 복습이에요.</div>`:'';
   el.innerHTML=`<div class="card"><div class="flex"><div class="grow">${lbl}<div class="sub">출발 ${fmtD(dep)} · 하루 단어 3 + 문장 5 + 질문·대화 1세트</div></div>
     <button class="big" data-a="openday" data-k="${tk}">▶ ${t0<first?'첫 학습 보기':'오늘 학습'} (${ti.label})</button></div>${startMsg}
     ${ti.week!=null?`<div class="hint">📚 <b>${ti.week+1}주차 · ${esc(ti.theme)}</b> — 이번 주 ${weekDone(ti.week)}/7 완료 &nbsp; <button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`:`<div class="hint"><button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`}
@@ -1131,7 +1265,7 @@ function searchAll(q){
     c.words.forEach(p=>add(p,'단어'));c.ph.forEach(p=>add(p,'문장'));cph(c).forEach(p=>add(p,'내 문장'));
     if(c.dlg)c.dlg.lines.forEach(l=>add([l[1],l[2]],'대화'));
   });
-  WEEKS.forEach((W,wi)=>W.days.forEach(l=>{const c={id:'p1',ic:W.ic,name:(wi<4?'1구간 ':wi<8?'2구간 ':'3구간 ')+l.t};
+  WEEKS.forEach((W,wi)=>W.days.forEach(l=>{const c={id:'p1',ic:W.ic,name:(wi<4?'1구간 ':wi<8?'2구간 ':wi<13?'3구간 ':'4구간 ')+l.t};
     const add=(p,kind)=>{const h=(p[0]+' '+p[1]+' '+l.t+' '+W.theme).toLowerCase();const s=tk.reduce((a,t)=>a+hit(h,t),0);if(s>.5)items.push({p,c,kind,s:s-.2})};
     l.w.forEach(p=>add(p,'단어'));l.ph.forEach(p=>add(p,'문장'));l.dlg.lines.forEach(x=>add([x[1],x[2]],'대화'))}));
   const seen=new Set(),uniq=items.sort((a,b)=>b.s-a.s).filter(x=>!seen.has(x.p[0])&&seen.add(x.p[0]));
