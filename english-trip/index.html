@@ -537,10 +537,144 @@ const PART2=[
   [QQ("Is this your first time here?","여기는 처음이세요?",["Yes, it's our first time.","No, I've been here before.","Yes, any tips?"],"Yes, ... / No, ..."),QQ("What kind of food do you like?","어떤 음식을 좋아하세요?",["I like seafood.","I like meat and local dishes.","Anything is fine."],"I like ... / Anything is fine.")])
 ]}
 ];
+/* ===== 3구간: 이동 (2/15~3/21, 5주) ===== */
+const PART3=[
+{theme:'렌터카 예약·인수',ic:'🚗',days:[
+ LS('예약 확인·인수 창구',[['pick-up','인수'],['voucher','바우처'],["driver's license",'운전면허증']],
+  [["I have a car reserved under Kim.","김 이름으로 차를 예약했어요."],["Here is my voucher.","바우처 여기 있습니다."],["Here are my driver's license and passport.","운전면허증과 여권입니다."],["I have an international driving permit.","국제운전면허증이 있어요."],["How long will the paperwork take?","서류 작업은 얼마나 걸리나요?"]],
+  '렌터카 인수',[S_("Good morning. How can I help you?","안녕하세요. 무엇을 도와드릴까요?"),M_("I have a car reserved under Kim.","김 이름으로 차를 예약했어요."),S_("May I see your driver's license and passport?","운전면허증과 여권을 보여주시겠어요?"),M_("Here you are. I also have an international driving permit.","여기 있습니다. 국제운전면허증도 있어요."),S_("Perfect. Please sign here.","좋아요. 여기에 서명해 주세요."),M_("Thank you. Where is the car?","감사합니다. 차는 어디에 있나요?")],
+  [QQ("Do you have a reservation?","예약하셨나요?",["Yes, under the name Kim.","Yes, here is my voucher.","Yes, I booked online."],"Yes, under ..."),QQ("May I see your driver's license?","운전면허증을 보여주시겠어요?",["Here you are.","Sure. I also have an international permit.","Just a moment, please."],"Here you are.")]),
+ LS('보험·옵션 선택',[['insurance','보험'],['deductible','자기부담금'],['full coverage','완전 보장']],
+  [["What does the insurance cover?","보험은 무엇을 보장하나요?"],["What is the deductible?","자기부담금이 얼마예요?"],["I'd like full coverage, please.","완전 보장으로 해 주세요."],["Is there any extra fee?","추가 요금이 있나요?"],["Does it include unlimited mileage?","주행거리 제한이 없나요?"]],
+  '보험 선택',[S_("Would you like to add extra insurance?","추가 보험을 넣으시겠어요?"),M_("What does it cover?","무엇을 보장하나요?"),S_("It covers all damage, with no deductible.","모든 손상을 자기부담금 없이 보장합니다."),M_("How much is it per day?","하루에 얼마인가요?"),S_("It's fifteen euros per day.","하루 15유로입니다."),M_("Okay, I'll take the full coverage.","좋아요, 완전 보장으로 할게요.")],
+  [QQ("Would you like full coverage?","완전 보장을 원하세요?",["Yes, full coverage, please.","No, the basic insurance is fine.","What does it cover?"],"Yes, ... / No, ..."),QQ("Would you like to add a second driver?","추가 운전자를 등록하시겠어요?",["Yes, my wife.","No, only me.","Yes, how much is it?"],"Yes, ... / No, ...")]),
+ LS('차량 상태 점검',[['scratch','흠집'],['dent','찌그러짐'],['fuel gauge','연료 게이지']],
+  [["There's a scratch on the door.","문에 흠집이 있어요."],["Could you note it on the form?","양식에 표시해 주시겠어요?"],["Is the tank full?","연료가 가득 차 있나요?"],["Could I take some photos of the car?","차 사진을 찍어도 될까요?"],["Everything looks fine.","다 괜찮아 보여요."]],
+  '차량 점검',[M_("Excuse me, there's a scratch on the rear door.","실례합니다, 뒷문에 흠집이 있어요."),S_("Let me see. Yes, I'll write it on the form.","볼게요. 네, 양식에 적어 둘게요."),M_("Could I take a photo of it?","사진을 찍어도 될까요?"),S_("Of course.","그럼요."),M_("Is the fuel tank full?","연료 탱크는 가득 찼나요?"),S_("Yes, it's full. Please return it full too.","네, 가득 차 있어요. 반납할 때도 가득 채워 주세요.")],
+  [QQ("Is the car okay?","차는 괜찮은가요?",["Yes, everything looks fine.","There's a scratch on the door.","There's a dent on the bumper."],"Yes, ... / There's a ..."),QQ("Did you check the tires and the lights?","타이어와 라이트를 확인하셨나요?",["Yes, they are fine.","Not yet. One moment, please.","Yes, I checked everything."],"Yes, ... / Not yet.")]),
+ LS('연료·반납 조건',[['full-to-full','가득 채워 반납'],['return time','반납 시간'],['drop-off','반납']],
+  [["What type of fuel does it take?","어떤 연료를 쓰나요?"],["Do I return it with a full tank?","연료를 가득 채워 반납해야 하나요?"],["Where do I return the car?","차는 어디로 반납하나요?"],["What time do I need to return it?","몇 시까지 반납해야 하나요?"],["What happens if I'm late?","늦으면 어떻게 되나요?"]],
+  '반납 조건',[M_("What type of fuel does the car take?","이 차는 어떤 연료를 쓰나요?"),S_("It takes diesel.","디젤입니다."),M_("Do I return it with a full tank?","연료를 가득 채워 반납해야 하나요?"),S_("Yes. Please return it full.","네. 가득 채워 반납해 주세요."),M_("Where do I return it?","어디로 반납하나요?"),S_("At the Granada station, before six p.m.","그라나다역에서, 오후 6시 전까지요.")],
+  [QQ("Do you have any questions?","궁금한 점이 있나요?",["Yes, what type of fuel does it take?","Yes, where do I return the car?","No, everything is clear."],"Yes, ... / No, ..."),QQ("When will you return the car?","차는 언제 반납하실 건가요?",["Tomorrow at six p.m.","In two days, in Granada.","Before noon on Friday."],"Tomorrow at ... / In ...")]),
+ LS('추가 운전자·국경 이동',[['additional driver','추가 운전자'],['permit','허가증'],['border','국경']],
+  [["I'd like to add a second driver.","추가 운전자를 등록하고 싶어요."],["My wife will drive too.","아내도 운전할 거예요."],["Does she need her license?","아내도 면허증이 필요한가요?"],["Is there a young driver fee?","젊은 운전자 추가 요금이 있나요?"],["Can I drive in Portugal and Spain?","포르투갈과 스페인에서 모두 운전할 수 있나요?"]],
+  '추가 운전자',[M_("I'd like to add a second driver.","추가 운전자를 등록하고 싶어요."),S_("Sure. Is it your wife?","네. 부인이신가요?"),M_("Yes. Here is her license.","네. 아내의 면허증입니다."),S_("Thank you. It's ten euros extra per day.","감사합니다. 하루 10유로가 추가돼요."),M_("Can we drive in Portugal too?","포르투갈에서도 운전할 수 있나요?"),S_("Yes, but please tell us before you cross the border.","네, 하지만 국경을 넘기 전에 알려 주세요.")],
+  [QQ("Who will be driving?","누가 운전하실 건가요?",["Only me.","My wife and I.","I will, and my friend too."],"Only me. / ... and I."),QQ("Do you plan to cross the border?","국경을 넘으실 계획인가요?",["No, only in Spain.","Yes, to Portugal.","Not this time."],"No, ... / Yes, ...")]),
+ LS('내비·장비 사용법',[['GPS','내비게이션'],['child seat','카시트'],['toll pass','통행료 단말기']],
+  [["Does the car have GPS?","차에 내비게이션이 있나요?"],["Could I rent a child seat?","카시트를 빌릴 수 있나요?"],["How do I connect my phone?","휴대폰은 어떻게 연결하나요?"],["How do I open the fuel cap?","주유구는 어떻게 여나요?"],["Could you show me how to turn on the lights?","라이트 켜는 법을 알려 주시겠어요?"]],
+  '차 사용법',[M_("Does the car have GPS?","차에 내비게이션이 있나요?"),S_("Yes. But you can also use your phone.","네. 하지만 휴대폰을 써도 돼요."),M_("How do I connect my phone?","휴대폰은 어떻게 연결하나요?"),S_("Use this cable or choose Bluetooth.","이 케이블을 쓰거나 블루투스를 선택하세요."),M_("How do I open the fuel cap?","주유구는 어떻게 열어요?"),S_("Press here, on the left side.","왼쪽 여기를 누르세요.")],
+  [QQ("Do you need a GPS or a child seat?","내비나 카시트가 필요하세요?",["Yes, a GPS, please.","No, I'll use my phone.","Yes, a child seat, please."],"Yes, a ... / No, ..."),QQ("Do you know how to use the car?","차 사용법은 아시나요?",["Yes, but please show me the lights.","Not really. Could you show me?","Yes, thank you."],"Yes, ... / Not really.")])
+]},
+{theme:'운전·주유·주차',ic:'🚘',days:[
+ LS('주유소',[['gas station','주유소'],['unleaded','무연 휘발유'],['diesel','디젤']],
+  [["Where is the nearest gas station?","가장 가까운 주유소가 어디예요?"],["Fill it up, please.","가득 채워 주세요."],["Is this diesel or unleaded?","디젤이에요, 무연 휘발유예요?"],["Pump number four, please.","4번 주유기요."],["Can I pay inside?","안에서 계산해도 되나요?"]],
+  '주유소',[S_("Hello. Which pump?","안녕하세요. 몇 번 주유기예요?"),M_("Pump four. Fill it up, please.","4번이요. 가득 채워 주세요."),S_("Diesel or unleaded?","디젤인가요, 무연 휘발유인가요?"),M_("Diesel. Is this a self-service station?","디젤이요. 여기는 셀프 주유소인가요?"),S_("Yes. You pay inside after you fill.","네. 주유 후 안에서 계산하세요."),M_("Thank you.","감사합니다.")],
+  [QQ("Which pump are you on?","몇 번 주유기에 계세요?",["Pump four.","Number three, please.","I'm at the second pump."],"Pump ..."),QQ("Diesel or unleaded?","디젤인가요, 무연 휘발유인가요?",["Diesel, please.","Unleaded, please.","It says diesel on the fuel cap."],"Diesel / Unleaded")]),
+ LS('주차장·주차 요금',[['parking lot','주차장'],['parking meter','주차 요금 기계'],['ticket','주차권']],
+  [["Is there a parking lot nearby?","근처에 주차장이 있나요?"],["How much is parking per hour?","주차는 한 시간에 얼마예요?"],["Where do I pay for parking?","주차 요금은 어디서 내나요?"],["Can I park here?","여기에 주차해도 되나요?"],["Is it free on Sundays?","일요일에는 무료인가요?"]],
+  '주차',[M_("Excuse me, can I park here?","실례합니다, 여기에 주차해도 되나요?"),S_("No, this is a private parking lot.","아니요, 여기는 사설 주차장이에요."),M_("Is there a public parking lot nearby?","근처에 공영 주차장이 있나요?"),S_("Yes, two streets down on the left.","네, 두 블록 내려가서 왼쪽이에요."),M_("How much is it per hour?","한 시간에 얼마예요?"),S_("Two euros per hour.","시간당 2유로예요.")],
+  [QQ("How long will you park?","얼마나 주차하실 건가요?",["About two hours.","All day, please.","Until six p.m."],"About ... / Until ..."),QQ("Do you have a ticket?","주차권이 있나요?",["Yes, here it is.","No, where can I get one?","I lost my ticket. Sorry."],"Yes, ... / No, ...")]),
+ LS('통행료·고속도로',[['toll','통행료'],['highway','고속도로'],['exit','진출로']],
+  [["Is this a toll road?","유료 도로인가요?"],["How much is the toll?","통행료가 얼마예요?"],["Can I pay by card?","카드로 낼 수 있나요?"],["Which lane should I take?","어느 차선으로 가야 하나요?"],["Where is the next exit?","다음 출구는 어디예요?"]],
+  '통행료',[M_("Hello. How much is the toll?","안녕하세요. 통행료가 얼마예요?"),S_("Eight euros and fifty cents.","8유로 50센트입니다."),M_("Can I pay by card?","카드로 낼 수 있나요?"),S_("Yes, please insert it here.","네, 여기에 넣어 주세요."),M_("Which exit is for Ronda?","론다는 어느 출구인가요?"),S_("Take exit forty-two.","42번 출구로 나가세요.")],
+  [QQ("Cash or card?","현금인가요, 카드인가요?",["Card, please.","Cash, please.","Can I pay by card?"],"Card, please. / Cash, ..."),QQ("Where are you heading?","어디로 가시나요?",["To Ronda.","To Granada.","To the city center."],"To ...")]),
+ LS('길 찾기·로터리',[['turn left','좌회전'],['roundabout','로터리'],['straight ahead','직진']],
+  [["Could you tell me the way to the old town?","구시가로 가는 길 좀 알려 주시겠어요?"],["Is this the right way to Ronda?","론다로 가는 길이 맞나요?"],["Take the second exit at the roundabout.","로터리에서 두 번째 출구로 나가세요."],["I think I missed the turn.","길을 놓친 것 같아요."],["Could you repeat the directions?","길 안내를 다시 말씀해 주시겠어요?"]],
+  '운전 중 길 묻기',[M_("Excuse me, is this the right way to Ronda?","실례합니다, 론다로 가는 길이 맞나요?"),S_("Yes, go straight ahead.","네, 쭉 직진하세요."),M_("Where do I turn?","어디서 꺾나요?"),S_("At the roundabout, take the second exit.","로터리에서 두 번째 출구로 나가세요."),M_("Is it far from here?","여기서 멀어요?"),S_("About twenty minutes by car.","차로 20분쯤 걸려요.")],
+  [QQ("Are you lost?","길을 잃으셨나요?",["Yes, is this the way to Ronda?","No, I'm just checking.","A little. Could you help me?"],"Yes, ... / No, ..."),QQ("Where do you want to go?","어디로 가고 싶으세요?",["To the old town.","To the Alhambra.","To the train station."],"To ...")]),
+ LS('경찰 검문·교통 위반',[['speeding','과속'],['fine','벌금'],['police officer','경찰관']],
+  [["Is something wrong, officer?","무슨 문제가 있나요, 경찰관님?"],["I didn't see the sign.","표지판을 못 봤어요."],["Here are my license and rental papers.","면허증과 렌터카 서류입니다."],["How much is the fine?","벌금이 얼마예요?"],["I'm sorry. I'll be more careful.","죄송합니다. 더 조심하겠습니다."]],
+  '경찰 검문',[S_("Good afternoon. Do you know the speed limit here?","안녕하세요. 여기 제한 속도를 아시나요?"),M_("I'm sorry, I didn't see the sign.","죄송합니다, 표지판을 못 봤어요."),S_("It's eighty. You were driving at ninety-five.","80입니다. 95로 달리셨어요."),M_("I'm very sorry. Here is my license.","정말 죄송합니다. 면허증 여기 있어요."),S_("This is a rental car, right? Please show me the papers.","렌터카 맞죠? 서류를 보여 주세요."),M_("Here you are. I'll be more careful.","여기 있습니다. 더 조심하겠습니다.")],
+  [QQ("Do you know why I stopped you?","왜 세웠는지 아시나요?",["No, I'm sorry. What happened?","I think I was driving too fast.","I didn't see the sign."],"No, ... / I think ..."),QQ("May I see your license and the car papers?","면허증과 차량 서류를 보여주시겠어요?",["Here you are.","Sure. This is a rental car.","Just a moment, please."],"Here you are.")]),
+ LS('주차 위반·견인',[['tow','견인하다'],['parking ticket','주차 위반 딱지'],['no parking','주차 금지']],
+  [["My car is gone.","제 차가 없어졌어요."],["Was my car towed?","제 차가 견인됐나요?"],["Where can I get my car back?","제 차는 어디서 찾나요?"],["I found a ticket on my car.","차에 딱지가 붙어 있었어요."],["How do I pay the parking fine?","주차 위반 벌금은 어떻게 내나요?"]],
+  '견인',[M_("Excuse me, my car is gone. I parked it here.","실례합니다, 제 차가 없어졌어요. 여기 주차했는데요."),S_("This is a no-parking zone. It was towed.","여기는 주차 금지 구역이에요. 견인됐습니다."),M_("Where can I get it back?","어디서 찾을 수 있나요?"),S_("At the city parking office, on Mayor Street.","마요르 거리의 시 주차 사무소예요."),M_("How much do I have to pay?","얼마를 내야 하나요?"),S_("About eighty euros.","80유로쯤이에요.")],
+  [QQ("What is your car's license plate number?","차량 번호가 어떻게 되나요?",["It's 1234 ABC.","I'm not sure. It's a white Toyota.","I have the rental papers."],"It's ... / I have ..."),QQ("Did you pay for parking?","주차 요금을 내셨나요?",["Yes, here is my ticket.","No, I didn't know. I'm sorry.","I paid at the machine."],"Yes, ... / No, ...")])
+]},
+{theme:'렌터카 반납·사고·고장',ic:'🛠️',days:[
+ LS('반납 절차',[['return','반납'],['inspection','점검'],['mileage','주행거리']],
+  [["I'm here to return the car.","차를 반납하러 왔어요."],["Here are the keys.","열쇠 여기 있습니다."],["Could you check the car, please?","차를 점검해 주시겠어요?"],["I filled the tank.","연료는 가득 채웠어요."],["Could I have a receipt?","영수증을 받을 수 있나요?"]],
+  '렌터카 반납',[M_("Hello, I'm here to return the car.","안녕하세요, 차를 반납하러 왔어요."),S_("Thank you. Is the tank full?","감사합니다. 연료는 가득 찼나요?"),M_("Yes, I filled it this morning.","네, 오늘 아침에 채웠어요."),S_("Let me check the car. Please wait a moment.","차를 확인해 볼게요. 잠시 기다려 주세요."),M_("Okay. Here are the keys.","네. 열쇠 여기 있습니다."),S_("Everything is fine. Here is your receipt.","모두 괜찮습니다. 영수증 여기 있어요.")],
+  [QQ("Did you have a good trip?","여행은 즐거우셨나요?",["Yes, it was great.","Yes, thank you. The car was good.","It was fine."],"Yes, ... / It was ..."),QQ("Did you fill the tank?","연료를 채우셨나요?",["Yes, it's full.","Yes, an hour ago.","Not yet. Where is a gas station?"],"Yes, ... / Not yet.")]),
+ LS('흠집·손상 확인',[['damage','손상'],['responsible','책임이 있는'],['photo','사진']],
+  [["That scratch was already there.","그 흠집은 원래 있었어요."],["Please check the form from pick-up.","인수할 때 양식을 확인해 주세요."],["I have a photo from the first day.","첫날 찍은 사진이 있어요."],["I didn't cause this damage.","이 손상은 제가 낸 게 아니에요."],["How much will it cost?","비용이 얼마인가요?"]],
+  '손상 확인',[S_("There's a scratch on the left door.","왼쪽 문에 흠집이 있네요."),M_("It was already there. I have a photo.","원래 있었어요. 사진이 있어요."),S_("Can I see it?","볼 수 있을까요?"),M_("Here you are. It's from the pick-up day.","여기요. 인수한 날 찍은 거예요."),S_("I see. It's on the form. No problem.","알겠어요. 양식에 있네요. 문제없습니다."),M_("Thank you for checking.","확인해 주셔서 감사합니다.")],
+  [QQ("Do you know how this scratch happened?","이 흠집이 어떻게 생겼는지 아시나요?",["No, it was already there.","I don't know. I have a photo.","Sorry, it happened in the parking lot."],"No, ... / Sorry, ..."),QQ("Do you have any proof?","증거가 있나요?",["Yes, I have a photo.","Yes, it's on the pick-up form.","Yes, here it is."],"Yes, ...")]),
+ LS('사고가 났을 때',[['accident','사고'],['injured','다친'],['insurance company','보험사']],
+  [["I had an accident.","사고가 났어요."],["Is anyone hurt?","다친 사람 있나요?"],["Please call the police.","경찰을 불러 주세요."],["Let's exchange insurance information.","보험 정보를 교환해요."],["I need to call the rental company.","렌터카 회사에 연락해야 해요."]],
+  '사고 신고',[M_("Hello, I had an accident.","여보세요, 사고가 났어요."),S_("Is anyone hurt?","다친 사람이 있나요?"),M_("No, nobody is hurt. It's only a small crash.","아니요, 다친 사람은 없어요. 작은 접촉 사고예요."),S_("What is your location?","위치가 어디인가요?"),M_("I'm on the highway, near exit forty.","고속도로 40번 출구 근처예요."),S_("Please stay in the car. We'll send help.","차 안에 계세요. 도움을 보내겠습니다.")],
+  [QQ("Is anyone hurt?","다친 사람이 있나요?",["No, nobody is hurt.","My wife has a small injury.","I'm okay, but please send help."],"No, ... / ..."),QQ("Where are you?","어디에 계세요?",["I'm on the highway near Granada.","I'm at the parking lot.","I'm near exit forty."],"I'm on ... / I'm near ...")]),
+ LS('고장·타이어 펑크',[['flat tire','타이어 펑크'],['engine','엔진'],['tow truck','견인차']],
+  [["My car broke down.","차가 고장 났어요."],["I have a flat tire.","타이어가 펑크 났어요."],["The engine won't start.","시동이 안 걸려요."],["Could you send a tow truck?","견인차를 보내 주시겠어요?"],["How long will it take?","얼마나 걸릴까요?"]],
+  '차 고장',[M_("Hello, my car broke down.","여보세요, 차가 고장 났어요."),S_("What happened?","무슨 일이죠?"),M_("I have a flat tire. I'm on the road to Ronda.","타이어가 펑크 났어요. 론다로 가는 길이에요."),S_("Is it safe where you are?","있는 곳은 안전한가요?"),M_("Yes, I'm on the side of the road.","네, 갓길에 있어요."),S_("We'll send a tow truck in about forty minutes.","40분쯤 뒤에 견인차를 보내겠습니다.")],
+  [QQ("What seems to be the problem?","무슨 문제인가요?",["I have a flat tire.","The engine won't start.","The car just stopped."],"I have ... / The ..."),QQ("Are you in a safe place?","안전한 곳에 계신가요?",["Yes, I'm on the side of the road.","Yes, in a parking area.","Not really. It's a busy road."],"Yes, ... / Not really.")]),
+ LS('긴급출동·보험 연락',[['roadside assistance','긴급출동'],['policy number','보험 번호'],['claim','보험 청구']],
+  [["Do you have a 24-hour number?","24시간 연락처가 있나요?"],["My policy number is on the papers.","보험 번호는 서류에 있어요."],["I'd like to file a claim.","보험 청구를 하고 싶어요."],["Could you send me an email about this?","이에 대해 이메일을 보내 주시겠어요?"],["Is the repair covered by the insurance?","수리는 보험으로 처리되나요?"]],
+  '보험 청구',[M_("Hello, I'd like to file a claim.","안녕하세요, 보험 청구를 하고 싶어요."),S_("Sure. What is your policy number?","네. 보험 번호가 어떻게 되세요?"),M_("It's on the rental papers.","렌터카 서류에 있어요."),S_("Thank you. Can you tell me what happened?","감사합니다. 무슨 일이 있었는지 말씀해 주시겠어요?"),M_("A rock hit the window.","돌이 튀어 창문에 맞았어요."),S_("Okay. It's covered by the insurance.","알겠습니다. 보험으로 처리됩니다.")],
+  [QQ("What is your policy number?","보험 번호가 어떻게 되세요?",["It's on the rental papers.","It's A one two three.","Let me check. One moment."],"It's ... / Let me check."),QQ("Can you tell me what happened?","무슨 일이 있었는지 말씀해 주시겠어요?",["A rock hit the window.","Another car hit mine.","The tire is flat."],"A ... hit ...")]),
+ LS('보증금·추가 요금 확인',[['security deposit','보증금'],['refund','환불'],['charge','청구 금액']],
+  [["When will I get my deposit back?","보증금은 언제 돌려받나요?"],["What is this charge on my bill?","청구서의 이 금액은 뭔가요?"],["I didn't agree to this fee.","이 요금에 동의한 적이 없어요."],["Could you explain this to me?","이걸 설명해 주시겠어요?"],["Please send the receipt by email.","영수증을 이메일로 보내 주세요."]],
+  '추가 요금',[M_("Excuse me, what is this charge?","실례합니다, 이 금액은 뭔가요?"),S_("It's a cleaning fee.","청소비입니다."),M_("I didn't agree to this fee. Could you explain?","이 요금에 동의한 적이 없어요. 설명해 주시겠어요?"),S_("The car was very dirty inside.","차 안이 많이 더러웠어요."),M_("I understand. When will I get my deposit back?","알겠어요. 보증금은 언제 돌려받나요?"),S_("Within seven days.","7일 안에요.")],
+  [QQ("Do you have any questions about the bill?","청구서에 궁금한 점이 있나요?",["Yes, what is this charge?","No, it looks fine.","Yes, I didn't agree to this fee."],"Yes, ... / No, ..."),QQ("Would you like the receipt by email?","영수증을 이메일로 보내 드릴까요?",["Yes, please.","No, a paper receipt, please.","Yes, to this address."],"Yes, please. / No, ...")])
+]},
+{theme:'기차',ic:'🚆',days:[
+ LS('표 구매',[['ticket office','매표소'],['one-way','편도'],['round trip','왕복']],
+  [["Two tickets to Porto, please.","포르투행 표 두 장 주세요."],["One way or round trip?","편도인가요, 왕복인가요?"],["What time is the next train?","다음 열차는 몇 시예요?"],["How much is it?","얼마예요?"],["Can I pay by card?","카드로 계산할 수 있나요?"]],
+  '기차표 사기',[M_("Hello. Two tickets to Porto, please.","안녕하세요. 포르투행 표 두 장 주세요."),S_("One way or round trip?","편도인가요, 왕복인가요?"),M_("One way. What time is the next train?","편도요. 다음 열차는 몇 시예요?"),S_("There's one at ten twenty.","10시 20분에 있어요."),M_("How much is it?","얼마예요?"),S_("Forty-two euros for two.","두 장에 42유로예요.")],
+  [QQ("Where are you going?","어디로 가시나요?",["To Porto.","To Madrid.","To Córdoba."],"To ..."),QQ("When would you like to travel?","언제 가실 건가요?",["Today, at ten twenty.","Tomorrow morning.","On Friday, in the afternoon."],"Today, at ... / On ...")]),
+ LS('좌석 예약·변경',[['reserved seat','지정석'],['window','창가'],['change','변경']],
+  [["Is the seat reserved?","좌석이 지정되어 있나요?"],["Where is my seat?","제 좌석은 어디예요?"],["Could I change my ticket to a later train?","표를 더 늦은 열차로 바꿀 수 있나요?"],["Is there a fee for changes?","변경 수수료가 있나요?"],["Could we sit together?","같이 앉을 수 있을까요?"]],
+  '표 변경',[M_("Hi, could I change my ticket to a later train?","안녕하세요, 표를 더 늦은 열차로 바꿀 수 있나요?"),S_("Which train would you like?","어느 열차로 하시겠어요?"),M_("The one at two o'clock.","2시 열차요."),S_("There's a fee of ten euros.","수수료가 10유로예요."),M_("That's fine. Could we sit together?","괜찮아요. 같이 앉을 수 있을까요?"),S_("Yes, I'll put you in seats twelve and thirteen.","네, 12번과 13번 좌석으로 드릴게요.")],
+  [QQ("Which train would you like?","어느 열차로 하시겠어요?",["The one at two o'clock.","The next one, please.","Tomorrow morning's train."],"The one at ... / The next one."),QQ("Would you like a window or an aisle seat?","창가와 통로 중 어느 쪽이세요?",["A window seat, please.","An aisle seat, please.","Two seats together, please."],"window / aisle / together")]),
+ LS('승강장 찾기',[['platform','승강장'],['departure board','출발 안내판'],['track','선로']],
+  [["Which platform does the train to Porto leave from?","포르투행 열차는 몇 번 승강장에서 출발하나요?"],["Where is platform five?","5번 승강장은 어디예요?"],["Has the platform changed?","승강장이 바뀌었나요?"],["Is this the train to Porto?","이게 포르투행 열차 맞나요?"],["Where do I wait?","어디서 기다리면 되나요?"]],
+  '승강장 묻기',[M_("Excuse me, which platform does the train to Porto leave from?","실례합니다, 포르투행 열차는 몇 번 승강장에서 출발하나요?"),S_("Platform five.","5번 승강장이에요."),M_("Where is it?","어디에 있어요?"),S_("Go downstairs and follow the signs.","아래층으로 내려가서 표지판을 따라가세요."),M_("Thank you. Has the platform changed?","감사합니다. 승강장이 바뀌었나요?"),S_("Not yet. Please check the board.","아직요. 안내판을 확인해 주세요.")],
+  [QQ("Are you looking for the platform?","승강장을 찾으세요?",["Yes, platform five.","Yes, for the train to Porto.","No, I found it."],"Yes, ... / No, ..."),QQ("Is this your train?","이 열차를 타시나요?",["Yes, this is the train to Porto.","No, I'm in the wrong place.","I'm not sure. Could you check my ticket?"],"Yes, ... / No, ...")]),
+ LS('검표·좌석 찾기',[['conductor','차장'],['seat number','좌석 번호'],['wrong seat','잘못된 좌석']],
+  [["Here is my ticket.","표 여기 있습니다."],["I think you're in my seat.","제 자리에 앉으신 것 같아요."],["Could you check my ticket?","제 표를 확인해 주시겠어요?"],["Which car is this?","이게 몇 호차예요?"],["I can't find my seat.","제 좌석을 못 찾겠어요."]],
+  '검표',[S_("Tickets, please.","표를 보여 주세요."),M_("Here you are.","여기 있습니다."),S_("This is car three. Your seat is in car five.","여기는 3호차예요. 좌석은 5호차에 있어요."),M_("Oh, I'm sorry. Which way is car five?","아, 죄송해요. 5호차는 어느 쪽이에요?"),S_("Go that way, two cars.","저쪽으로 두 칸 가세요."),M_("Thank you.","감사합니다.")],
+  [QQ("May I see your ticket?","표를 보여주시겠어요?",["Here you are.","Sure. Is this the right car?","Just a moment, it's on my phone."],"Here you are."),QQ("Do you have a reserved seat?","지정석이 있나요?",["Yes, seat twelve.","Yes, car five, seat twelve.","No, I don't."],"Yes, ... / No, ...")]),
+ LS('환승·지연·취소',[['connection','환승'],['delayed','지연된'],['cancelled','취소된']],
+  [["Is the train delayed?","열차가 지연되나요?"],["How long is the delay?","얼마나 지연되나요?"],["I'll miss my connection.","환승 열차를 놓칠 것 같아요."],["Is the train cancelled?","열차가 취소됐나요?"],["Can I get a refund?","환불받을 수 있나요?"]],
+  '열차 지연',[M_("Excuse me, is the train to Madrid delayed?","실례합니다, 마드리드행 열차가 지연되나요?"),S_("Yes, by about forty minutes.","네, 40분쯤 지연돼요."),M_("I'll miss my connection. What should I do?","환승 열차를 놓칠 것 같아요. 어떻게 해야 하죠?"),S_("You can take the next train with the same ticket.","같은 표로 다음 열차를 타실 수 있어요."),M_("Is there a fee?","수수료가 있나요?"),S_("No, it's free.","아니요, 무료예요.")],
+  [QQ("Do you have a connection?","환승 열차가 있나요?",["Yes, to Madrid at noon.","No, this is my last train.","Yes, I'm worried about it."],"Yes, ... / No, ..."),QQ("Would you like to wait or get a refund?","기다리시겠어요, 환불받으시겠어요?",["I'll wait, thank you.","A refund, please.","Could I take the next train?"],"I'll wait. / A refund, please.")]),
+ LS('짐·옆자리·차내 부탁',[['luggage rack','짐 선반'],['quiet car','조용한 칸'],['snack bar','카페칸']],
+  [["Is there a place for my suitcase?","캐리어 둘 곳이 있나요?"],["Could you help me with my bag?","가방을 올리는 걸 도와주시겠어요?"],["Is this seat taken?","이 자리 주인 있나요?"],["Where is the snack bar?","카페칸은 어디예요?"],["How long until we arrive?","도착까지 얼마나 남았나요?"]],
+  '열차 안에서',[M_("Excuse me, is this seat taken?","실례합니다, 이 자리 주인 있나요?"),S_("No, it's free.","아니요, 비어 있어요."),M_("Thank you. Is there a place for my suitcase?","감사합니다. 캐리어 둘 곳이 있나요?"),S_("Yes, there's a rack by the door.","네, 문 옆에 선반이 있어요."),M_("How long until we arrive in Porto?","포르투까지 얼마나 남았나요?"),S_("About three hours.","3시간쯤이요.")],
+  [QQ("Is this seat taken?","이 자리 주인 있나요?",["No, it's free.","Yes, I'm sorry.","No, please sit."],"No, ... / Yes, ..."),QQ("Do you need help with your bag?","가방 올리는 걸 도와드릴까요?",["Yes, please. Thank you.","No, thank you. I can manage.","Yes, could you put it on the rack?"],"Yes, please. / No, ...")])
+]},
+{theme:'버스·택시·지하철',ic:'🚕',days:[
+ LS('택시 타기',[['taxi stand','택시 승강장'],['meter','미터기'],['trunk','트렁크']],
+  [["To this address, please.","이 주소로 가 주세요."],["Could you open the trunk?","트렁크를 열어 주시겠어요?"],["Is it far from here?","여기서 멀어요?"],["How long will it take?","얼마나 걸려요?"],["Could you stop here, please?","여기서 세워 주시겠어요?"]],
+  '택시',[M_("Hello. To the train station, please.","안녕하세요. 기차역으로 가 주세요."),S_("Sure. Get in.","네. 타세요."),M_("How long will it take?","얼마나 걸려요?"),S_("About fifteen minutes.","15분쯤요."),M_("Could you stop here, please?","여기서 세워 주시겠어요?"),S_("Of course. That's twelve euros.","물론이죠. 12유로입니다.")],
+  [QQ("Where to?","어디로 가시나요?",["To the train station, please.","To this address, please.","To the Alhambra."],"To ..., please."),QQ("Are you in a hurry?","급하신가요?",["Yes, my train leaves in an hour.","No, take your time.","A little."],"Yes, ... / No, ...")]),
+ LS('요금·잔돈·영수증',[['fare','요금'],['change','잔돈'],['tip','팁']],
+  [["How much is the fare?","요금이 얼마예요?"],["Keep the change.","잔돈은 가지세요."],["Do you have change for fifty euros?","50유로 거스름돈이 있나요?"],["Could I have a receipt?","영수증을 받을 수 있나요?"],["Can I pay by card?","카드로 낼 수 있나요?"]],
+  '택시 요금',[M_("How much is the fare?","요금이 얼마예요?"),S_("Eleven euros fifty.","11유로 50센트요."),M_("Here is twenty. Keep the change.","20유로 여기 있어요. 잔돈은 가지세요."),S_("Thank you very much.","정말 감사합니다."),M_("Could I have a receipt, please?","영수증을 주시겠어요?"),S_("Sure. Here you are.","그럼요. 여기 있습니다.")],
+  [QQ("Cash or card?","현금인가요, 카드인가요?",["Card, please.","Cash. Here is twenty.","Can I pay by card?"],"Card, please. / Cash, ..."),QQ("Do you need a receipt?","영수증이 필요하세요?",["Yes, please.","No, thank you.","Yes, by email, please."],"Yes, please. / No, ...")]),
+ LS('택시 앱·호출',[['app','앱'],['pick-up point','승차 지점'],['driver','기사']],
+  [["I booked a ride with the app.","앱으로 차를 불렀어요."],["Where is the pick-up point?","승차 지점이 어디예요?"],["Are you my driver?","제 기사님이세요?"],["I'm at the main entrance.","정문 앞에 있어요."],["Could you cancel the ride?","호출을 취소해 주시겠어요?"]],
+  '앱 호출 차량',[S_("Hello. Are you Kim?","안녕하세요. 김 님이세요?"),M_("Yes, I am. Are you my driver?","네, 맞아요. 기사님이세요?"),S_("Yes. To the cathedral, right?","네. 대성당 가시는 거죠?"),M_("That's right.","맞아요."),S_("It takes about ten minutes.","10분쯤 걸려요."),M_("Great. Thank you.","좋아요. 감사합니다.")],
+  [QQ("What is your name?","성함이 어떻게 되세요?",["Kim.","It's Kim. I booked with the app.","My name is Kim."],"It's ... / My name is ..."),QQ("Is this your destination?","여기가 목적지 맞나요?",["Yes, that's right.","No, it's the train station.","Yes, to the cathedral."],"Yes, ... / No, ...")]),
+ LS('버스 노선·정류장',[['route','노선'],['fare card','교통카드'],['next stop','다음 정류장']],
+  [["Does this bus go to the cathedral?","이 버스는 대성당에 가나요?"],["How many stops is it?","몇 정거장이에요?"],["Could you tell me when to get off?","내릴 때 알려 주시겠어요?"],["Where do I buy a bus card?","교통카드는 어디서 사나요?"],["What is the next stop?","다음 정류장이 어디예요?"]],
+  '버스 타기',[M_("Excuse me, does this bus go to the cathedral?","실례합니다, 이 버스는 대성당에 가나요?"),S_("Yes, it does.","네, 가요."),M_("How many stops is it?","몇 정거장이에요?"),S_("Five stops.","다섯 정거장이에요."),M_("Could you tell me when to get off?","내릴 때 알려 주시겠어요?"),S_("Sure. I'll tell you.","그럼요. 알려 드릴게요.")],
+  [QQ("Where are you going?","어디로 가시나요?",["To the cathedral.","To the old town.","To the beach."],"To ..."),QQ("Do you have a bus card?","교통카드가 있나요?",["Yes, here it is.","No, can I pay by cash?","No, where can I buy one?"],"Yes, ... / No, ...")]),
+ LS('지하철 노선·환승',[['line','노선(호선)'],['transfer','환승'],['exit','출구']],
+  [["Which line goes to the city center?","시내로 가려면 몇 호선인가요?"],["Where do I transfer?","어디서 환승하나요?"],["Which direction is it?","어느 방향이에요?"],["Which exit should I take?","어느 출구로 나가야 하나요?"],["Is this the right train?","이 열차가 맞나요?"]],
+  '지하철',[M_("Excuse me, which line goes to the city center?","실례합니다, 시내로 가려면 몇 호선인가요?"),S_("Take line three.","3호선을 타세요."),M_("Where do I transfer?","어디서 환승하나요?"),S_("At Central Station.","중앙역에서요."),M_("Which exit should I take?","어느 출구로 나가야 하나요?"),S_("Exit B. It's close to the cathedral.","B 출구요. 대성당과 가까워요.")],
+  [QQ("Do you need help?","도움이 필요하세요?",["Yes, which line goes to the center?","Yes, where do I transfer?","No, thank you. I'm fine."],"Yes, ... / No, ..."),QQ("Are you going to the center?","시내로 가시나요?",["Yes, to the cathedral.","No, to the airport.","Yes, to Central Station."],"Yes, to ... / No, to ...")]),
+ LS('막차·심야 이동',[['last train','막차'],['night bus','심야 버스'],['get off','내리다']],
+  [["What time is the last train?","막차는 몇 시예요?"],["Is there a night bus?","심야 버스가 있나요?"],["I'd like to get off here.","여기서 내리고 싶어요."],["Please let me off at the next corner.","다음 모퉁이에서 내려 주세요."],["Is it safe to take a taxi at night?","밤에 택시 타도 안전한가요?"]],
+  '막차 시간',[M_("Excuse me, what time is the last train?","실례합니다, 막차는 몇 시예요?"),S_("The last train is at eleven thirty.","막차는 11시 30분이에요."),M_("Is there a night bus after that?","그 뒤에 심야 버스가 있나요?"),S_("Yes, bus number N1 runs every thirty minutes.","네, N1 버스가 30분마다 다녀요."),M_("Where is the stop?","정류장은 어디예요?"),S_("Right outside the station.","역 바로 앞이에요.")],
+  [QQ("Are you going out tonight?","오늘 밤에 나가시나요?",["Yes, for dinner.","Yes, but we'll be back by eleven.","No, we're staying in."],"Yes, ... / No, ..."),QQ("Do you know the last train time?","막차 시간을 아세요?",["Yes, at eleven thirty.","No, could you tell me?","I'll check the board."],"Yes, ... / No, ...")])
+]}
+];
+PART3[0].part='3구간 · 이동';
 PART1[0].part='1구간 · 출발·공항';PART2[0].part='2구간 · 숙소';
-const WEEKS=PART1.concat(PART2);
+const WEEKS=PART1.concat(PART2,PART3);
 const NPRE=WEEKS.length*7;   /* 구간별 4~5주 × (월~토 레슨 6 + 일요일 퀴즈 1) */
-const DONE_PARTS='2구간(숙소)';
+const DONE_PARTS='3구간(이동)';
 const FLAT={ph:[],w:[],q:[]};
 WEEKS.forEach((W,wi)=>W.days.forEach((l,di)=>{const c={id:'p1w'+wi+'d'+di,ic:W.ic,name:l.t};l.ph.forEach(x=>FLAT.ph.push(x));l.w.forEach(x=>FLAT.w.push(x));l.qs.forEach((q,i)=>FLAT.q.push({id:c.id+'-'+i,c,q}))}));
 CATS.forEach(c=>{c.ph.forEach(x=>FLAT.ph.push(x));c.words.forEach(x=>FLAT.w.push(x));c.qs.forEach((q,i)=>FLAT.q.push({id:c.id+'-'+i,c,q}))});
@@ -727,7 +861,7 @@ function rToday(){
     else{const m=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 · 복습';if(m!==mon){mon=m;list+=`<h3 class="mh">${m}</h3>`}}
     list+=card(k)});
   else trip.forEach(k=>list+=card(k));
-  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 진행합니다(현재 1~2구간, 8주). 구간이 끝나면 출발 전날까지 복습이에요.</div>`:'';
+  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 진행합니다(현재 1~3구간, 13주). 구간이 끝나면 출발 전날까지 복습이에요.</div>`:'';
   el.innerHTML=`<div class="card"><div class="flex"><div class="grow">${lbl}<div class="sub">출발 ${fmtD(dep)} · 하루 단어 3 + 문장 5 + 질문·대화 1세트</div></div>
     <button class="big" data-a="openday" data-k="${tk}">▶ ${t0<first?'첫 학습 보기':'오늘 학습'} (${ti.label})</button></div>${startMsg}
     ${ti.week!=null?`<div class="hint">📚 <b>${ti.week+1}주차 · ${esc(ti.theme)}</b> — 이번 주 ${weekDone(ti.week)}/7 완료 &nbsp; <button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`:`<div class="hint"><button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`}
@@ -997,7 +1131,7 @@ function searchAll(q){
     c.words.forEach(p=>add(p,'단어'));c.ph.forEach(p=>add(p,'문장'));cph(c).forEach(p=>add(p,'내 문장'));
     if(c.dlg)c.dlg.lines.forEach(l=>add([l[1],l[2]],'대화'));
   });
-  WEEKS.forEach((W,wi)=>W.days.forEach(l=>{const c={id:'p1',ic:W.ic,name:(wi<4?'1구간 ':'2구간 ')+l.t};
+  WEEKS.forEach((W,wi)=>W.days.forEach(l=>{const c={id:'p1',ic:W.ic,name:(wi<4?'1구간 ':wi<8?'2구간 ':'3구간 ')+l.t};
     const add=(p,kind)=>{const h=(p[0]+' '+p[1]+' '+l.t+' '+W.theme).toLowerCase();const s=tk.reduce((a,t)=>a+hit(h,t),0);if(s>.5)items.push({p,c,kind,s:s-.2})};
     l.w.forEach(p=>add(p,'단어'));l.ph.forEach(p=>add(p,'문장'));l.dlg.lines.forEach(x=>add([x[1],x[2]],'대화'))}));
   const seen=new Set(),uniq=items.sort((a,b)=>b.s-a.s).filter(x=>!seen.has(x.p[0])&&seen.add(x.p[0]));
