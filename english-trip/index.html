@@ -805,10 +805,118 @@ const PART4=[
 ]}
 ];
 PART4[0].part='4구간 · 먹고 즐기기';
+/* ===== 5구간: 사람과 돌발상황 (4/26~5/23, 4주) ===== */
+const PART5=[
+{theme:'길 묻기·도움 요청',ic:'🧭',days:[
+ LS('길 묻기 기본',[['direction','방향'],['block','블록(거리 단위)'],['corner','모퉁이']],
+  [["Excuse me, how do I get to the station?","실례합니다, 역에는 어떻게 가나요?"],["Is it far from here?","여기서 멀어요?"],["Can I walk there?","걸어서 갈 수 있나요?"],["Which way is the cathedral?","대성당은 어느 쪽이에요?"],["Am I going the right way?","제대로 가고 있는 건가요?"]],
+  '길 묻기',[M_("Excuse me, how do I get to the station?","실례합니다, 역에는 어떻게 가나요?"),S_("Go straight for two blocks.","두 블록 쭉 가세요."),M_("Then what?","그다음엔요?"),S_("Turn left at the corner. You'll see it on your right.","모퉁이에서 왼쪽으로 도세요. 오른쪽에 보일 거예요."),M_("Can I walk there?","걸어서 갈 수 있나요?"),S_("Yes, it takes about ten minutes.","네, 10분쯤 걸려요.")],
+  [QQ("Can I help you?","도와드릴까요?",["Yes, how do I get to the station?","Yes, which way is the cathedral?","No, thank you. I'm fine."],"Yes, ... / No, ..."),QQ("Where are you trying to go?","어디에 가려고 하세요?",["To the station.","To the cathedral.","To this address."],"To ...")]),
+ LS('거리·시간 묻기',[['minute','분'],['kilometer','킬로미터'],['on foot','걸어서']],
+  [["How long does it take on foot?","걸어서 얼마나 걸려요?"],["How far is it?","얼마나 멀어요?"],["Is it better to take a bus?","버스를 타는 게 나을까요?"],["It's about five minutes away.","5분쯤 거리예요."],["It's too far to walk.","걸어가기엔 너무 멀어요."]],
+  '거리 묻기',[M_("Excuse me, how far is the market?","실례합니다, 시장은 얼마나 멀어요?"),S_("About one kilometer.","1킬로미터쯤이에요."),M_("How long does it take on foot?","걸어서 얼마나 걸려요?"),S_("About fifteen minutes.","15분쯤요."),M_("Is it better to take a bus?","버스를 타는 게 나을까요?"),S_("Yes, if you're tired. The bus stop is over there.","피곤하시면 그게 낫죠. 버스 정류장은 저쪽이에요.")],
+  [QQ("Would you like to walk or take a bus?","걸어가시겠어요, 버스를 타시겠어요?",["Let's walk.","A bus is better, I think.","How long does it take on foot?"],"Let's walk. / A bus ..."),QQ("How long will you stay there?","그곳에 얼마나 계실 건가요?",["About two hours.","Until the evening.","Just an hour."],"About ... / Until ...")]),
+ LS('랜드마크·방향 설명 듣기',[['landmark','랜드마크'],['opposite','맞은편'],['next to','~ 옆에']],
+  [["It's next to the bank.","은행 옆에 있어요."],["It's across from the church.","교회 맞은편에 있어요."],["You can't miss it.","쉽게 찾을 수 있어요."],["Go past the fountain.","분수대를 지나가세요."],["Turn right at the traffic light.","신호등에서 우회전하세요."]],
+  '방향 설명',[S_("Go past the fountain and turn right at the traffic light.","분수대를 지나 신호등에서 우회전하세요."),M_("Sorry, could you say that again?","죄송해요, 다시 말씀해 주시겠어요?"),S_("Go past the fountain. Then turn right at the light.","분수대를 지나가세요. 그다음 신호등에서 우회전하세요."),M_("Is it next to a bank?","은행 옆에 있나요?"),S_("Yes, it's next to the bank. You can't miss it.","네, 은행 옆이에요. 쉽게 찾으실 거예요."),M_("Thank you so much.","정말 감사합니다.")],
+  [QQ("Do you understand the directions?","길 안내를 이해하셨나요?",["Yes, thank you.","Sorry, could you say that again?","Could you show me on the map?"],"Yes, ... / Sorry, ..."),QQ("Do you see the fountain?","분수대가 보이세요?",["Yes, I see it.","No, where is it?","Yes, it's over there."],"Yes, ... / No, ...")]),
+ LS('지도 앱·현재 위치',[['map app','지도 앱'],['location','위치'],['destination','목적지']],
+  [["Where are we on this map?","이 지도에서 우리 위치가 어디예요?"],["Could you show me on my phone?","제 휴대폰으로 보여 주시겠어요?"],["I think I'm lost.","길을 잃은 것 같아요."],["My phone battery is low.","휴대폰 배터리가 얼마 안 남았어요."],["Could you write down the street name?","거리 이름을 적어 주시겠어요?"]],
+  '길을 잃었을 때',[M_("Excuse me, I think I'm lost.","실례합니다, 길을 잃은 것 같아요."),S_("Where are you trying to go?","어디에 가려고 하세요?"),M_("To this hotel. Could you show me on my phone?","이 호텔이요. 제 휴대폰으로 보여 주시겠어요?"),S_("Sure. We're here, and the hotel is there.","그럼요. 우리가 여기고, 호텔은 저기예요."),M_("Is it far?","멀어요?"),S_("No, just five minutes straight ahead.","아니요, 쭉 가면 5분이에요.")],
+  [QQ("Are you lost?","길을 잃으셨나요?",["Yes, I think so.","Yes, could you show me on the map?","No, I'm just checking."],"Yes, ... / No, ..."),QQ("What is the name of the place?","장소 이름이 뭐예요?",["It's the Corpo Santo Hotel.","I have the address here.","I'm looking for this street."],"It's ... / I'm looking for ...")]),
+ LS('잘못 왔을 때·확인',[['confirm','확인하다'],['wrong way','잘못된 길'],['turn back','되돌아가다']],
+  [["Is this the right way?","이쪽이 맞나요?"],["I think we went the wrong way.","잘못 온 것 같아요."],["Should I turn back?","돌아가야 하나요?"],["Is this street on the map?","이 거리가 지도에 있나요?"],["Could you point me in the right direction?","맞는 방향을 가리켜 주시겠어요?"]],
+  '길 확인',[M_("Excuse me, is this the right way to the old town?","실례합니다, 구시가로 가는 길이 맞나요?"),S_("No, you're going the wrong way.","아니요, 잘못 오셨어요."),M_("Should I turn back?","돌아가야 하나요?"),S_("Yes, go back to the square and turn left.","네, 광장으로 돌아가서 왼쪽으로 도세요."),M_("Could you point me in the right direction?","맞는 방향을 가리켜 주시겠어요?"),S_("That way. About ten minutes.","저쪽이에요. 10분쯤 걸려요.")],
+  [QQ("Where are you headed?","어디로 가세요?",["To the old town.","To the station.","To the beach."],"To ..."),QQ("Do you want me to show you?","제가 안내해 드릴까요?",["Yes, please. Thank you.","No, thank you. I can find it.","Yes, could you point the way?"],"Yes, ... / No, ...")]),
+ LS('도움 요청·감사',[['help','도움'],['kind','친절한'],['appreciate','감사하다']],
+  [["Could you help me, please?","도와주시겠어요?"],["Do you speak English?","영어 하세요?"],["I'm sorry, I don't speak the language well.","죄송해요, 현지 언어를 잘 못해요."],["Thank you so much for your help.","도와주셔서 정말 감사합니다."],["That's very kind of you.","정말 친절하시네요."]],
+  '도움 청하기',[M_("Excuse me, do you speak English?","실례합니다, 영어 하세요?"),S_("A little. How can I help?","조금요. 어떻게 도와드릴까요?"),M_("I'm sorry, I don't speak the language well. Could you help me?","죄송해요, 현지 말을 잘 못해요. 도와주시겠어요?"),S_("Of course. What do you need?","물론이죠. 뭐가 필요하세요?"),M_("I need to find a pharmacy.","약국을 찾아야 해요."),S_("I'll show you. It's close.","제가 알려 드릴게요. 가까워요.")],
+  [QQ("Do you need help?","도움이 필요하세요?",["Yes, please. Do you speak English?","Yes, I'm looking for a pharmacy.","No, thank you. I'm fine."],"Yes, ... / No, ..."),QQ("Is that okay?","그래도 괜찮으세요?",["Yes, that's very kind of you.","Yes, thank you so much.","Sure. I appreciate it."],"Yes, ... / Sure. ...")])
+]},
+{theme:'스몰토크',ic:'💬',days:[
+ LS('인사·자기소개',[['nice to meet you','만나서 반갑습니다'],['name','이름'],['from','~ 출신']],
+  [["Nice to meet you.","만나서 반갑습니다."],["My name is Kim.","제 이름은 김입니다."],["I'm from Korea.","한국에서 왔어요."],["Where are you from?","어디서 오셨어요?"],["How's it going?","어떻게 지내세요?"]],
+  '첫인사',[S_("Hi! Nice to meet you. I'm Ana.","안녕하세요! 만나서 반가워요. 저는 아나예요."),M_("Nice to meet you, Ana. I'm Kim.","만나서 반가워요, 아나. 저는 김이에요."),S_("Where are you from?","어디서 오셨어요?"),M_("I'm from Korea. How about you?","한국에서 왔어요. 당신은요?"),S_("I'm from Lisbon. Welcome to Portugal!","저는 리스본 출신이에요. 포르투갈에 오신 걸 환영해요!"),M_("Thank you. It's a beautiful city.","감사해요. 아름다운 도시예요.")],
+  [QQ("Where are you from?","어디서 오셨어요?",["I'm from Korea.","I'm from Seoul, Korea.","We're from Korea."],"I'm from ..."),QQ("What's your name?","이름이 뭐예요?",["I'm Kim.","My name is Kim.","Kim. Nice to meet you."],"I'm ... / My name is ...")]),
+ LS('직업·가족 이야기',[['job','직업'],['family','가족'],['retired','은퇴한']],
+  [["What do you do?","무슨 일을 하세요?"],["I work at a company.","회사에서 일해요."],["I'm traveling with my family.","가족과 함께 여행 중이에요."],["Do you have children?","자녀가 있으세요?"],["I have two kids.","아이가 둘 있어요."]],
+  '직업과 가족',[S_("What do you do?","무슨 일을 하세요?"),M_("I work at an office. And you?","사무실에서 일해요. 당신은요?"),S_("I'm a teacher. Are you traveling with family?","저는 교사예요. 가족과 여행 중이세요?"),M_("Yes, with my wife.","네, 아내와 함께요."),S_("That's nice. Do you have children?","좋네요. 자녀가 있으세요?"),M_("Yes, two. They are grown up now.","네, 둘이요. 이제 다 컸어요.")],
+  [QQ("What do you do?","무슨 일을 하세요?",["I work at an office.","I'm a teacher.","I'm retired."],"I work at ... / I'm a ..."),QQ("Are you traveling alone?","혼자 여행하세요?",["No, with my family.","No, with my wife.","Yes, I'm alone."],"No, with ... / Yes, ...")]),
+ LS('여행 이야기·취향',[['favorite','가장 좋아하는'],['impressive','인상적인'],['enjoy','즐기다']],
+  [["How long are you traveling?","얼마나 여행하세요?"],["What's your favorite place so far?","지금까지 가장 좋았던 곳이 어디예요?"],["I'm enjoying it a lot.","정말 즐기고 있어요."],["The food here is amazing.","여기 음식이 정말 훌륭해요."],["We're going to Spain next.","다음엔 스페인에 가요."]],
+  '여행 이야기',[S_("How long are you traveling?","얼마나 여행하세요?"),M_("For about three weeks.","3주쯤이요."),S_("What's your favorite place so far?","지금까지 가장 좋았던 곳이 어디예요?"),M_("Porto. The wine and the view are amazing.","포르투요. 와인과 경치가 훌륭해요."),S_("Where are you going next?","다음엔 어디로 가세요?"),M_("To Spain. We're really looking forward to it.","스페인요. 정말 기대돼요.")],
+  [QQ("How do you like it here?","여기는 어떠세요?",["I'm enjoying it a lot.","It's beautiful. I love it.","The food is amazing."],"I'm enjoying ... / It's ..."),QQ("What's your favorite place so far?","지금까지 가장 좋았던 곳은요?",["Porto.","Lisbon. The old town is lovely.","The beach."],"... . / ... is lovely.")]),
+ LS('날씨·칭찬 주고받기',[['weather','날씨'],['lovely','멋진'],['hot','더운']],
+  [["The weather is lovely today.","오늘 날씨가 정말 좋네요."],["It's really hot today.","오늘 정말 덥네요."],["I like your bag.","가방이 마음에 들어요."],["You speak English very well.","영어를 정말 잘하시네요."],["Thank you. That's very kind.","감사합니다. 친절하시네요."]],
+  '날씨와 칭찬',[S_("It's really hot today, isn't it?","오늘 정말 덥죠?"),M_("Yes, it is. Is it always this hot in June?","네. 6월엔 늘 이렇게 더운가요?"),S_("Almost. It's better in the evening.","거의요. 저녁엔 나아져요."),M_("That's good. I like your hat, by the way.","다행이네요. 그런데 모자 멋져요."),S_("Oh, thank you! I bought it at the market.","아, 고마워요! 시장에서 샀어요."),M_("It looks great on you.","잘 어울려요.")],
+  [QQ("How do you like the weather?","날씨는 어떠세요?",["It's lovely.","It's a bit too hot for me.","It's perfect for walking."],"It's ..."),QQ("Do you like it here?","여기가 마음에 드세요?",["Yes, very much.","Yes, it's beautiful.","I love the food and the people."],"Yes, ... / I love ...")]),
+ LS('맞장구·대화 이어가기',[['really','정말'],['interesting','흥미로운'],['me too','저도요']],
+  [["Really? That's interesting.","정말요? 흥미롭네요."],["Me too.","저도요."],["I see.","그렇군요."],["Tell me more about it.","더 말씀해 주세요."],["What about you?","당신은요?"]],
+  '대화 이어가기',[S_("I love hiking. I go every weekend.","저는 등산을 좋아해요. 주말마다 가요."),M_("Really? That's interesting. Where do you go?","정말요? 흥미롭네요. 어디로 가세요?"),S_("In the mountains near the city.","도시 근처 산이에요."),M_("Me too! I love hiking in Korea.","저도요! 한국에서 등산을 좋아해요."),S_("Oh, nice! What about the mountains in Korea?","오, 좋네요! 한국의 산은 어때요?"),M_("They are beautiful, especially in autumn.","특히 가을에 아름다워요.")],
+  [QQ("Do you like hiking?","등산을 좋아하세요?",["Yes, I love it.","Yes, me too!","Not really, but I like walking."],"Yes, ... / Not really, ..."),QQ("What do you do on weekends?","주말에는 뭐 하세요?",["I like hiking.","I spend time with my family.","I like cooking."],"I like ... / I spend time ...")]),
+ LS('헤어질 때·연락처',[['contact','연락처'],['keep in touch','연락하다'],['take care','잘 지내세요']],
+  [["It was nice talking to you.","이야기 나눠서 즐거웠어요."],["Can I take a photo with you?","같이 사진 찍어도 될까요?"],["Let's keep in touch.","계속 연락해요."],["Could I have your Instagram?","인스타그램 알려 주시겠어요?"],["Take care. Have a nice trip!","잘 지내세요. 즐거운 여행 되세요!"]],
+  '작별 인사',[M_("It was nice talking to you, Ana.","아나, 이야기 나눠서 즐거웠어요."),S_("You too, Kim. Enjoy the rest of your trip!","저도요, 김. 남은 여행 즐기세요!"),M_("Thank you. Can I take a photo with you?","고마워요. 같이 사진 찍어도 될까요?"),S_("Of course!","물론이죠!"),M_("Let's keep in touch.","계속 연락해요."),S_("Sure. Take care!","좋아요. 잘 지내요!")],
+  [QQ("Would you like to keep in touch?","계속 연락할까요?",["Yes, of course.","Yes, could I have your Instagram?","Sure. Let's keep in touch."],"Yes, ... / Sure. ..."),QQ("Can I take a photo with you?","같이 사진 찍어도 될까요?",["Sure!","Of course.","Sorry, maybe next time."],"Sure! / Sorry, ...")])
+]},
+{theme:'분실·도난·건강',ic:'🚨',days:[
+ LS('여권 분실',[['passport','여권'],['embassy','대사관'],['lost','분실한']],
+  [["I lost my passport.","여권을 잃어버렸어요."],["Where is the Korean embassy?","한국 대사관은 어디예요?"],["I need a police report.","분실 신고서가 필요해요."],["When did you last see it?","언제 마지막으로 보셨나요?"],["I think I left it at the hotel.","호텔에 두고 온 것 같아요."]],
+  '여권 분실 신고',[M_("Hello, I lost my passport.","안녕하세요, 여권을 잃어버렸어요."),S_("When did you last see it?","언제 마지막으로 보셨나요?"),M_("Yesterday evening, at a restaurant.","어제 저녁 식당에서요."),S_("Please fill out this form.","이 서류를 작성해 주세요."),M_("Could I get a copy for the embassy?","대사관에 제출할 사본을 받을 수 있나요?"),S_("Yes. Here is your police report.","네. 신고서 여기 있습니다.")],
+  [QQ("What happened?","무슨 일이 있었나요?",["I lost my passport.","My bag was stolen.","I lost my wallet."],"I lost my ... / My ... was stolen."),QQ("Where did you last see it?","마지막으로 어디서 보셨나요?",["At the restaurant.","At the hotel.","On the train."],"At ... / On ...")]),
+ LS('소매치기·도난 신고',[['stolen','도난당한'],['thief','도둑'],['police station','경찰서']],
+  [["My bag was stolen.","가방을 도난당했어요."],["Someone took my wallet.","누가 제 지갑을 가져갔어요."],["Where is the police station?","경찰서는 어디예요?"],["I want to report a theft.","도난 신고를 하고 싶어요."],["It happened ten minutes ago.","10분 전에 일어났어요."]],
+  '도난 신고',[M_("Excuse me, my bag was stolen.","실례합니다, 가방을 도난당했어요."),S_("I'm sorry. Where did it happen?","안타깝네요. 어디서 일어났나요?"),M_("At the metro station, ten minutes ago.","지하철역에서, 10분 전에요."),S_("What was in the bag?","가방에 무엇이 들어 있었나요?"),M_("My wallet and my phone.","지갑과 휴대폰이요."),S_("Please fill out this report.","이 신고서를 작성해 주세요.")],
+  [QQ("What was in your bag?","가방에 무엇이 있었나요?",["My wallet and my phone.","My passport and some cash.","Only my camera."],"My ... and my ..."),QQ("Can you describe the person?","그 사람을 설명해 주시겠어요?",["Sorry, I didn't see.","A tall man in a black jacket.","He ran away quickly."],"Sorry, ... / A ... man ...")]),
+ LS('카드 분실·정지',[['credit card','신용카드'],['block','정지하다'],['cash','현금']],
+  [["I lost my credit card.","신용카드를 잃어버렸어요."],["Could you block my card, please?","카드를 정지해 주시겠어요?"],["Is there a 24-hour hotline?","24시간 연락처가 있나요?"],["I need some cash.","현금이 필요해요."],["When can I get a new card?","새 카드는 언제 받을 수 있나요?"]],
+  '카드 정지',[M_("Hello, I lost my credit card.","안녕하세요, 신용카드를 잃어버렸어요."),S_("Could you tell me your name?","성함을 말씀해 주시겠어요?"),M_("Kim. My card number starts with four-five.","김입니다. 카드 번호는 4-5로 시작해요."),S_("I'll block it now. Do you need a new card?","지금 정지할게요. 새 카드가 필요하세요?"),M_("Yes, please. When can I get it?","네, 부탁해요. 언제 받을 수 있나요?"),S_("It'll arrive in about five days.","5일쯤 뒤에 도착합니다.")],
+  [QQ("What would you like to do?","어떻게 해 드릴까요?",["Please block my card.","I'd like a new card.","I need some cash."],"Please ... / I'd like ..."),QQ("When did you last use the card?","카드를 마지막으로 쓴 게 언제인가요?",["This morning.","Yesterday at a shop.","I'm not sure."],"This ... / Yesterday ...")]),
+ LS('약국·증상 말하기',[['headache','두통'],['fever','열'],['stomachache','복통']],
+  [["I have a headache.","머리가 아파요."],["I have a fever.","열이 나요."],["My stomach hurts.","배가 아파요."],["Do you have something for a cold?","감기약 있나요?"],["How often should I take this?","이 약은 얼마나 자주 먹나요?"]],
+  '약국',[M_("Hello. I have a headache and a sore throat.","안녕하세요. 머리가 아프고 목이 아파요."),S_("How long have you felt this way?","언제부터 그러셨나요?"),M_("Since yesterday.","어제부터요."),S_("Take this medicine twice a day, after meals.","이 약을 하루 두 번, 식후에 드세요."),M_("Is it safe with other medicine?","다른 약과 같이 먹어도 안전한가요?"),S_("Yes. Drink lots of water.","네. 물을 많이 드세요.")],
+  [QQ("What's wrong?","어디가 안 좋으세요?",["I have a headache.","I have a fever.","My stomach hurts."],"I have a ... / My ... hurts."),QQ("How long have you felt this way?","언제부터 그러셨나요?",["Since yesterday.","For two days.","Since this morning."],"Since ... / For ...")]),
+ LS('병원·응급 상황',[['doctor','의사'],['emergency','응급'],['ambulance','구급차']],
+  [["I need to see a doctor.","의사를 만나야 해요."],["Please call an ambulance.","구급차를 불러 주세요."],["It hurts here.","여기가 아파요."],["I'm allergic to penicillin.","페니실린 알레르기가 있어요."],["Is there someone who speaks English?","영어 하시는 분 계신가요?"]],
+  '응급 전화',[M_("Please call an ambulance. My wife is hurt.","구급차를 불러 주세요. 아내가 다쳤어요."),S_("What happened?","무슨 일이죠?"),M_("She fell down the stairs. Her leg hurts.","계단에서 넘어졌어요. 다리가 아파해요."),S_("Is she awake?","의식은 있나요?"),M_("Yes, she is. We are at the hotel entrance.","네, 있어요. 호텔 입구에 있어요."),S_("Stay there. Help is on the way.","그대로 계세요. 도움이 가고 있어요.")],
+  [QQ("What happened?","무슨 일이 있었나요?",["She fell down the stairs.","I cut my hand.","I don't feel well."],"... fell / I cut ... / I don't feel well."),QQ("Where does it hurt?","어디가 아프세요?",["It hurts here.","My leg hurts.","My stomach hurts."],"It hurts here. / My ... hurts.")]),
+ LS('보험·약 복용 안내',[['travel insurance','여행자 보험'],['prescription','처방전'],['side effect','부작용']],
+  [["I have travel insurance.","여행자 보험이 있어요."],["Could I have a receipt for insurance?","보험용 영수증을 받을 수 있나요?"],["Do I need a prescription?","처방전이 필요한가요?"],["Are there any side effects?","부작용이 있나요?"],["I take medicine for blood pressure.","혈압약을 먹고 있어요."]],
+  '병원 접수',[S_("Do you take any medicine?","복용 중인 약이 있나요?"),M_("Yes, I take medicine for blood pressure.","네, 혈압약을 먹고 있어요."),S_("Any allergies?","알레르기가 있나요?"),M_("No allergies. I have travel insurance.","알레르기는 없어요. 여행자 보험이 있어요."),S_("Please keep the receipt for your insurance.","보험 처리를 위해 영수증을 보관하세요."),M_("Could I have a receipt in English?","영어 영수증을 받을 수 있을까요?")],
+  [QQ("Do you take any medicine?","복용 중인 약이 있나요?",["Yes, for blood pressure.","No, I don't.","Yes, vitamins."],"Yes, for ... / No, ..."),QQ("Do you have travel insurance?","여행자 보험이 있나요?",["Yes, here is my card.","Yes, from Korea.","I'm not sure. I'll check."],"Yes, ... / I'm not sure.")])
+]},
+{theme:'항공편 지연·종합 복습',ic:'✈️',days:[
+ LS('지연·결항 안내',[['cancelled','결항된'],['gate change','게이트 변경'],['update','최신 정보']],
+  [["Why is the flight delayed?","항공편이 왜 지연되나요?"],["Has my flight been cancelled?","제 항공편이 결항됐나요?"],["When is the next flight?","다음 항공편은 언제예요?"],["Will there be a gate change?","게이트가 바뀌나요?"],["Please let me know the new time.","새 시간을 알려 주세요."]],
+  '항공편 지연',[M_("Excuse me, why is the flight delayed?","실례합니다, 항공편이 왜 지연되나요?"),S_("There is a technical problem.","기술적인 문제가 있어요."),M_("How long is the delay?","얼마나 지연되나요?"),S_("About two hours.","2시간쯤요."),M_("Will there be a gate change?","게이트가 바뀌나요?"),S_("No. Please check the screen for updates.","아니요. 화면에서 최신 정보를 확인해 주세요.")],
+  [QQ("Can I help you?","도와드릴까요?",["Yes, why is the flight delayed?","Yes, is my flight cancelled?","No, thank you."],"Yes, ... / No, ..."),QQ("What flight are you on?","어느 항공편을 타세요?",["The flight to Seoul.","The flight to Barcelona.","Flight number 123."],"The flight to ... / Flight number ...")]),
+ LS('재예약·환승 문제',[['rebook','재예약하다'],['missed','놓친'],['available','이용 가능한']],
+  [["I missed my connecting flight.","연결 항공편을 놓쳤어요."],["Could you rebook me on the next flight?","다음 항공편으로 재예약해 주시겠어요?"],["What is the earliest flight?","가장 빠른 항공편이 뭐예요?"],["Is there a seat available?","남는 좌석이 있나요?"],["Will my baggage be transferred?","짐은 옮겨지나요?"]],
+  '항공편 재예약',[M_("Hello, I missed my connecting flight.","안녕하세요, 연결 항공편을 놓쳤어요."),S_("I'm sorry. Let me check.","죄송합니다. 확인해 볼게요."),M_("Could you rebook me on the next flight?","다음 항공편으로 재예약해 주시겠어요?"),S_("There is one tomorrow at nine.","내일 9시에 있어요."),M_("Will my baggage be transferred?","제 짐도 옮겨지나요?"),S_("Yes, it will be sent automatically.","네, 자동으로 옮겨집니다.")],
+  [QQ("What happened?","무슨 일이 있었나요?",["I missed my connecting flight.","My flight was cancelled.","My flight was delayed."],"I missed ... / My flight was ..."),QQ("Would you like the next available flight?","가장 빠른 항공편으로 해 드릴까요?",["Yes, please.","Is there an earlier one?","Yes, tomorrow morning is fine."],"Yes, ... / Is there ...?")]),
+ LS('보상·식사·숙박 바우처',[['compensation','보상'],['meal voucher','식사 쿠폰'],['hotel voucher','호텔 바우처']],
+  [["Is there any compensation?","보상이 있나요?"],["Could I have a meal voucher?","식사 쿠폰을 받을 수 있나요?"],["Is a hotel provided?","호텔이 제공되나요?"],["Where do I get the voucher?","쿠폰은 어디서 받나요?"],["Could I get it in writing?","서면으로 받을 수 있나요?"]],
+  '지연 보상',[M_("Excuse me, is a hotel provided?","실례합니다, 호텔이 제공되나요?"),S_("Yes. The airline will pay for one night.","네. 항공사에서 하룻밤을 지원합니다."),M_("Could I have a meal voucher too?","식사 쿠폰도 받을 수 있나요?"),S_("Of course. Here you are.","물론이죠. 여기 있습니다."),M_("Where is the shuttle to the hotel?","호텔 셔틀은 어디서 타나요?"),S_("Outside door three.","3번 출입구 밖이에요.")],
+  [QQ("Do you need a hotel tonight?","오늘 밤 호텔이 필요하세요?",["Yes, please.","No, thank you. I'll stay with friends.","Yes, and a meal voucher."],"Yes, ... / No, ..."),QQ("Do you have any questions?","궁금한 점이 있으세요?",["Yes, where is the hotel shuttle?","No, thank you.","Yes, what time is the new flight?"],"Yes, ... / No, ...")]),
+ LS('귀국 체크인·택스리펀드',[['refund counter','환급 창구'],['customs','세관'],['gate','탑승구']],
+  [["I'd like to check in for Seoul.","서울행 체크인하려고요."],["Where is the tax refund counter?","택스리펀드 창구는 어디예요?"],["I have a tax refund form.","택스리펀드 서류가 있어요."],["Do I need to show the items?","물건을 보여 드려야 하나요?"],["Which gate is it?","몇 번 게이트예요?"]],
+  '택스리펀드 창구',[M_("Hello. Where is the tax refund counter?","안녕하세요. 택스리펀드 창구는 어디예요?"),S_("It's before check-in, on the left.","체크인 전, 왼쪽에 있어요."),M_("Do I need to show the items?","물건을 보여 드려야 하나요?"),S_("Yes, please. And your passport.","네. 그리고 여권도요."),M_("Here you are. Can I get the refund in cash?","여기 있습니다. 현금으로 환급받을 수 있나요?"),S_("Yes, or on your credit card.","네, 신용카드로도 가능해요.")],
+  [QQ("Do you have items to show?","보여 주실 물건이 있나요?",["Yes, they are in my bag.","Yes, here they are.","No, I already checked them in."],"Yes, ... / No, ..."),QQ("Cash or credit card refund?","현금 환급인가요, 카드 환급인가요?",["In cash, please.","On my credit card, please.","Credit card, please."],"In cash / On my credit card")]),
+ LS('종합 복습 ① 도착과 숙소',[['arrival','도착'],['luggage','짐'],['check-in','체크인']],
+  [["We just arrived. Where is the taxi stand?","방금 도착했어요. 택시 승강장이 어디예요?"],["To this hotel, please.","이 호텔로 가 주세요."],["I have a reservation under Kim.","김 이름으로 예약했어요."],["Is breakfast included?","조식이 포함돼 있나요?"],["What is the Wi-Fi password?","와이파이 비밀번호가 뭐예요?"]],
+  '도착부터 체크인까지',[M_("Excuse me, where is the taxi stand?","실례합니다, 택시 승강장이 어디예요?"),S_("Outside, to the right.","밖으로 나가서 오른쪽이에요."),M_("To this hotel, please.","이 호텔로 가 주세요."),S_("Sure. Twenty minutes.","네. 20분 걸려요."),M_("Hello, I have a reservation under Kim. Is breakfast included?","안녕하세요, 김 이름으로 예약했어요. 조식이 포함돼 있나요?"),S_("Yes, from seven to ten. The Wi-Fi password is on your key card.","네, 7시부터 10시까지예요. 와이파이 비밀번호는 카드키에 있어요.")],
+  [QQ("Do you have a reservation?","예약하셨나요?",["Yes, under the name Kim.","Yes, I booked online.","Here is my confirmation."],"Yes, under ..."),QQ("How was your trip?","여행은 어땠나요?",["It was long, but fine.","It was great, thank you.","A little tiring."],"It was ...")]),
+ LS('종합 복습 ② 하루 여행',[['sightseeing','관광'],['bill','계산서'],['ticket','표']],
+  [["How do I get to the cathedral?","대성당에는 어떻게 가나요?"],["Two tickets, please.","표 두 장 주세요."],["Could you take a photo of us?","저희 사진 좀 찍어 주시겠어요?"],["Could we have the bill, please?","계산서 주시겠어요?"],["I'd like to return this.","이걸 반품하고 싶어요."]],
+  '하루 여행 종합',[M_("Excuse me, how do I get to the cathedral?","실례합니다, 대성당에는 어떻게 가나요?"),S_("Go straight and turn left.","쭉 가다가 왼쪽으로 도세요."),M_("Thank you. Two tickets, please.","감사합니다. 표 두 장 주세요."),S_("That's twenty euros.","20유로입니다."),M_("Could you take a photo of us?","저희 사진 좀 찍어 주시겠어요?"),S_("Sure. Smile!","그럼요. 웃으세요!")],
+  [QQ("What would you like to do today?","오늘은 뭘 하고 싶으세요?",["I'd like to visit the cathedral.","I'd like to go shopping.","We'd like to try local food."],"I'd like to ..."),QQ("How was your day?","오늘 하루는 어땠나요?",["It was wonderful.","It was busy but fun.","We saw a lot today."],"It was ...")])
+]}
+];
+PART5[0].part='5구간 · 사람과 돌발상황';
 PART1[0].part='1구간 · 출발·공항';PART2[0].part='2구간 · 숙소';
-const WEEKS=PART1.concat(PART2,PART3,PART4);
+const WEEKS=PART1.concat(PART2,PART3,PART4,PART5);
 const NPRE=WEEKS.length*7;   /* 구간별 4~5주 × (월~토 레슨 6 + 일요일 퀴즈 1) */
-const DONE_PARTS='4구간(먹고 즐기기)';
+const DONE_PARTS='5구간(사람과 돌발상황)';
 const FLAT={ph:[],w:[],q:[]};
 WEEKS.forEach((W,wi)=>W.days.forEach((l,di)=>{const c={id:'p1w'+wi+'d'+di,ic:W.ic,name:l.t};l.ph.forEach(x=>FLAT.ph.push(x));l.w.forEach(x=>FLAT.w.push(x));l.qs.forEach((q,i)=>FLAT.q.push({id:c.id+'-'+i,c,q}))}));
 CATS.forEach(c=>{c.ph.forEach(x=>FLAT.ph.push(x));c.words.forEach(x=>FLAT.w.push(x));c.qs.forEach((q,i)=>FLAT.q.push({id:c.id+'-'+i,c,q}))});
@@ -859,7 +967,7 @@ function dayInfo(key){
       qitems:l.qs.map((q,i)=>({id:'p1w'+wk+'d'+dow+'-'+i,c:{ic:W.ic,name:l.t},q}))});
   }
   const r=k-NPRE,at=(arr,i)=>arr[i%arr.length];
-  return Object.assign(base,{type:'review',title:'복습',ic:'🔁',dlg:null,tip:DONE_PARTS+'까지 마쳤어요. 다음 구간이 추가될 때까지 지금까지 배운 표현을 다시 익힙니다. 소리 내어 따라 말해 보세요.',
+  return Object.assign(base,{type:'review',title:'복습',ic:'🔁',dlg:null,tip:DONE_PARTS+'까지 모두 마쳤어요. 지금까지 배운 표현을 다시 익힙니다. 소리 내어 따라 말해 보세요.',
     words:[0,1,2].map(j=>at(FLAT.w,r*3+j)),ph:[0,1,2,3,4].map(j=>at(FLAT.ph,r*5+j)),qitems:[0,1].map(j=>at(FLAT.q,r*2+j))});
 }
 /* 일요일 주간 퀴즈 항목 */
@@ -995,7 +1103,7 @@ function rToday(){
     else{const m=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 · 복습';if(m!==mon){mon=m;list+=`<h3 class="mh">${m}</h3>`}}
     list+=card(k)});
   else trip.forEach(k=>list+=card(k));
-  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 진행합니다(현재 1~4구간, 18주). 구간이 끝나면 출발 전날까지 복습이에요.</div>`:'';
+  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 진행합니다(1~5구간, 22주). 구간이 끝나면 출발 전날까지 복습이에요.</div>`:'';
   el.innerHTML=`<div class="card"><div class="flex"><div class="grow">${lbl}<div class="sub">출발 ${fmtD(dep)} · 하루 단어 3 + 문장 5 + 질문·대화 1세트</div></div>
     <button class="big" data-a="openday" data-k="${tk}">▶ ${t0<first?'첫 학습 보기':'오늘 학습'} (${ti.label})</button></div>${startMsg}
     ${ti.week!=null?`<div class="hint">📚 <b>${ti.week+1}주차 · ${esc(ti.theme)}</b> — 이번 주 ${weekDone(ti.week)}/7 완료 &nbsp; <button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`:`<div class="hint"><button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`}
@@ -1265,7 +1373,7 @@ function searchAll(q){
     c.words.forEach(p=>add(p,'단어'));c.ph.forEach(p=>add(p,'문장'));cph(c).forEach(p=>add(p,'내 문장'));
     if(c.dlg)c.dlg.lines.forEach(l=>add([l[1],l[2]],'대화'));
   });
-  WEEKS.forEach((W,wi)=>W.days.forEach(l=>{const c={id:'p1',ic:W.ic,name:(wi<4?'1구간 ':wi<8?'2구간 ':wi<13?'3구간 ':'4구간 ')+l.t};
+  WEEKS.forEach((W,wi)=>W.days.forEach(l=>{const c={id:'p1',ic:W.ic,name:(wi<4?'1구간 ':wi<8?'2구간 ':wi<13?'3구간 ':wi<18?'4구간 ':'5구간 ')+l.t};
     const add=(p,kind)=>{const h=(p[0]+' '+p[1]+' '+l.t+' '+W.theme).toLowerCase();const s=tk.reduce((a,t)=>a+hit(h,t),0);if(s>.5)items.push({p,c,kind,s:s-.2})};
     l.w.forEach(p=>add(p,'단어'));l.ph.forEach(p=>add(p,'문장'));l.dlg.lines.forEach(x=>add([x[1],x[2]],'대화'))}));
   const seen=new Set(),uniq=items.sort((a,b)=>b.s-a.s).filter(x=>!seen.has(x.p[0])&&seen.add(x.p[0]));
