@@ -803,7 +803,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v13</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v14</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -855,7 +855,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
     return {
       id: id('p'), name: name, cat: cat, lat: lat, lng: lng, mode: o.mode || 'walk', time: o.time || '',
       cost: o.cost || 0, cur: 'EUR', optional: !!o.opt, unconfirmed: !!o.unc, paid: false, actual: null, memo: o.memo || '',
-      url: '', visited: false, rating: 0, refs: o.refs || [], important: !!o.imp
+      url: '', route: o.route || '', visited: false, rating: 0, refs: o.refs || [], important: !!o.imp
     };
   }
   function H(name, room, lat, lng) { return { name: name, room: room, lat: lat, lng: lng }; }
@@ -893,11 +893,19 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
       P('호시우 광장', C.sight, 38.7138077, -9.1393513, { memo: '도착점. 무료. 구글 경로 9곳 중 마지막 지점.' }),
       P('순교자 대성당 (Basílica de Nossa Senhora dos Mártires)', C.mass, 38.7106, -9.1423, { time: '18:30', mode: 'walk', memo: '토요 저녁 미사 18:30. 리스본 대성당 정기표에는 토요일 미사가 없어 배치 [2]. 2027년 본당표 재확인. 입장·미사 무료.', refs: [2] })
     ], [2]),
-    /* D03 */ D('2027-06-20', '리스본 · 대성당과 알파마 구시가', { mode: 'walk', time: '', note: '도시 체류' }, hCS, [
-      P('리스본 대성당', C.mass, 38.7099, -9.1330, { time: '11:30', mode: 'transit', memo: '주일 미사' }),
-      P('알파마 골목', C.sight, 38.7114, -9.1303, { memo: '산책 무료. 박물관 관람은 별도' }),
-      P('산타 루지아 전망대', C.sight, 38.7123, -9.1301, { memo: '무료' }),
-      P('상조르즈 성', C.sight, 38.7139, -9.1334, { opt: true, memo: '선택. 성인 리스보아 카드 포함, 전용 줄에서 입장권 수령 (현장 일반 €34 참고)' })
+    /* D03 */ D('2027-06-20', '리스본 · 대성당 미사·시아두 오전 경로, 벨렝 오후 경로 [구글 경로 2개]', { mode: 'walk', time: '11:30 대성당 미사', note: '오전 도보 · 오후 벨렝 이동' }, hCS, [
+      P('리스본 대성당', C.mass, 38.7098339, -9.1329535, { time: '11:30', route: '오전 경로', memo: '주일 11:30 미사 참석. 성당 입장 무료 (회랑·보물관은 별도 유료, 현장 확인). 호텔에서 출발하는 경로입니다.' }),
+      P('바이샤-시아두', C.sight, 38.7106809, -9.1390957, { memo: '무료. 바이샤에서 시아두로 올라가는 구간.' }),
+      P('호시우 광장', C.sight, 38.7138077, -9.1393513, { memo: '무료.' }),
+      P('상 도밍고 성당', C.sight, 38.7147083, -9.1387518, { memo: '입장 무료.' }),
+      P('상 호케 성당', C.sight, 38.713516, -9.1434694, { memo: '성당 입장 무료로 알려져 있음. 박물관·보물관은 별도(현장 확인).' }),
+      P('카르모 수녀원', C.sight, 38.7120383, -9.1406129, { unc: true, memo: '유료 관람(금액·리스보아 카드 혜택은 6월 현장 확인). 지진으로 지붕이 무너진 고딕 성당 유적.' }),
+      P('베르트랑 서점 (시아두)', C.sight, 38.7106505, -9.1411355, { memo: '무료. Rua Garrett 73. 세계에서 가장 오래된 서점으로 알려져 있습니다.' }),
+      P('카몽이스 광장', C.sight, 38.7105849, -9.1434764, { memo: '무료.' }),
+      P('리스본 타임아웃 마켓', C.food, 38.7070608, -9.1456691, { memo: '점심. Av. 24 de Julho. 식음료 별도.' }),
+      P('제로니무스 수도원', C.sight, 38.6978909, -9.2067039, { mode: 'transit', route: '오후 경로 (벨렝)', unc: true, memo: '오후 벨렝 시작. 트램 15E 등 대중교통 이동. 리스보아 카드 포함 여부와 일요일 운영시간은 6월에 재확인 (월요일 휴관).' }),
+      P('발견기념비', C.sight, 38.6935973, -9.2057115, { memo: '외관 무료. 전망 엘리베이터는 유료(금액 현장 확인).' }),
+      P('벨렝탑', C.sight, 38.6915837, -9.2159773, { unc: true, memo: '입장 유료. 리스보아 카드 포함 여부와 입장 시간은 6월에 재확인 (월요일 휴관).' })
     ]),
     /* D04 */ D('2027-06-21', '리스본 → 포르투', { mode: 'transit', time: '12:00 출발 희망 [3] · 21:10 일몰 예상', note: '고속열차 1등석 · 캄파냥→상 벤투 환승' }, hVP, [
       P('리스본 → 포르투 고속열차(1등석)', C.move, 38.7677, -9.0981, { time: '12:00', mode: 'transit', memo: '12:00 출발 희망. 발권 후 좌석·시간 확인', refs: [3] }),
@@ -1144,8 +1152,8 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 
   window.SAMPLE_TRIP = {
     id: 'sample-pt-es-24',
-    version: '2026-12-21',
-    sampleVersion: '2026-12-21',
+    version: '2026-12-22',
+    sampleVersion: '2026-12-22',
     title: '(샘플) 2027 포르투갈·스페인 24일 · 06.18~07.11',
     currency: 'EUR', rate: 1600, budget: 0,
     start: '2027-06-18',
@@ -1314,12 +1322,17 @@ function fetchRoute(a,b,key){
 function gDir(a,b,mode){return 'https://www.google.com/maps/dir/?api=1&origin='+a.lat+','+a.lng+'&destination='+b.lat+','+b.lng+'&travelmode='+((MODES[mode]||MODES.walk).g)}
 function gSearch(name,xy){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name||(xy.lat+','+xy.lng))}
 function gDayRoute(t,di){
-  var pts=[];var d=t.days[di];
-  d.places.forEach(function(p){if(hasXY(p)&&(!pts.length||hav(pts[pts.length-1],p)>0.05))pts.push(p)});
-  if(pts.length<2)return null;
-  var seg=pts.slice(0,10);// 구글 경유지 제한(출발·도착 포함 최대 10개)
-  var wp=seg.slice(1,-1).map(function(p){return p.lat+','+p.lng}).join('|');
-  return 'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode='+((MODES[d.move&&d.move.mode]||{}).g||'driving');
+  // 장소의 route 값(예: '오전 경로')이 있으면 거기서 새 구간 시작. 없으면 10곳(구글 한도)씩 자동 분할
+  var d=t.days[di],segs=[],cur=null,mode=(MODES[d.move&&d.move.mode]||{}).g||'driving';
+  d.places.forEach(function(p){if(!hasXY(p))return;
+    if(!cur||p.route){cur={title:p.route||'',pts:[]};segs.push(cur)}
+    var l=cur.pts;if(!l.length||hav(l[l.length-1],p)>0.05)l.push(p)});
+  var out=[];
+  segs.forEach(function(s){
+    for(var i=0;i<s.pts.length;i+=9){var seg=s.pts.slice(i,i+10);if(seg.length<2)continue;
+      var wp=seg.slice(1,-1).map(function(p){return p.lat+','+p.lng}).join('|');
+      out.push({title:s.title,url:'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode='+mode})}});
+  return out;
 }
 
 /* ===== 모달·폼 ===== */
@@ -1426,7 +1439,7 @@ function dayCard(t,di){
     h+='<div class="row" style="margin-top:6px;gap:4px"><button class="btn ib" title="수정" data-a="editPlace" data-id="'+p.id+'">✎</button><button class="btn ib" title="복사" data-a="copy" data-id="'+p.id+'">⧉</button><button class="btn ib" title="위로" data-a="up" data-id="'+p.id+'">▲</button><button class="btn ib" title="아래로" data-a="down" data-id="'+p.id+'">▼</button><button class="btn ib" title="'+(p.visited?'방문 취소':'방문 완료')+'" data-a="visit" data-id="'+p.id+'">'+(p.visited?'↩':'✔')+'</button><button class="btn ib" title="예약·바우처 추가" data-a="addRes" data-id="'+p.id+'">🎫</button><a class="btn ib" title="구글맵에서 열기" target="_blank" href="'+gSearch(p.name,p)+'">📍</a>'+(p.url?'<a class="btn ib" title="링크" target="_blank" href="'+esc(p.url)+'">🔗</a>':'')+'<button class="btn ib dan" title="삭제" data-a="delPlace" data-id="'+p.id+'">🗑</button></div></div></div>';
   });
   h+='</div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="search" data-i="'+di+'">🔍 장소 검색 추가</button><button class="btn" data-a="manual" data-i="'+di+'">＋ 직접 추가</button>';
-  var gr=gDayRoute(t,di);if(gr)h+='<a class="btn" target="_blank" href="'+gr+'">🧭 이 날 경로(구글)</a>';
+  gDayRoute(t,di).forEach(function(g,i,arr){h+='<a class="btn" target="_blank" href="'+g.url+'">🧭 '+(g.title||(arr.length>1?'경로 '+(i+1):'이 날 경로'))+'(구글)</a> '});
   return h+'</div></div>';
 }
 

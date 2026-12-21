@@ -142,7 +142,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v13</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v14</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -324,12 +324,17 @@ function fetchRoute(a,b,key){
 function gDir(a,b,mode){return 'https://www.google.com/maps/dir/?api=1&origin='+a.lat+','+a.lng+'&destination='+b.lat+','+b.lng+'&travelmode='+((MODES[mode]||MODES.walk).g)}
 function gSearch(name,xy){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name||(xy.lat+','+xy.lng))}
 function gDayRoute(t,di){
-  var pts=[];var d=t.days[di];
-  d.places.forEach(function(p){if(hasXY(p)&&(!pts.length||hav(pts[pts.length-1],p)>0.05))pts.push(p)});
-  if(pts.length<2)return null;
-  var seg=pts.slice(0,10);// 구글 경유지 제한(출발·도착 포함 최대 10개)
-  var wp=seg.slice(1,-1).map(function(p){return p.lat+','+p.lng}).join('|');
-  return 'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode='+((MODES[d.move&&d.move.mode]||{}).g||'driving');
+  // 장소의 route 값(예: '오전 경로')이 있으면 거기서 새 구간 시작. 없으면 10곳(구글 한도)씩 자동 분할
+  var d=t.days[di],segs=[],cur=null,mode=(MODES[d.move&&d.move.mode]||{}).g||'driving';
+  d.places.forEach(function(p){if(!hasXY(p))return;
+    if(!cur||p.route){cur={title:p.route||'',pts:[]};segs.push(cur)}
+    var l=cur.pts;if(!l.length||hav(l[l.length-1],p)>0.05)l.push(p)});
+  var out=[];
+  segs.forEach(function(s){
+    for(var i=0;i<s.pts.length;i+=9){var seg=s.pts.slice(i,i+10);if(seg.length<2)continue;
+      var wp=seg.slice(1,-1).map(function(p){return p.lat+','+p.lng}).join('|');
+      out.push({title:s.title,url:'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode='+mode})}});
+  return out;
 }
 
 /* ===== 모달·폼 ===== */
@@ -436,7 +441,7 @@ function dayCard(t,di){
     h+='<div class="row" style="margin-top:6px;gap:4px"><button class="btn ib" title="수정" data-a="editPlace" data-id="'+p.id+'">✎</button><button class="btn ib" title="복사" data-a="copy" data-id="'+p.id+'">⧉</button><button class="btn ib" title="위로" data-a="up" data-id="'+p.id+'">▲</button><button class="btn ib" title="아래로" data-a="down" data-id="'+p.id+'">▼</button><button class="btn ib" title="'+(p.visited?'방문 취소':'방문 완료')+'" data-a="visit" data-id="'+p.id+'">'+(p.visited?'↩':'✔')+'</button><button class="btn ib" title="예약·바우처 추가" data-a="addRes" data-id="'+p.id+'">🎫</button><a class="btn ib" title="구글맵에서 열기" target="_blank" href="'+gSearch(p.name,p)+'">📍</a>'+(p.url?'<a class="btn ib" title="링크" target="_blank" href="'+esc(p.url)+'">🔗</a>':'')+'<button class="btn ib dan" title="삭제" data-a="delPlace" data-id="'+p.id+'">🗑</button></div></div></div>';
   });
   h+='</div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="search" data-i="'+di+'">🔍 장소 검색 추가</button><button class="btn" data-a="manual" data-i="'+di+'">＋ 직접 추가</button>';
-  var gr=gDayRoute(t,di);if(gr)h+='<a class="btn" target="_blank" href="'+gr+'">🧭 이 날 경로(구글)</a>';
+  gDayRoute(t,di).forEach(function(g,i,arr){h+='<a class="btn" target="_blank" href="'+g.url+'">🧭 '+(g.title||(arr.length>1?'경로 '+(i+1):'이 날 경로'))+'(구글)</a> '});
   return h+'</div></div>';
 }
 
