@@ -1053,18 +1053,23 @@ function listen(lang,onInterim){
     if(!SR)return rej(new Error('unsupported'));
     /* 이전 인식이 완전히 끝날 때까지 기다림 (아이폰은 끝나기 전에 시작하면 마이크를 못 잡음) */
     for(let i=0;i<25&&recBusy;i++){try{rec&&rec.abort()}catch(e){}await sleep(100)}
-    if(IOS){stopSay();await sleep(500)}   /* 읽어 주던 음성이 끝나고 오디오 세션이 돌아올 시간 */
+    let stream=null;
+    if(IOS){stopSay();await sleep(400);
+      /* 음성(TTS) 재생 뒤에는 오디오가 재생 모드에 갇혀 마이크가 무음이 됨 → 마이크 스트림을 먼저 열어 녹음 모드로 되돌림 */
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){}
+      await sleep(250)}
     const mk=()=>{const r=new SR();r.lang=lang;r.interimResults=true;r.maxAlternatives=3;r.continuous=false;return r};
     let r=IOS?(recShared||(recShared=mk())):mk();r.lang=lang;rec=r;
-    let final='',interim='',alts=[],fin=false,tm,tried=false;
+    let final='',interim='',alts=[],fin=false,tm,tried=false;const tr=[];
     const done=err=>{if(fin)return;fin=true;clearTimeout(tm);try{r.stop()}catch(e){}if(rec===r)rec=null;
-      const text=(final||interim).trim();if(!text&&err)rej(new Error(err));else if(!text)rej(new Error('no-speech'));else res({text,alts})};
+      try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+      const text=(final||interim).trim();if(!text){const e=new Error(err||'no-speech');e.trace=tr.join('>');rej(e)}else res({text,alts})};
     const bind=x=>{
-      x.onstart=()=>{recBusy=true};
+      x.onstart=()=>{recBusy=true;tr.push('start')};x.onaudiostart=()=>tr.push('audio');x.onsoundstart=()=>tr.push('sound');x.onspeechstart=()=>tr.push('speech');x.onnomatch=()=>tr.push('nomatch');
       x.onresult=e=>{interim='';for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i];if(R.isFinal){final+=R[0].transcript+' ';alts=[...R].map(a=>a.transcript)}else interim+=R[0].transcript}
         onInterim&&onInterim((final+interim).trim())};
-      x.onerror=e=>{recBusy=false;done(e.error||'error')};
-      x.onend=()=>{recBusy=false;done()};
+      x.onerror=e=>{recBusy=false;tr.push('err:'+e.error);done(e.error||'error')};
+      x.onend=()=>{recBusy=false;tr.push('end');done()};
     };
     bind(r);
     tm=setTimeout(()=>done(),15000);
@@ -1081,7 +1086,7 @@ async function mic(btn,lang,onInterim){
   if(btn.classList.contains('rec')){try{rec&&rec.stop()}catch(e){}return null}
   stopSay();btn.classList.add('rec');
   try{return await listen(lang,onInterim)}
-  catch(e){if(e.message!=='aborted')toast(sttMsg(e.message));return null}
+  catch(e){if(e.message!=='aborted')toast(sttMsg(e.message)+(IOS&&e.trace?' ['+e.trace+']':''),5000);return null}
   finally{btn.classList.remove('rec')}
 }
 
@@ -1481,7 +1486,7 @@ async function doTrans(autoSay){
     try{T.out=await gtranslate(text,sl,tg)}catch(e){toast('번역 실패 ('+e.message+'). API 키·네트워크를 확인하세요.',4500)}
   }
   showTrans();
-  if(T.out&&autoSay)say(T.out,{lang:tg==='en'?S.set.accent:'ko-KR',rate:.85});
+  if(T.out&&autoSay&&!IOS)say(T.out,{lang:tg==='en'?S.set.accent:'ko-KR',rate:.85});
 }
 
 /* ======================= 설정·내보내기·가져오기 ======================= */
