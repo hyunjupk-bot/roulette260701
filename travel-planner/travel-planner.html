@@ -803,7 +803,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v12</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v13</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -881,13 +881,17 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
       P('호텔 체크인 (Corpo Santo)', C.stay, 38.7063, -9.1445, { mode: 'drive' }),
       P("O'Gilins Irish Pub", C.food, 38.7056, -9.1447, { memo: '카이스 두 소드레, Rua dos Remolares 8. 항공편이 늦으면 주방 주문 마감부터 확인합니다. 식음료 별도.' })
     ], [1]),
-    /* D02 */ D('2027-06-19', '리스본 · 바이샤 구시가와 리베이라 시장', { mode: 'walk', time: '', note: '도시 체류' }, hCS, [
-      P('리스보아 카드 48시간 수령·첫 사용', C.tour, 38.7139, -9.1394, { time: '오전', mode: 'transit', memo: '카드 1인 €51, 2인 €102 (2027.3.31까지 공개가, 6월 새 요금 확인). 첫 사용부터 48시간, 시내 대중교통 포함. 수령·활성화 6월 가격 재확인.' }),
-      P('호시우·아우구스타 거리·코메르시우 광장', C.sight, 38.7110, -9.1389, { memo: '산책 무료' }),
-      P('아우구스타 개선문 전망대', C.sight, 38.7085, -9.1366, { memo: '개선문 포함 (리스보아 카드 포함)' }),
-      P('리베이라 시장', C.food, 38.7068, -9.1458, { memo: '점심. 시장 무료' }),
-      P('순교자 대성당', C.mass, 38.7106, -9.1423, { time: '17:00', mode: 'transit', memo: '토요 저녁 미사. 리스본 대성당 정기표에는 토요일 미사가 없어 배치 [2]', refs: [2] })
-    ], [2]),
+    /* D02 */ D('2027-06-19', '리스본 · 코메르시우 광장에서 알파마·그라사 전망대 순환 [구글 경로]', { mode: 'walk', time: '', note: '도보 + 트램 28' }, hCS, [
+      P('코메르시우 광장', C.sight, 38.7072828, -9.1363613, { memo: '출발점. 산책 무료. 이 날 첫 사용으로 리스보아 카드 48시간을 활성화합니다 (카드 1인 €51, 2인 €102, 2027.3.31까지 공개가·6월 재확인). 바로 옆 아우구스타 개선문 전망대는 카드 포함.' }),
+      P('리스본 대성당', C.sight, 38.7098339, -9.1329535, { memo: '성당 입장 무료 (회랑·보물관은 별도 유료, 현장 확인). 미사·성당 복장 규정 확인.' }),
+      P('산타 루지아 전망대', C.sight, 38.7116956, -9.1301972, { memo: '무료. 알파마 지붕과 테주강 전망.' }),
+      P('포르타스 두 솔 전망대', C.sight, 38.7119253, -9.1299568, { memo: '무료.' }),
+      P('상조르즈 성', C.sight, 38.7139092, -9.1334762, { memo: '리스보아 카드 포함 — 전용 줄에서 입장권을 받습니다 (카드 없이 현장 일반 €34 참고). 카드 개시 후 시간 여유를 보고 입장.' }),
+      P('미라도루 다 그라사', C.sight, 38.7164509, -9.1315937, { memo: '무료 전망대.' }),
+      P('트램 28 (그라사 → 마르팀 모니스)', C.move, 38.7152423, -9.1360784, { mode: 'transit', memo: '리스보아 카드로 탑승 가능 (카드 없으면 현장 승차권 요금 확인). 인기 노선이라 소매치기·대기줄 주의.' }),
+      P('상 도밍고 성당', C.sight, 38.7147083, -9.1387518, { memo: '입장 무료. 화재 흔적이 남은 성당 내부 관람.' }),
+      P('호시우 광장', C.sight, 38.7138077, -9.1393513, { memo: '도착점. 무료. 구글 경로 9곳 중 마지막 지점.' })
+    ]),
     /* D03 */ D('2027-06-20', '리스본 · 대성당과 알파마 구시가', { mode: 'walk', time: '', note: '도시 체류' }, hCS, [
       P('리스본 대성당', C.mass, 38.7099, -9.1330, { time: '11:30', mode: 'transit', memo: '주일 미사' }),
       P('알파마 골목', C.sight, 38.7114, -9.1303, { memo: '산책 무료. 박물관 관람은 별도' }),
@@ -1125,7 +1129,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
     if (res && pl) { res.placeId = pl.id; res.dayIdx = dayNo; if (zeroCost) pl.cost = 0; }
   }
   link('인천 → 리스본 (국제선)', '인천국제공항', 0);
-  link('리스보아 카드 48시간 (2인)', '리스보아 카드 48시간 수령·첫 사용', 1, true);
+  link('리스보아 카드 48시간 (2인)', '코메르시우 광장', 1);
   link('포르투 → 마드리드 (구간항공)', '포르투 공항', 6);
   link('마드리드 → 코르도바 고속열차 1등석', '마드리드 아토차역', 9);
   link('그라나다 → 팔마 항공 + 공항 렌터카', '호텔 → 공항 (택시)', 16);
@@ -1139,8 +1143,8 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 
   window.SAMPLE_TRIP = {
     id: 'sample-pt-es-24',
-    version: '2026-12-13',
-    sampleVersion: '2026-12-13',
+    version: '2026-12-21',
+    sampleVersion: '2026-12-21',
     title: '(샘플) 2027 포르투갈·스페인 24일 · 06.18~07.11',
     currency: 'EUR', rate: 1600, budget: 0,
     start: '2027-06-18',
@@ -1314,7 +1318,7 @@ function gDayRoute(t,di){
   if(pts.length<2)return null;
   var seg=pts.slice(0,10);// 구글 경유지 제한(출발·도착 포함 최대 10개)
   var wp=seg.slice(1,-1).map(function(p){return p.lat+','+p.lng}).join('|');
-  return 'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode=driving';
+  return 'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode='+((MODES[d.move&&d.move.mode]||{}).g||'driving');
 }
 
 /* ===== 모달·폼 ===== */

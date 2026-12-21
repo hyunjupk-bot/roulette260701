@@ -142,7 +142,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v12</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v13</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -329,7 +329,7 @@ function gDayRoute(t,di){
   if(pts.length<2)return null;
   var seg=pts.slice(0,10);// 구글 경유지 제한(출발·도착 포함 최대 10개)
   var wp=seg.slice(1,-1).map(function(p){return p.lat+','+p.lng}).join('|');
-  return 'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode=driving';
+  return 'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode='+((MODES[d.move&&d.move.mode]||{}).g||'driving');
 }
 
 /* ===== 모달·폼 ===== */
