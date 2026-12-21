@@ -95,6 +95,7 @@ label.l{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px}
 .day.done{border-color:#1d6b4a;background:linear-gradient(165deg,#173528,#12201a)}
 .day.done::after{content:"✔";position:absolute;right:10px;top:8px;color:var(--ok);font-weight:800}
 .day.rv{padding:8px 11px}.day.rv .d{font-size:17px}.day.rv .t{font-size:13px;color:var(--mut);font-weight:500}
+.day.bs{border-color:#2f8f9d;background:linear-gradient(165deg,#1d3a40,#14222a)}.day.bs .d{color:#7fd6e3}.day.rm{border-color:#b58a1f;background:linear-gradient(165deg,#3a321a,#231f12)}.day.rm .d{color:#ffd36b}
 .day.qz{border-color:#7a5cff;background:linear-gradient(165deg,#2c2a52,#1a1b2e)}.day.qz .d{color:#b9a8ff}
 .qzg{display:grid;gap:8px;margin:8px 0}.qzo{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(165deg,#2b3042,#1a1d27);color:var(--tx);font-size:16px;box-shadow:0 3px 0 #090a0e}.qzo.qok{border-color:#1f9d6b;background:#173528}.qzo.qbad{border-color:#c0392b;background:#3a1b1b}
 .mh{grid-column:1/-1;margin:12px 0 0;font-size:15px;color:var(--ac2)}
@@ -967,8 +968,32 @@ function dayInfo(key){
       qitems:l.qs.map((q,i)=>({id:'p1w'+wk+'d'+dow+'-'+i,c:{ic:W.ic,name:l.t},q}))});
   }
   const r=k-NPRE,at=(arr,i)=>arr[i%arr.length];
+  if(r<8)return Object.assign(base,boostItem(r));
+  if(r<25)return Object.assign(base,remindItem(r-8));
   return Object.assign(base,{type:'review',title:'복습',ic:'🔁',dlg:null,tip:DONE_PARTS+'까지 모두 마쳤어요. 지금까지 배운 표현을 다시 익힙니다. 소리 내어 따라 말해 보세요.',
     words:[0,1,2].map(j=>at(FLAT.w,r*3+j)),ph:[0,1,2,3,4].map(j=>at(FLAT.ph,r*5+j)),qitems:[0,1].map(j=>at(FLAT.q,r*2+j))});
+}
+/* 5/24~5/31 보강 8일: 22주 내용을 8개 묶음으로 다시 짚기 */
+const BOOST=[{t:'공항·기내·입국',w:[0,2]},{t:'수하물·호텔 체크인',w:[3,4]},{t:'객실 문제·에어비앤비',w:[5,6]},{t:'동네 정보·렌터카',w:[7,8]},{t:'운전·사고·기차',w:[9,11]},{t:'버스·식당',w:[12,14]},{t:'시장·쇼핑·관광',w:[15,17]},{t:'길·대화·돌발상황',w:[18,21]}];
+function boostItem(j){
+  const B=BOOST[j],L=[];
+  for(let wi=B.w[0];wi<=B.w[1];wi++)WEEKS[wi].days.forEach(l=>L.push({l,ic:WEEKS[wi].ic}));
+  const n=L.length,pk=i=>L[Math.floor((i+.5)*n/5)%n].l;
+  const ph=[0,1,2,3,4].map(i=>pk(i).ph[(j+i)%5]),words=[0,2,4].map(i=>pk(i).w[(j+i)%3]);
+  const dl_=L[(j*3+1)%n],q1=L[(j+2)%n],q2=L[(j*2+5)%n];
+  return{type:'boost',title:'보강 '+(j+1)+'/8 · '+B.t,ic:'🔧',dlg:dl_.l.dlg,words,ph,
+    tip:`보강 ${j+1}/8 · ${B.t} — 지금까지 배운 내용 중 이 부분을 다시 짚어요. 틀렸던 문장은 📓 오답노트에서도 확인하세요.`,
+    qitems:[{id:'bst'+j+'-0',c:{ic:q1.ic,name:q1.l.t},q:q1.l.qs[0]},{id:'bst'+j+'-1',c:{ic:q2.ic,name:q2.l.t},q:q2.l.qs[1]}]};
+}
+/* 6/1~6/17 여정별 리마인드: 여행 일정표 24일을 17일에 나눠 미리 짚기 */
+const tdl=t=>t===0?'D-Day':'D+'+t;
+function remindItem(r){
+  const a=Math.floor(r*24/17),b=Math.floor((r+1)*24/17)-1,ti=tripItem(a),tj=b>a?tripItem(b):null;
+  const words=ti.words.slice(0,tj?2:3).concat(tj?tj.words.slice(0,1):[]);
+  const ph=ti.ph.slice(0,tj?3:5).concat(tj?tj.ph.slice(0,2):[]);
+  const qitems=ti.qitems.slice(0,tj?1:2).concat(tj?tj.qitems.slice(0,1):[]);
+  return{type:'remind',title:TRIP[a].t+(tj?' 외':''),ic:TRIP[a].ic,dlg:ti.dlg||(tj&&tj.dlg)||null,words,ph,qitems,
+    tip:`📍 여행 ${tdl(a)}${tj?' ~ '+tdl(b):''} 미리보기 — ${TRIP[a].t}${tj?' / '+TRIP[b].t:''}. ${TRIP[a].tip}`};
 }
 /* 일요일 주간 퀴즈 항목 */
 function quizItem(wk){
@@ -1096,14 +1121,17 @@ function rToday(){
   const trip=[...Array(24)].map((_,i)=>iso(addDays(dep,i))),total=pre.length+24;
   const t0=new Date();t0.setHours(0,0,0,0);
   const lbl=left>0?`출발까지 <span class="big-d">D-${left}</span>`:left===0?'<span class="big-d">오늘 출발! ✈️</span>':`<span class="big-d">여행 중 · D+${-left}</span>`;
-  const card=k=>{const d=dayInfo(k);return `<button class="day ${d.type==='review'?'rv':''} ${d.type==='quiz'?'qz':''} ${S.done[k]?'done':''} ${k===tk?'today':''}" data-a="openday" data-k="${k}"><span class="d">${d.label}</span><span class="t">${d.ic} ${esc(d.title)}</span><span class="s">${d.date.getMonth()+1}/${d.date.getDate()}(${WD[d.date.getDay()]})${d.type==='lesson'?' · 레슨':d.type==='quiz'?' · 퀴즈':''}</span></button>`};
+  const card=k=>{const d=dayInfo(k);return `<button class="day ${d.type==='review'?'rv':''} ${d.type==='quiz'?'qz':''} ${d.type==='boost'?'bs':''} ${d.type==='remind'?'rm':''} ${S.done[k]?'done':''} ${k===tk?'today':''}" data-a="openday" data-k="${k}"><span class="d">${d.label}</span><span class="t">${d.ic} ${esc(d.title)}</span><span class="s">${d.date.getMonth()+1}/${d.date.getDate()}(${WD[d.date.getDay()]})${d.type==='lesson'?' · 레슨':d.type==='quiz'?' · 퀴즈':d.type==='boost'?' · 보강':d.type==='remind'?' · 리마인드':''}</span></button>`};
   let list='',mon='';
   if(TD.tab==='pre')pre.forEach((k,i)=>{const d=parseD(k);
     if(i<NPRE){if(i%7===0){const wk=i/7,e=addDays(d,6);list+=`<h3 class="mh">${WEEKS[wk].part?WEEKS[wk].part+' — ':''}${wk+1}주차 · ${WEEKS[wk].ic} ${esc(WEEKS[wk].theme)} <span class="sub">(${d.getMonth()+1}/${d.getDate()}~${e.getMonth()+1}/${e.getDate()})</span></h3>`}}
+    else if(i<NPRE+25){const rg=(n)=>{const e=addDays(d,n);return `(${d.getMonth()+1}/${d.getDate()}~${e.getMonth()+1}/${e.getDate()})`};
+      if(i===NPRE)list+=`<h3 class="mh">🔧 보강 8일 <span class="sub">${rg(7)}</span></h3>`;
+      if(i===NPRE+8)list+=`<h3 class="mh">📍 여정별 리마인드 <span class="sub">${rg(16)}</span></h3>`}
     else{const m=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 · 복습';if(m!==mon){mon=m;list+=`<h3 class="mh">${m}</h3>`}}
     list+=card(k)});
   else trip.forEach(k=>list+=card(k));
-  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 진행합니다(1~5구간, 22주). 구간이 끝나면 출발 전날까지 복습이에요.</div>`:'';
+  const startMsg=t0<first?`<div class="hint">📅 학습은 <b>내일(${first.getMonth()+1}/${first.getDate()})</b>부터 시작합니다. 월~토 레슨, 일요일 주간 퀴즈로 22주를 진행하고, 5/24부터 보강 8일 → 6월 여정별 리마인드로 출발을 준비합니다.</div>`:'';
   el.innerHTML=`<div class="card"><div class="flex"><div class="grow">${lbl}<div class="sub">출발 ${fmtD(dep)} · 하루 단어 3 + 문장 5 + 질문·대화 1세트</div></div>
     <button class="big" data-a="openday" data-k="${tk}">▶ ${t0<first?'첫 학습 보기':'오늘 학습'} (${ti.label})</button></div>${startMsg}
     ${ti.week!=null?`<div class="hint">📚 <b>${ti.week+1}주차 · ${esc(ti.theme)}</b> — 이번 주 ${weekDone(ti.week)}/7 완료 &nbsp; <button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`:`<div class="hint"><button class="hb" data-a="wrongnote">📓 오답노트 ${S.wrong.length}</button></div>`}
@@ -1117,11 +1145,11 @@ function rToday(){
 const weekDone=wk=>{const f=parseD(S.set.start);let n=0;for(let j=0;j<7;j++)if(S.done[iso(addDays(f,wk*7+j))])n++;return n};
 function rDay(el,key){
   const d=dayInfo(key);if(!d){TD.view=null;return rToday()}
-  const qs=qOf(d),tag={lesson:'레슨',review:'복습',trip:'여행 일정',quiz:'주간 퀴즈'}[d.type];
+  const qs=qOf(d),tag={lesson:'레슨',review:'복습',trip:'여행 일정',quiz:'주간 퀴즈',boost:'보강',remind:'여정 리마인드'}[d.type];
   el.innerHTML=`<div class="card"><div class="flex"><button class="hb" data-a="backday">← 목록</button><div class="grow"><b style="font-size:19px">${d.label} · ${d.ic} ${esc(d.title)}</b><div class="sub">${fmtD(d.date)} · ${tag}</div></div>
     <button class="big ${S.done[key]?'g':''}" data-a="finish" data-k="${key}">${S.done[key]?'✔ 완료됨':'학습 완료'}</button></div>
     ${d.tip?`<div class="hint">💡 ${esc(d.tip)}</div>`:''}
-    <div class="flex" style="margin-top:8px"><button class="big g" data-a="dpractice" data-m="listen" data-k="${key}">🎧 듣기·따라하기</button><button class="big g" data-a="dpractice" data-m="dict" data-k="${key}">✍ 받아쓰기</button>${d.type==='quiz'?`<button class="big" data-a="qzstart" data-k="${key}">📝 퀴즈 시작 (12문제)</button>`:''}${d.dlg?`<button class="big g" data-a="dpractice" data-m="role" data-k="${key}">🎭 대화 연습</button>`:''}<button class="big g" data-a="dqa" data-k="${key}">❓ 질문 답하기</button></div></div>
+    <div class="flex" style="margin-top:8px"><button class="big g" data-a="dpractice" data-m="listen" data-k="${key}">🎧 듣기·따라하기</button><button class="big g" data-a="dpractice" data-m="dict" data-k="${key}">✍ 받아쓰기</button>${d.type==='quiz'?`<button class="big" data-a="qzstart" data-k="${key}">📝 퀴즈 시작 (12문제)</button>`:''}${d.type==='boost'?`<button class="big g" data-a="wrongnote">📓 오답노트 (${S.wrong.length})</button>`:''}${d.dlg?`<button class="big g" data-a="dpractice" data-m="role" data-k="${key}">🎭 대화 연습</button>`:''}<button class="big g" data-a="dqa" data-k="${key}">❓ 질문 답하기</button></div></div>
   ${d.type==='quiz'&&S.quiz[key]?`<div class="card"><h2>🏅 지난 결과</h2><div class="sub">${S.quiz[key].score} / ${S.quiz[key].total}점 · ${esc(S.quiz[key].date)}</div></div>`:''}
   ${d.words.length?`<div class="card"><h2>📝 오늘의 단어</h2>${d.words.map(w=>row(w[0],w[1])).join('')}</div>`:''}
   <div class="card"><h2>${d.type==='quiz'?'💬 이번 주 핵심 표현 30':'💬 오늘의 문장'}</h2>${d.ph.map(w=>row(w[0],w[1])).join('')}</div>
