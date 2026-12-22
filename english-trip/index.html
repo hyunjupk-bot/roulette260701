@@ -1013,7 +1013,7 @@ const loadVoices=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){voices
 try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 const vlang=v=>(v.lang||'').replace('_','-');
 /* 효과음·구형 로봇 음성(Mac의 Albert, Zarvox 등)은 제외하고, 자연스러운 음성을 점수로 골라 씁니다 */
-const BADV=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Agnes|Bruce|Vicki|Victoria)\b/i;
+const BADV=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Princess|Agnes|Bruce|Vicki|Victoria|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i;
 const goodVoice=v=>!BADV.test(v.name||'');
 function voiceScore(v,lang){
   const n=v.name||'';let s=0;
@@ -1029,16 +1029,42 @@ function pickVoice(lang){
   if(pre)return pre;
   return ok.sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0];
 }
+const sayLog=[];
+const logSay=m=>{sayLog.push(m);if(sayLog.length>40)sayLog.shift()};
+let sayUnlocked=false;
+/* 아이폰은 첫 터치 안에서 한 번 소리를 내 둬야 이후 연속 재생이 막히지 않습니다 */
+function unlockSay(){
+  if(sayUnlocked)return;sayUnlocked=true;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+}
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,unlockSay,{once:false,passive:true,capture:true}));
 function say(text,o={}){
-  return new Promise(res=>{
+  return new Promise(async res=>{
     try{
-      speechSynthesis.cancel();
-      const lang=o.lang||S.set.accent,u=new SpeechSynthesisUtterance(text);
-      u.lang=lang;const v=pickVoice(lang);if(v)u.voice=v;else if(!say.warned){say.warned=1;toast('이 기기에서 '+(lang.startsWith('ko')?'한국어':'영어')+' 음성을 찾지 못했어요. 기기 설정에서 음성을 추가해 주세요.',4500)}u.rate=o.rate||S.set.rate;
-      let fin=false,tm;const done=()=>{if(!fin){fin=true;clearTimeout(tm);res()}};
-      u.onend=done;u.onerror=done;tm=setTimeout(done,Math.max(4000,text.length*150/u.rate));
-      speechSynthesis.speak(u);
-    }catch(e){toast('이 브라우저는 음성 재생을 지원하지 않습니다.');res()}
+      const ss=speechSynthesis;
+      if(ss.speaking||ss.pending){ss.cancel();await sleep(IOS?120:0)}
+      try{ss.resume()}catch(e){}
+      const lang=o.lang||S.set.accent;
+      const warn=()=>{if(!say.warned){say.warned=1;toast('이 기기에서 '+(lang.startsWith('ko')?'한국어':'영어')+' 음성을 찾지 못했어요. 기기 설정에서 음성을 추가해 주세요.',4500)}};
+      const attempt=useVoice=>new Promise(r=>{
+        const u=new SpeechSynthesisUtterance(text);u.lang=lang;
+        if(useVoice){const v=pickVoice(lang);if(v)u.voice=v;else warn()}
+        u.rate=o.rate||S.set.rate;
+        let started=false,fin=false,t1,t2;
+        const done=ok=>{if(!fin){fin=true;clearTimeout(t1);clearTimeout(t2);r(ok)}};
+        u.onstart=()=>{started=true;logSay('start')};
+        u.onend=()=>{logSay('end');done(true)};
+        u.onerror=e=>{logSay('error:'+(e&&e.error));done(started)};
+        /* 시작 신호가 안 오면 실패로 보고 다시 시도 */
+        t1=setTimeout(()=>{if(!started){logSay('no-start');try{ss.cancel()}catch(e){}done(false)}},IOS?2500:6000);
+        t2=setTimeout(()=>done(started),Math.max(5000,text.length*180/u.rate));
+        ss.speak(u);
+      });
+      let ok=await attempt(!say.plain);
+      if(!ok&&!say.plain){await sleep(150);ok=await attempt(false);if(ok)say.plain=true}   /* 지정 음성이 막히면 이후엔 기본 음성 사용 */
+      if(!ok&&!say.failToast){say.failToast=1;toast('소리가 나지 않아요. 무음 스위치·볼륨을 확인하고 ⚙ 설정 → 🔊 음성 진단을 눌러 보세요.',6000)}
+    }catch(e){toast('이 브라우저는 음성 재생을 지원하지 않습니다.')}
+    res();
   });
 }
 const stopSay=()=>{try{speechSynthesis.cancel()}catch(e){}};
@@ -1489,6 +1515,55 @@ async function doTrans(autoSay){
   if(T.out&&autoSay&&!IOS)say(T.out,{lang:tg==='en'?S.set.accent:'ko-KR',rate:.85});
 }
 
+
+/* ======================= 🔊 음성 진단(아이폰 소리 점검) ======================= */
+let VD=[];
+function vdLog(m){VD.push(m);const e=$('#vdLog');if(e)e.textContent=VD.join('\n');}
+function openVDiag(){
+  const d=$('#dlgSet');loadVoices();
+  const en=voices.filter(v=>vlang(v).startsWith('en')),ko=voices.filter(v=>vlang(v).startsWith('ko'));
+  VD=['기기: '+(IOS?'iPhone/iPad':'기타')+' / 음성 목록 '+voices.length+'개 (영어 '+en.length+', 한국어 '+ko.length+')','앱이 고른 영어 음성: '+((pickVoice(S.set.accent)||{}).name||'없음')];
+  d.innerHTML=`<h2 style="margin:0 0 6px">🔊 음성 진단</h2>
+  <div class="sub">위에서 아래 순서로 눌러 보고, 어디서 소리가 안 나는지 알려 주세요. 먼저 <b>무음 스위치(벨 끄기)</b>가 꺼져 있고 볼륨이 켜져 있어야 합니다.</div>
+  <div class="flex" style="margin-top:10px;flex-wrap:wrap">
+   <button class="big" data-a="vbeep">① 효과음(삐)</button>
+   <button class="big" data-a="vtest" data-m="plain">② 기본 음성(지정 없음)</button>
+   <button class="big" data-a="vtest" data-m="app">③ 앱 선택 음성</button>
+   <button class="big g" data-a="vtest" data-m="ko">④ 한국어</button></div>
+  <label class="l">⑤ 기기에 있는 영어 음성 하나씩 (▶ 눌러 들어보기)</label>
+  <div style="max-height:30vh;overflow:auto;border:1px solid #8884;border-radius:8px;padding:6px">${en.length?en.map(v=>`<div class="flex" style="align-items:center;gap:8px;margin:4px 0"><button class="big g" data-a="vtest" data-m="voice" data-v="${esc(v.name)}">▶</button><span class="sub" style="flex:1">${esc(v.name)} (${esc(vlang(v))})</span><button class="big g" data-a="vuse" data-v="${esc(v.name)}">이걸로</button></div>`).join(''):'<div class="sub">영어 음성이 하나도 없습니다 → 설정 앱 > 손쉬운 사용 > 읽어주기 > 음성 에서 English 음성을 내려받아 주세요.</div>'}</div>
+  <label class="l">결과 기록</label><pre id="vdLog" style="white-space:pre-wrap;font-size:12px;background:#8881;border-radius:8px;padding:8px;max-height:24vh;overflow:auto">${esc(VD.join('\n'))}</pre>
+  <div class="flex" style="margin-top:12px"><button class="big g" data-a="settings">← 설정으로</button><button class="big g" data-a="closeset">닫기</button></div>`;
+  if(!d.open)d.showModal();
+}
+async function vdBeep(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext,c=new AC();await c.resume();
+    const o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.value=.2;o.connect(g);g.connect(c.destination);o.start();
+    vdLog('① 효과음: 재생 시작 (state='+c.state+') → 소리가 들렸나요?');
+    setTimeout(()=>{o.stop();c.close()},600);
+  }catch(e){vdLog('① 효과음 실패: '+e.message)}
+}
+function vdTest(mode,vname){
+  const ss=speechSynthesis;
+  try{ss.cancel();ss.resume()}catch(e){}
+  const lang=mode==='ko'?'ko-KR':S.set.accent,txt=mode==='ko'?'안녕하세요. 음성 테스트입니다.':'Hello. This is a voice test.';
+  const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=.9;
+  let v=null;
+  if(mode==='app'||mode==='ko')v=pickVoice(lang);
+  if(mode==='voice')v=voices.find(x=>x.name===vname);
+  if(v)u.voice=v;
+  const tag={plain:'② 기본',app:'③ 앱선택',ko:'④ 한국어',voice:'⑤ '+(vname||'')}[mode];
+  const t0=Date.now(),el=()=>((Date.now()-t0)/1000).toFixed(1)+'s';
+  let started=false;
+  u.onstart=()=>{started=true;vdLog(tag+': 재생 시작 '+el()+(v?' ['+v.name+']':''))};
+  u.onend=()=>vdLog(tag+': 끝 '+el());
+  u.onerror=e=>vdLog(tag+': 오류 '+(e&&e.error)+' '+el());
+  setTimeout(()=>{if(!started)vdLog(tag+': ⚠ 3초 안에 시작 신호 없음 (이 방식은 막힘)')},3000);
+  vdLog(tag+': 요청'+(v?' ['+v.name+']':' [음성 지정 없음]'));
+  ss.speak(u);
+}
+
 /* ======================= 설정·내보내기·가져오기 ======================= */
 function openSettings(){
   const d=$('#dlgSet'),ev=voices.filter(v=>vlang(v).startsWith('en')&&goodVoice(v));
@@ -1498,7 +1573,7 @@ function openSettings(){
   <label class="l">원어민 목소리 (기기에 설치된 영어 음성)</label><select id="sVoice"><option value="">자동 (억양 설정에 따름)</option>${ev.map(v=>`<option value="${esc(v.name)}" ${S.set.voice===v.name?'selected':''}>${esc(v.name)} (${esc(vlang(v))})</option>`).join('')}</select>
   <label class="l">구글 클라우드 번역 API 키 (선택 · 이 기기에만 저장)</label><input type="password" id="sKey" value="${esc(S.set.key)}" placeholder="비워 두면 구글 번역 링크로 연결" autocomplete="off">
   <div class="sub">키는 Google Cloud 콘솔에서 Translation API를 켜고 발급합니다. 키 사용량은 요금이 부과될 수 있으니 허용 도메인·사용 한도를 꼭 제한하세요.</div>
-  <div class="flex" style="margin-top:14px"><button class="big" data-a="setsave">저장</button><button class="big g" data-a="export">⬇ 내보내기</button><button class="big g" data-a="import">⬆ 가져오기</button><button class="big g" data-a="resetprog">진도 초기화</button><button class="big g" data-a="closeset">닫기</button></div>`;
+  <div class="flex" style="margin-top:14px"><button class="big" data-a="setsave">저장</button><button class="big g" data-a="vdiag">🔊 음성 진단</button><button class="big g" data-a="export">⬇ 내보내기</button><button class="big g" data-a="import">⬆ 가져오기</button><button class="big g" data-a="resetprog">진도 초기화</button><button class="big g" data-a="closeset">닫기</button></div>`;
   d.showModal();
 }
 function doExport(){
@@ -1526,6 +1601,7 @@ const A={
   fav:b=>{const t=b.dataset.t;S.fav[t]?delete S.fav[t]:S.fav[t]=1;save();$$('[data-a=fav]').forEach(x=>{if(x.dataset.t===t)x.classList.toggle('fav',!!S.fav[t])})},
   reveal:(b,e)=>{if(e.target.closest('button'))return;b.classList.toggle('show')},
   hideko:()=>{S.hideKo=!S.hideKo;save();applyKo()},
+  vdiag:openVDiag,vbeep:vdBeep,vtest:b=>vdTest(b.dataset.m,b.dataset.v),vuse:b=>{S.set.voice=b.dataset.v;save();vdLog('✔ 선택 음성 저장: '+b.dataset.v+' (이제 앱 전체에 적용)')},
   settings:openSettings,closeset:()=>$('#dlgSet').close(),
   setsave:()=>{S.set.depart=$('#sDep').value||S.set.depart;S.set.start=$('#sStart').value||S.set.start;TD.view=null;TD.tab=null;TD.sc=true;S.set.voice=$('#sVoice').value;S.set.key=$('#sKey').value.trim();save();$('#dlgSet').close();toast('설정을 저장했어요.');go($$('.panel').find(p=>!p.classList.contains('hidden')).id.slice(2))},
   resetprog:()=>{if(confirm('학습 완료 기록을 모두 지울까요? (내 문장·답변은 유지)')){S.done={};save();$('#dlgSet').close();TD.view=null;go('today')}},
