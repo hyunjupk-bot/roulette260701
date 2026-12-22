@@ -142,7 +142,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v14</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v15</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -181,7 +181,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 var KEY='travelPlannerEuropeV1';
 var CATS={sight:{i:'📸',n:'명소·관광',c:'#2b6cb0'},food:{i:'🍽',n:'식당',c:'#dd6b20'},stay:{i:'🛏',n:'숙소',c:'#805ad5'},move:{i:'🚌',n:'교통',c:'#4a5568'},mass:{i:'⛪',n:'미사·성당',c:'#b7791f'},tour:{i:'🎟',n:'투어·체험',c:'#c53030'},etc:{i:'📌',n:'기타',c:'#718096'}};
 var MODES={walk:{i:'🚶',n:'도보',v:4.5,k:1.3,c:'#2f855a',g:'walking'},drive:{i:'🚗',n:'차량',v:70,k:1.25,c:'#2b6cb0',g:'driving'},transit:{i:'🚆',n:'대중교통·열차',v:80,k:1.2,c:'#6b46c1',g:'transit'},flight:{i:'✈',n:'항공',v:700,k:1,c:'#c05621',g:'transit'}};
-var RTYPES={transport:'✈ 교통편',stay:'🏨 숙소',tour:'🎟 투어·체험',ticket:'🎫 입장권·기타'};
+var RTYPES={transport:'✈ 교통편',stay:'🏨 숙소',food:'🍽 식당·카페',tour:'🎟 투어·체험',ticket:'🎫 입장권·기타'};
 var DAYCOL=['#2b6cb0','#2f855a','#c05621','#6b46c1','#c53030','#b7791f','#0e7490','#be185d'];
 var WD=['일','월','화','수','목','금','토'];
 var CURS={EUR:'€',KRW:'₩',USD:'$'};
@@ -447,7 +447,7 @@ function dayCard(t,di){
 
 /* ===== 예약 탭 ===== */
 function viewRes(t){
-  var h='<div class="row" style="margin-bottom:8px"><div class="chips" style="margin:0">'+[['all','전체'],['transport','✈ 교통'],['stay','🏨 숙소'],['tour','🎟 투어'],['ticket','🎫 기타']].map(function(o){return '<span class="chip'+(ui.resFilter===o[0]?' on':'')+'" data-a="resF" data-v="'+o[0]+'">'+o[1]+'</span>'}).join('')+'</div><span class="sp"></span><button class="btn pri" data-a="addRes">＋ 예약 추가</button></div>';
+  var h='<div class="row" style="margin-bottom:8px"><div class="chips" style="margin:0">'+[['all','전체'],['transport','✈ 교통'],['stay','🏨 숙소'],['food','🍽 식당·카페'],['tour','🎟 투어'],['ticket','🎫 기타']].map(function(o){return '<span class="chip'+(ui.resFilter===o[0]?' on':'')+'" data-a="resF" data-v="'+o[0]+'">'+o[1]+'</span>'}).join('')+'</div><span class="sp"></span><button class="btn pri" data-a="addRes">＋ 예약 추가</button></div>';
   var list=t.reservations.filter(function(r){return ui.resFilter==='all'||r.type===ui.resFilter}).sort(function(a,b){return a.dayIdx-b.dayIdx});
   if(!list.length)h+='<div class="sub">예약이 없습니다.</div>';
   list.forEach(function(r){
@@ -919,7 +919,7 @@ document.addEventListener('click',function(e){
     case 'focus':var o4=findPlace(id);if(o4){if(ui.day>=0&&ui.day!==o4.d){ui.day=o4.d;ui.tab='plan';render(false)}if(hasXY(o4.p))map.setView([o4.p.lat,o4.p.lng],15)}break;
     case 'note':ui.tab='list';renderTabs();renderBody();var ne=document.getElementById('note'+el.dataset.n);if(ne){ne.scrollIntoView({block:'center'});ne.style.background='#fff3cd'}break;
     case 'addRes':var base={id:gid('r'),type:'tour',title:'',dayIdx:ui.day<0?0:ui.day,endDayIdx:null,time:'',cost:0,cur:'EUR',paid:false,actual:null,link:'',note:'',placeId:null,voucher:null,done:false};
-      if(id){var o5=findPlace(id);base.title=o5.p.name+' 예약';base.dayIdx=o5.d;base.time=o5.p.time;base.placeId=id;base.cost=o5.p.cost}
+      if(id){var o5=findPlace(id);base.title=o5.p.name+' 예약';base.dayIdx=o5.d;base.time=o5.p.time;base.placeId=id;base.cost=o5.p.cost;base.type=({food:'food',stay:'stay',move:'transport'})[o5.p.cat]||'tour'}
       resForm(base,true);break;
     case 'editRes':resForm(t.reservations.filter(function(r){return r.id===id})[0],false);break;
     case 'delRes':if(confirm('예약을 삭제할까요?')){t.reservations=t.reservations.filter(function(r){return r.id!==id});save();render(false)}break;
