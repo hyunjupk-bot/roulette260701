@@ -803,7 +803,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v15</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v16</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -855,7 +855,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
     return {
       id: id('p'), name: name, cat: cat, lat: lat, lng: lng, mode: o.mode || 'walk', time: o.time || '',
       cost: o.cost || 0, cur: 'EUR', optional: !!o.opt, unconfirmed: !!o.unc, paid: false, actual: null, memo: o.memo || '',
-      url: '', route: o.route || '', visited: false, rating: 0, refs: o.refs || [], important: !!o.imp
+      url: '', route: o.route || '', skip: !!o.skip, visited: false, rating: 0, refs: o.refs || [], important: !!o.imp
     };
   }
   function H(name, room, lat, lng) { return { name: name, room: room, lat: lat, lng: lng }; }
@@ -907,13 +907,20 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
       P('발견기념비', C.sight, 38.6935973, -9.2057115, { memo: '외관 무료. 전망 엘리베이터는 유료(금액 현장 확인).' }),
       P('벨렝탑', C.sight, 38.6915837, -9.2159773, { unc: true, memo: '입장 유료. 리스보아 카드 포함 여부와 입장 시간은 6월에 재확인 (월요일 휴관).' })
     ]),
-    /* D04 */ D('2027-06-21', '리스본 → 포르투', { mode: 'transit', time: '12:00 출발 희망 [3] · 21:10 일몰 예상', note: '고속열차 1등석 · 캄파냥→상 벤투 환승' }, hVP, [
-      P('리스본 → 포르투 고속열차(1등석)', C.move, 38.7677, -9.0981, { time: '12:00', mode: 'transit', memo: '12:00 출발 희망. 발권 후 좌석·시간 확인', refs: [3] }),
-      P('캄파냥역 (환승)', C.move, 41.1488, -8.5855, { mode: 'transit', memo: 'CP 캄파냥 승차권으로 상 벤투 연결 시내열차 무료' }),
-      P('상 벤투역 → 호텔', C.move, 41.1456, -8.6106, { mode: 'transit', memo: '호텔에 짐을 맡깁니다' }),
-      P('Porto Antigo Comida Caseira', C.food, 41.1344, -8.6137, { mode: 'transit', memo: '가이아, Rua Luís de Camões 151. 월요일 마감 안내가 달라 도착 후 영업을 먼저 확인합니다.' }),
-      P('카르무 성당 (선택)', C.mass, 41.1470, -8.6160, { time: '15:00', opt: true, memo: '15:00 미확인(공식 09:00). 대안: 트린다드 성당 16:00 [14]', refs: [14] }),
-      P('모루정원', C.sight, 41.1380, -8.6095, { time: '21:10', mode: 'transit', memo: '저녁 모루정원 무료. 일몰 약 21:10' })
+    /* D04 */ D('2027-06-21', '리스본 → 포르투 · 오전 리스본 경로, 오후 포르투 경로 [구글 경로 2개]', { mode: 'transit', time: '12:00 출발 희망 [3] · 21:10 일몰 예상', note: '오전 도보 · 고속열차 1등석 · 캄파냥→상 벤투 환승' }, hVP, [
+      P('리스본 대성당', C.sight, 38.7098339, -9.1329535, { route: '오전 경로 (리스본)', memo: '호텔(Corpo Santo)에서 출발하는 경로입니다. 성당 입장 무료 (회랑·보물관은 별도 유료, 현장 확인). 월요일 아침이라 미사 시각은 본당표로 확인.' }),
+      P('The Folks Chiado (커피)', C.food, 38.7111049, -9.1383816, { memo: '스페셜티 커피. R. dos Sapateiros 111. 식음료 별도.' }),
+      P('바이샤-시아두', C.sight, 38.7106809, -9.1390957, { memo: '무료.' }),
+      P('아우구스타 개선문 전망대', C.sight, 38.7084447, -9.1368243, { unc: true, memo: '개선문 전망대는 리스보아 카드 포함이지만, 카드를 6/19 오전에 처음 썼다면 48시간이 6/21 오전에 끝날 수 있어 만료 시각을 확인합니다.' }),
+      P('리스본 → 포르투 고속열차(1등석)', C.move, 38.7677, -9.0981, { time: '12:00', mode: 'transit', skip: true, memo: '12:00 출발 희망. 발권 후 좌석·시간 확인', refs: [3] }),
+      P('캄파냥역 (환승)', C.move, 41.1488, -8.5855, { mode: 'transit', skip: true, memo: 'CP 캄파냥 승차권으로 상 벤투 연결 시내열차 무료' }),
+      P('포르투 상 벤투역', C.sight, 41.145492, -8.609544, { mode: 'transit', route: '오후 경로 (포르투)', memo: '도착 후 오후 경로 시작. 역 대합실 아줄레주 무료. 짐은 호텔 또는 역에서 처리 여부를 확인합니다.' }),
+      P('클레리구스 성당', C.sight, 41.1458838, -8.6139451, { unc: true, memo: '성당·종탑 입장은 유료로 알려져 있어 금액과 종탑 포함 여부를 현장 확인합니다.' }),
+      P('렐루 서점', C.sight, 41.1468104, -8.6148718, { unc: true, memo: '입장 유료(사전 온라인 예약 권장). 금액과 예약 방식은 6월에 재확인합니다.' }),
+      P('카르무 성당 (선택)', C.mass, 41.1473563, -8.6162729, { time: '15:00', opt: true, memo: '15:00 미확인(공식 09:00). 대안: 트린다드 성당 16:00 [14]. 성당 입장료 여부는 현장 확인.', refs: [14] }),
+      P('호텔 체크인 (Vincci Ponte de Ferro)', C.stay, 41.1385161, -8.6087701, { memo: '오후 경로의 도착점. 체크인과 휴식.' }),
+      P('Porto Antigo Comida Caseira', C.food, 41.1344, -8.6137, { mode: 'transit', skip: true, memo: '가이아, Rua Luís de Camões 151. 월요일 마감 안내가 달라 도착 후 영업을 먼저 확인합니다.' }),
+      P('모루정원', C.sight, 41.1380, -8.6095, { time: '21:10', mode: 'transit', skip: true, memo: '저녁 모루정원 무료. 일몰 약 21:10' })
     ], [3, 14]),
     /* D05 */ D('2027-06-22', '포르투·가이아 · 두 차례 미사와 포트와인 셀러', { mode: 'walk', time: '12:00 오르간 희망 · 15:00 셀러 · 21:10 일몰 예상', note: '도보·시내이동' }, hVP, [
       P('포르투 대성당', C.mass, 41.1429, -8.6113, { time: '11:00', memo: '화요일 미사 (정규표 기준)' }),
@@ -1152,8 +1159,8 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 
   window.SAMPLE_TRIP = {
     id: 'sample-pt-es-24',
-    version: '2026-12-22',
-    sampleVersion: '2026-12-22',
+    version: '2026-12-23',
+    sampleVersion: '2026-12-23',
     title: '(샘플) 2027 포르투갈·스페인 24일 · 06.18~07.11',
     currency: 'EUR', rate: 1600, budget: 0,
     start: '2027-06-18',
@@ -1322,13 +1329,19 @@ function fetchRoute(a,b,key){
 function gDir(a,b,mode){return 'https://www.google.com/maps/dir/?api=1&origin='+a.lat+','+a.lng+'&destination='+b.lat+','+b.lng+'&travelmode='+((MODES[mode]||MODES.walk).g)}
 function gSearch(name,xy){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name||(xy.lat+','+xy.lng))}
 function gDayRoute(t,di){
-  // 장소의 route 값(예: '오전 경로')이 있으면 거기서 새 구간 시작. 없으면 10곳(구글 한도)씩 자동 분할
-  var d=t.days[di],segs=[],cur=null,mode=(MODES[d.move&&d.move.mode]||{}).g||'driving';
-  d.places.forEach(function(p){if(!hasXY(p))return;
+  // 장소의 route 값(예: '오전 경로')이 있으면 거기서 새 구간 시작, skip(구글 경로 제외) 장소는 구간을 끊음.
+  // 구간 제목이 있으면 그 구간 안의 다수 이동수단으로, 없으면 그 날의 이동수단으로 구글 경로를 엽니다. 10곳(구글 한도)씩 자동 분할.
+  var d=t.days[di],segs=[],cur=null,dayMode=(MODES[d.move&&d.move.mode]||{}).g||'driving';
+  d.places.forEach(function(p){
+    if(p.skip){cur=null;return}
+    if(!hasXY(p))return;
     if(!cur||p.route){cur={title:p.route||'',pts:[]};segs.push(cur)}
     var l=cur.pts;if(!l.length||hav(l[l.length-1],p)>0.05)l.push(p)});
   var out=[];
   segs.forEach(function(s){
+    var mode=dayMode;
+    if(s.title&&s.pts.length>1){var cnt={};s.pts.slice(1).forEach(function(p){var g=(MODES[p.mode]||MODES.walk).g;cnt[g]=(cnt[g]||0)+1});
+      mode=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]})[0]}
     for(var i=0;i<s.pts.length;i+=9){var seg=s.pts.slice(i,i+10);if(seg.length<2)continue;
       var wp=seg.slice(1,-1).map(function(p){return p.lat+','+p.lng}).join('|');
       out.push({title:s.title,url:'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode='+mode})}});

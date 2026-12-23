@@ -142,7 +142,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v15</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v16</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -324,13 +324,19 @@ function fetchRoute(a,b,key){
 function gDir(a,b,mode){return 'https://www.google.com/maps/dir/?api=1&origin='+a.lat+','+a.lng+'&destination='+b.lat+','+b.lng+'&travelmode='+((MODES[mode]||MODES.walk).g)}
 function gSearch(name,xy){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name||(xy.lat+','+xy.lng))}
 function gDayRoute(t,di){
-  // 장소의 route 값(예: '오전 경로')이 있으면 거기서 새 구간 시작. 없으면 10곳(구글 한도)씩 자동 분할
-  var d=t.days[di],segs=[],cur=null,mode=(MODES[d.move&&d.move.mode]||{}).g||'driving';
-  d.places.forEach(function(p){if(!hasXY(p))return;
+  // 장소의 route 값(예: '오전 경로')이 있으면 거기서 새 구간 시작, skip(구글 경로 제외) 장소는 구간을 끊음.
+  // 구간 제목이 있으면 그 구간 안의 다수 이동수단으로, 없으면 그 날의 이동수단으로 구글 경로를 엽니다. 10곳(구글 한도)씩 자동 분할.
+  var d=t.days[di],segs=[],cur=null,dayMode=(MODES[d.move&&d.move.mode]||{}).g||'driving';
+  d.places.forEach(function(p){
+    if(p.skip){cur=null;return}
+    if(!hasXY(p))return;
     if(!cur||p.route){cur={title:p.route||'',pts:[]};segs.push(cur)}
     var l=cur.pts;if(!l.length||hav(l[l.length-1],p)>0.05)l.push(p)});
   var out=[];
   segs.forEach(function(s){
+    var mode=dayMode;
+    if(s.title&&s.pts.length>1){var cnt={};s.pts.slice(1).forEach(function(p){var g=(MODES[p.mode]||MODES.walk).g;cnt[g]=(cnt[g]||0)+1});
+      mode=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]})[0]}
     for(var i=0;i<s.pts.length;i+=9){var seg=s.pts.slice(i,i+10);if(seg.length<2)continue;
       var wp=seg.slice(1,-1).map(function(p){return p.lat+','+p.lng}).join('|');
       out.push({title:s.title,url:'https://www.google.com/maps/dir/?api=1&origin='+seg[0].lat+','+seg[0].lng+'&destination='+seg[seg.length-1].lat+','+seg[seg.length-1].lng+(wp?'&waypoints='+encodeURIComponent(wp):'')+'&travelmode='+mode})}});
