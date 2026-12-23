@@ -803,7 +803,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v19</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v20</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -975,13 +975,17 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
       P('마요르 광장', C.sight, 40.415511, -3.7074009, { memo: '무료. 오후 경로의 도착점.' }),
       P('Restaurante Botín', C.food, 40.4141, -3.7077, { skip: true, memo: '저녁. 식사 시간을 예약합니다(예약 권장).' })
     ]),
-    /* D08 */ D('2027-06-25', '마드리드 · 왕궁과 프라도', { mode: 'walk', time: '', note: '도보·시내 이동' }, hNH, [
-      P('레티로 공원', C.sight, 40.4153, -3.6844, { time: '09:00', memo: '짧게 산책하고 성당으로 이동' }),
-      P('산 프란시스코 엘 그란데 대성전', C.mass, 40.4094, -3.7117, { time: '10:00', mode: 'transit', memo: '미사 희망(정규 안내는 있으나 본당 재확인)' }),
-      P('마드리드 왕궁', C.sight, 40.4180, -3.7143, { cost: 36, imp: true, memo: '왕궁 사전권 권장' }),
-      P('마요르 광장', C.sight, 40.4155, -3.7074, { memo: '산책' }),
-      P('프라도 미술관', C.sight, 40.4138, -3.6921, { time: '16:00', cost: 30, mode: 'transit', imp: true, memo: '시간권 (6/27 일요일 개관 전 방문이 어려워 이날 관람)' }),
-      P('헤수스 데 메디나셀리 대성전', C.mass, 40.4156, -3.6944, { time: '20:00', memo: '공식 여름 금요일 표 20:00 미사' })
+    /* D08 */ D('2027-06-25', '마드리드 2일차 · 10:00 미사, 왕궁, 프라도 투어, 20:00 미사 [구글 경로]', { mode: 'walk', time: '10:00 미사 · 16:00 프라도 투어 · 20:00 미사', note: '도보·시내 이동' }, hNH, [
+      P('Pestana Collection Plaza Mayor (출발)', C.sight, 40.414785, -3.707186, { route: '마드리드 2일차 경로', memo: '구글 경로의 출발점. 6/24 경로와 같은 출발 위치입니다.' }),
+      P('산 프란시스코 엘 그란데 대성전', C.mass, 40.4104996, -3.7145483, { time: '10:00', memo: '10:00 미사 참석(정규 안내는 있으나 본당 재확인). 성당 관람료는 별도로 확인합니다.' }),
+      P('마드리드 왕궁', C.sight, 40.417955, -3.714312, { cost: 36, imp: true, memo: '왕궁 사전권 권장. 입장 시간권과 휴관·행사 일정을 확인합니다.' }),
+      P('펠리페 4세 동상 (오리엔테 광장)', C.sight, 40.4183418, -3.7121865, { memo: '무료.' }),
+      P('왕립극장', C.sight, 40.4181323, -3.7102972, { memo: '외관 관람 무료. 내부 관람은 별도.' }),
+      P('푸에르타 델 솔', C.sight, 40.4169473, -3.7035285, { memo: '무료. 소매치기 주의.' }),
+      P('애플 푸에르타 델 솔 (랜드마크)', C.sight, 40.4168663, -3.7021773, { opt: true, memo: '구글 경로에 들어 있는 건물. 구경은 선택입니다.' }),
+      P('프라도 미술관 (투어)', C.tour, 40.4137818, -3.6921271, { time: '16:00', cost: 30, imp: true, memo: '16:00 시간권 투어 (6/27 일요일 개관 전 방문이 어려워 이날 관람). 투어 예약 여부·언어·금액은 확인합니다.' }),
+      P('레티로 공원', C.sight, 40.415258, -3.6834657, { memo: '무료. 프라도 관람 후 산책.' }),
+      P('헤수스 데 메디나셀리 대성전', C.mass, 40.4142177, -3.6955605, { time: '20:00', memo: '20:00 미사 참석. 공식 여름 금요일 표 20:00 미사. 구글 경로의 도착점.' })
     ]),
     /* D09 */ D('2027-06-26', '마드리드 ↔ 세고비아', { mode: 'transit', time: '09:30 몬클로아 출발 · 16:30 귀환 희망', note: '지하철·아반자 왕복 버스 [12]' }, hNH, [
       P('호텔 출발 → 지하철 몬클로아', C.move, 40.4348, -3.7194, { time: '09:00', mode: 'transit', memo: '09:30 버스를 타려면 몬클로아에 더 일찍 도착해야 합니다.' }),
@@ -1195,8 +1199,8 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 
   window.SAMPLE_TRIP = {
     id: 'sample-pt-es-24',
-    version: '2026-12-26',
-    sampleVersion: '2026-12-26',
+    version: '2026-12-27',
+    sampleVersion: '2026-12-27',
     title: '(샘플) 2027 포르투갈·스페인 24일 · 06.18~07.11',
     currency: 'EUR', rate: 1600, budget: 0,
     start: '2027-06-18',
