@@ -803,7 +803,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v18</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v19</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -955,12 +955,25 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
       P('가이아 케이블카 (상행)', C.move, 41.1372791, -8.616204, { unc: true, memo: '케이블카 요금(편도·왕복)은 현장 확인합니다.' }),
       P('볼사 궁전', C.sight, 41.1415, -8.6155, { cost: 28, opt: true, skip: true, memo: '선택. 현장 회차. 6/23은 자유 일정 [4]', refs: [4] })
     ], [4]),
-    /* D07 */ D('2027-06-24', '포르투 → 마드리드', { mode: 'flight', time: '11:35 → 13:45* · 15:00 공항버스 · 16:00 호텔', note: '구간항공 · 공항버스 203번' }, hNH, [
-      P('포르투 공항', C.move, 41.2481, -8.6814, { time: '11:35', mode: 'flight', memo: '항공은 실제 항공권 확인*' }),
-      P('마드리드 공항', C.move, 40.4936, -3.5668, { time: '13:45', mode: 'flight' }),
-      P('203번 공항급행버스 → 호텔', C.move, 40.4143, -3.6930, { time: '15:00', mode: 'transit', memo: '아토차행, 1인 €5. 16:00 호텔' }),
-      P('알무데나 대성당', C.mass, 40.4157, -3.7144, { time: '19:00', mode: 'transit', memo: '저녁 미사' }),
-      P('Restaurante Botín', C.food, 40.4141, -3.7077, { memo: '저녁. 식사 시간을 예약합니다(예약 권장).' })
+    /* D07 */ D('2027-06-24', '포르투 → 마드리드 · 오전 포르투 경로, 마드리드 1일차 오후 경로 [구글 경로 2개]', { mode: 'flight', time: '11:35 → 13:45* · 15:00 공항버스 · 16:00 호텔 · 19:00 알무데나 미사', note: '구간항공 · 공항버스 203번 · 도보' }, hNH, [
+      P('루이스 1세 다리', C.sight, 41.1399589, -8.6094485, { route: '오전 경로 (포르투)', memo: '무료. 호텔에서 출발하는 경로 시작점. 11:35 항공 시각 때문에 걷는 시간을 짧게 잡아야 합니다.' }),
+      P('거리 벽화 (AN.FI.TRI.ÃO)', C.sight, 41.1423634, -8.6102559, { memo: 'Frederico Draw 작품. Av. Vimara Peres 23. 무료.' }),
+      P('포르투 대성당', C.sight, 41.1428531, -8.6111165, { memo: '성당 입장 무료. 아침 이른 시간 개방은 확인합니다.' }),
+      P('미라도루 다 하 다스 알다스', C.sight, 41.14247, -8.6125351, { memo: '전망대. R. das Aldas 1. 무료.' }),
+      P('카이스 다 히베이라', C.sight, 41.1406471, -8.6111858, { memo: '산책 무료.' }),
+      P('호텔 체크아웃 (Vincci Ponte de Ferro)', C.stay, 41.1385161, -8.6087701, { memo: '오전 경로의 도착점. 짐을 챙겨 공항으로 이동합니다.' }),
+      P('포르투 공항', C.move, 41.2481, -8.6814, { time: '11:35', mode: 'flight', skip: true, memo: '항공은 실제 항공권 확인*' }),
+      P('마드리드 공항', C.move, 40.4936, -3.5668, { time: '13:45', mode: 'flight', skip: true }),
+      P('203번 공항급행버스 → 호텔', C.move, 40.4143, -3.6930, { time: '15:00', mode: 'transit', skip: true, memo: '아토차행, 1인 €5. 16:00 호텔' }),
+      P('Pestana Collection Plaza Mayor (출발)', C.sight, 40.414785, -3.707186, { route: '오후 경로 (마드리드)', mode: 'transit', memo: '구글 경로의 출발점. 앱에 등록된 호텔(NH Collection Paseo del Prado)과 다른 곳이라 이 출발 위치의 의미를 확인합니다.' }),
+      P('산 이시드로 성당 (성인의 유해)', C.sight, 40.4129532, -3.7068171, { memo: 'C. de Toledo 37. 입장 무료로 알려져 있어 개방 시간은 현장 확인합니다.' }),
+      P('카바 바하 거리', C.food, 40.4125294, -3.7090106, { memo: '타파스 거리. 식음료 별도.' }),
+      P('산 이시드로 예배당', C.sight, 40.4127758, -3.7100024, { unc: true, memo: 'C. del Pretil de Santisteban 3. 개방 시간과 입장료는 현장 확인합니다.' }),
+      P('산 프란시스코 엘 그란데 왕립 성당', C.sight, 40.4104996, -3.7145483, { unc: true, memo: 'C. de San Buenaventura 1. 입장료·관람 시간은 현장 확인합니다.' }),
+      P('알무데나 대성당', C.mass, 40.415651, -3.714552, { time: '19:00', memo: '저녁 미사 19:00 참석. 성당 입장 무료로 알려져 있으며 돔·박물관은 별도 유료로 현장 확인합니다.' }),
+      P('산 미겔 시장', C.food, 40.4153794, -3.7089697, { memo: '시장. 식음료 별도.' }),
+      P('마요르 광장', C.sight, 40.415511, -3.7074009, { memo: '무료. 오후 경로의 도착점.' }),
+      P('Restaurante Botín', C.food, 40.4141, -3.7077, { skip: true, memo: '저녁. 식사 시간을 예약합니다(예약 권장).' })
     ]),
     /* D08 */ D('2027-06-25', '마드리드 · 왕궁과 프라도', { mode: 'walk', time: '', note: '도보·시내 이동' }, hNH, [
       P('레티로 공원', C.sight, 40.4153, -3.6844, { time: '09:00', memo: '짧게 산책하고 성당으로 이동' }),
@@ -1182,8 +1195,8 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 
   window.SAMPLE_TRIP = {
     id: 'sample-pt-es-24',
-    version: '2026-12-25',
-    sampleVersion: '2026-12-25',
+    version: '2026-12-26',
+    sampleVersion: '2026-12-26',
     title: '(샘플) 2027 포르투갈·스페인 24일 · 06.18~07.11',
     currency: 'EUR', rate: 1600, budget: 0,
     start: '2027-06-18',
