@@ -803,7 +803,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v21</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v22</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -1024,14 +1024,20 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
       P('세비야 시청', C.sight, 37.3893, -5.9945, { mode: 'walk' }),
       P('메트로폴 파라솔 전망대', C.sight, 37.3930, -5.9917, { time: '19:30', cost: 32, memo: '전망대 €32부터, 광장 산책 무료. 카페' })
     ], [16]),
-    /* D12 */ D('2027-06-29', '세비야 · 성무일도와 알카사르', { mode: 'walk', time: '', note: '도보·시내 이동' }, hEM, [
-      P('세비야 대성당 성무일도', C.mass, 37.3859, -5.9926, { time: '09:30', memo: '평일 09:30은 성무일도. 미사가 필요하면 09:00 안티구아 예배당 또는 12:00 왕실 예배당과 동선을 조정 [16]', refs: [16] }),
-      P('세비야 알카사르', C.sight, 37.3830, -5.9916, { time: '10:30', cost: 31, imp: true, memo: '궁전 사전권 권장' }),
-      P('세비야 대학교', C.sight, 37.3805, -5.9890, { time: '12:30' }),
-      P('스페인 광장', C.sight, 37.3772, -5.9869, { time: '13:30', opt: true, memo: '전날 다녀왔으면 선택' }),
-      P('호텔 휴식', C.stay, 37.3862, -5.9930, { time: '16:00' }),
-      P('콘스티투시온 대로', C.sight, 37.3876, -5.9930, { time: '20:00', memo: '저녁 산책' }),
-      P('플라멩코 공연 (보류)', C.tour, 37.3866, -5.9908, { opt: true, memo: '기존 플라멩코는 새 시간표에 배정되지 않아 보류. 기존 €48 참고' })
+    /* D12 */ D('2027-06-29', '세비야 2일차 · 오전 대성당 미사·플라멩코 박물관, 오후 알카사르·스페인 광장·저녁 미사 [구글 경로 2개]', { mode: 'walk', time: '09:30 대성당 미사 · 12:00 플라멩코 박물관 · 20:00 미사 · 21:00 대성당 야경', note: '도보·시내 이동' }, hEM, [
+      P('세비야 대성당 미사', C.mass, 37.3858247, -5.9931068, { time: '09:30', route: '오전 경로 (세비야)', memo: '09:30 미사 참석. 이전 안내는 평일 09:30 성무일도로 적혀 있어, 미사 여부는 본당표로 재확인합니다 [16]. 성당 관람권(히랄다 탑 포함)은 별도 유료로 현장 확인.', refs: [16] }),
+      P('콘스티투시온 대로', C.sight, 37.3853638, -5.9939945, { memo: '무료. 대성당 앞 대로 산책.' }),
+      P('카빌도 광장', C.sight, 37.3856107, -5.9947118, { memo: '무료.' }),
+      P('Bar Casa Morales', C.food, 37.3865033, -5.9946173, { memo: 'C. García de Vinuesa 11. 타파스 식당. 식음료 별도. 영업시간 확인.' }),
+      P('플라멩코 박물관', C.tour, 37.3889396, -5.9911628, { time: '12:00', unc: true, memo: '12:00 방문. 입장료·공연 시간은 확인되지 않아 현장 확인합니다.' }),
+      P('살바도르 성당 (세비야)', C.sight, 37.3899966, -5.9928375, { unc: true, memo: '입장료·개방 시간은 현장 확인합니다.' }),
+      P('세비야 시청', C.sight, 37.3887114, -5.9945357, { memo: '외관 관람. 무료.' }),
+      P('호텔 휴식 (EME Catedral)', C.stay, 37.3868523, -5.9927651, { time: '16:00', route: '오후 경로 (세비야)', memo: '오후 경로의 출발점. 휴식 후 알카사르로 출발합니다.' }),
+      P('세비야 알카사르', C.sight, 37.3830519, -5.9902257, { time: '16:30', cost: 31, imp: true, memo: '궁전 사전권 권장. 입장 시간권이 있으면 16:30 전후로 확인합니다.' }),
+      P('스페인 광장', C.sight, 37.3771957, -5.986893, { memo: '무료.' }),
+      P('산타 마리아 라 블랑카 성당', C.mass, 37.3865053, -5.9873392, { time: '20:00', memo: '20:00 미사 참석. 성당 관람은 입장료·시간 현장 확인. 오후 경로의 도착점.' }),
+      P('세비야 대성당 야경', C.sight, 37.3858247, -5.9931068, { time: '21:00', skip: true, memo: '21:00 야경 감상. 무료.' }),
+      P('플라멩코 공연 (보류)', C.tour, 37.3866, -5.9908, { opt: true, skip: true, memo: '기존 플라멩코는 새 시간표에 배정되지 않아 보류. 기존 €48 참고' })
     ], [16]),
     /* D13 */ D('2027-06-30', '세비야 → 론다', { mode: 'drive', time: '09:30 차량 인수 · 11:30 보데가스 · 14:30 론다', note: '렌터카·세비야역 [6]' }, hRO, [
       P('세비야역 렌터카 인수', C.move, 37.3920, -5.9750, { time: '09:30', mode: 'drive', memo: '09:30 인수로 수정. 차량 인수증으로 확인 [6]', refs: [6] }),
@@ -1206,8 +1212,8 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 
   window.SAMPLE_TRIP = {
     id: 'sample-pt-es-24',
-    version: '2026-12-28',
-    sampleVersion: '2026-12-28',
+    version: '2026-12-29',
+    sampleVersion: '2026-12-29',
     title: '(샘플) 2027 포르투갈·스페인 24일 · 06.18~07.11',
     currency: 'EUR', rate: 1600, budget: 0,
     start: '2027-06-18',
