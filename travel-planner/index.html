@@ -142,7 +142,7 @@ table.t td{border-top:1px solid #efe9dc;padding:5px 6px;vertical-align:top}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v25</small></div></div>
+  <div class="brand"><div class="logo">✈</div><div><b>유럽 여행계획</b><small>Travel Planner · v26</small></div></div>
   <select id="tripSel"></select>
   <button class="hb cta" data-h="newTrip">＋<span class="lbl"> 새 여행</span></button>
   <button class="hb" data-h="renameTrip" title="이름 변경">✎<span class="lbl"> 이름</span></button>
@@ -375,7 +375,7 @@ function openForm(title,fields,onSave,extra){
   };
   return m;
 }
-function mkPlace(o){return Object.assign({id:gid('p'),name:'',cat:'sight',lat:0,lng:0,mode:'walk',time:'',cost:0,cur:'EUR',optional:false,unconfirmed:false,paid:false,actual:null,memo:'',url:'',visited:false,rating:0,refs:[],important:false},o)}
+function mkPlace(o){return Object.assign({id:gid('p'),name:'',cat:'sight',lat:0,lng:0,mode:'walk',time:'',cost:0,cur:'EUR',optional:false,unconfirmed:false,confirmed:false,paid:false,actual:null,memo:'',url:'',visited:false,rating:0,refs:[],important:false},o)}
 
 /* ===== 가이드 탭 (인포그래픽 이미지 모음) ===== */
 var GUIDES=[
@@ -483,30 +483,32 @@ function viewList(t){
 /* ===== 예산 ===== */
 function costItems(t){
   var it=[];
-  t.days.forEach(function(d,di){d.places.forEach(function(p){if(p.cost)it.push({kind:'place',id:p.id,ref:p,title:p.name,cat:CATS[p.cat].n,di:di,cost:p.cost,cur:p.cur,opt:p.optional,paid:p.paid,actual:p.actual})})});
-  t.reservations.forEach(function(r){if(r.cost)it.push({kind:'res',id:r.id,ref:r,title:r.title,cat:RTYPES[r.type],di:r.dayIdx,cost:r.cost,cur:r.cur,opt:false,paid:r.paid,actual:r.actual})});
-  t.expenses.forEach(function(e){it.push({kind:'exp',id:e.id,ref:e,title:e.title,cat:e.cat||'기타 지출',di:e.dayIdx,cost:e.amount,cur:e.cur,opt:false,paid:true,actual:e.amount,extra:true})});
+  t.days.forEach(function(d,di){d.places.forEach(function(p){if(p.cost)it.push({kind:'place',id:p.id,ref:p,title:p.name,cat:CATS[p.cat].n,di:di,cost:p.cost,cur:p.cur,opt:p.optional,paid:p.paid,actual:p.actual,conf:p.confirmed,own:p.fromBudget})})});
+  t.reservations.forEach(function(r){if(r.cost)it.push({kind:'res',id:r.id,ref:r,title:r.title,cat:RTYPES[r.type],di:r.dayIdx,cost:r.cost,cur:r.cur,opt:false,paid:r.paid,actual:r.actual,conf:r.confirmed})});
+  t.expenses.forEach(function(e){it.push({kind:'exp',id:e.id,ref:e,title:e.title,cat:e.cat||'기타 지출',di:e.dayIdx,cost:e.amount,cur:e.cur,opt:false,paid:true,actual:e.amount,conf:true,extra:true})});
   return it.sort(function(a,b){return a.di-b.di});
 }
 function budgetCalc(t){
-  var items=costItems(t),plan=0,spent=0,optSum=0;
+  var items=costItems(t),plan=0,spent=0,optSum=0,conf=0;
   items.forEach(function(i){var c=toEur(i.cost,i.cur,t);if(i.opt){optSum+=c;if(!ui.incOpt)return}if(!i.extra)plan+=c;
+    if(i.conf||i.paid)conf+=c;
     if(i.paid){spent+=toEur(i.actual!=null&&i.actual!==''?i.actual:i.cost,i.cur,t)}});
-  return {items:items,plan:plan,spent:spent,opt:optSum};
+  return {items:items,plan:plan,spent:spent,opt:optSum,conf:conf};
 }
 function viewBudget(t){
   var b=budgetCalc(t),left=t.budget?t.budget-b.spent:null;
-  var h='<div class="tiles" style="padding-top:12px"><div class="tile hero"><span>총 예산(EUR)</span><b data-a="setBudget" style="cursor:pointer">'+(t.budget?fmt(t.budget):'입력 ✎')+'</b><span>'+(t.budget?'≈ '+fmt(t.budget*t.rate,'KRW'):'')+'</span></div><div class="tile"><span>계획 금액</span><b>'+fmt(b.plan)+'</b><span>≈ '+fmt(b.plan*t.rate,'KRW')+'</span></div><div class="tile"><span>집행(지출 완료)</span><b>'+fmt(b.spent)+'</b><span>≈ '+fmt(b.spent*t.rate,'KRW')+'</span></div><div class="tile"><span>'+(t.budget?'예산 잔액':'계획 대비 잔여')+'</span><b style="color:'+((t.budget?left:b.plan-b.spent)<0?'var(--red)':'var(--teal)')+'">'+fmt(t.budget?left:b.plan-b.spent)+'</b></div></div>';
+  var h='<div class="tiles" style="padding-top:12px"><div class="tile hero"><span>총 예산(EUR)</span><b data-a="setBudget" style="cursor:pointer">'+(t.budget?fmt(t.budget):'입력 ✎')+'</b><span>'+(t.budget?'≈ '+fmt(t.budget*t.rate,'KRW'):'')+'</span></div><div class="tile"><span>계획 금액</span><b>'+fmt(b.plan)+'</b><span>≈ '+fmt(b.plan*t.rate,'KRW')+'</span></div><div class="tile"><span>확정 금액</span><b style="color:var(--teal)">'+fmt(b.conf)+'</b><span>≈ '+fmt(b.conf*t.rate,'KRW')+'</span></div><div class="tile"><span>집행(지출 완료)</span><b>'+fmt(b.spent)+'</b><span>≈ '+fmt(b.spent*t.rate,'KRW')+'</span></div><div class="tile"><span>'+(t.budget?'예산 잔액':'계획 대비 잔여')+'</span><b style="color:'+((t.budget?left:b.plan-b.spent)<0?'var(--red)':'var(--teal)')+'">'+fmt(t.budget?left:b.plan-b.spent)+'</b></div></div>';
   var pct=t.budget?Math.min(100,b.spent/t.budget*100):(b.plan?Math.min(100,b.spent/b.plan*100):0);
   h+='<div class="bar"><i style="width:'+pct+'%"></i></div><div class="sub">집행률 '+pct.toFixed(0)+'% · 선택 항목 합계 '+fmt(b.opt)+' <label><input type="checkbox" data-a="incOpt"'+(ui.incOpt?' checked':'')+'> 선택 항목을 계획에 포함</label></div>';
   if(t.pdfBudget){var pb=t.pdfBudget;h+='<div class="card" style="margin-top:8px"><b>📄 PDF 참고 예산(2인)</b><div class="sub">입장료 '+fmt(pb.entry)+'부터 + 패스·투어 '+esc(pb.tourText||fmt(pb.tour))+' = '+esc(pb.totalText||fmt(pb.total)+'부터')+'</div><div class="memo">'+esc(pb.note)+'</div><button class="btn" data-a="usePdfBudget" style="margin-top:4px">이 금액('+fmt(pb.total)+')을 총 예산으로 설정</button></div>'}
-  h+='<div class="row" style="margin:8px 0"><b>항목별 집행</b><span class="sp"></span><button class="btn pri" data-a="addExp">＋ 지출 추가</button></div>';
-  h+='<table class="t"><tr><th>일자</th><th>항목</th><th>계획</th><th>집행</th></tr>';
+  h+='<div class="row" style="margin:8px 0"><b>항목별 집행</b><span class="sp"></span><button class="btn pri" data-a="addExp">＋ 예산 추가</button></div>';
+  h+='<table class="t"><tr><th>일자</th><th>항목</th><th>계획</th><th>확정</th><th>집행</th><th></th></tr>';
   b.items.forEach(function(i){
     var act=i.actual!=null&&i.actual!==''?i.actual:'';
-    h+='<tr><td>D'+String(i.di+1).padStart(2,'0')+'</td><td>'+esc(i.title)+'<div class="sub">'+esc(i.cat)+(i.opt?' · 선택':'')+'</div></td><td>'+fmt(i.cost,i.cur)+'</td><td>'+(i.extra?'<button class="btn dan" data-a="delExp" data-id="'+i.id+'">삭제</button>':'<input type="checkbox" data-a="paid" data-k="'+i.kind+'" data-id="'+i.id+'"'+(i.paid?' checked':'')+'> <input type="number" step="any" placeholder="실제" data-a="actual" data-k="'+i.kind+'" data-id="'+i.id+'" value="'+esc(act)+'" style="width:64px;padding:2px">')+'</td></tr>';
+    var dk=i.extra?'exp':i.kind;
+    h+='<tr><td>D'+String(i.di+1).padStart(2,'0')+'</td><td>'+esc(i.title)+'<div class="sub">'+esc(i.cat)+(i.opt?' · 선택':'')+(i.own?' · 예산 추가':'')+'</div></td><td>'+fmt(i.cost,i.cur)+'</td><td>'+(i.extra?'✔':'<input type="checkbox" data-a="conf" data-k="'+i.kind+'" data-id="'+i.id+'"'+(i.conf?' checked':'')+'>')+'</td><td>'+(i.extra?'<span class="sub">완료</span>':'<input type="checkbox" data-a="paid" data-k="'+i.kind+'" data-id="'+i.id+'"'+(i.paid?' checked':'')+'> <input type="number" step="any" placeholder="실제" data-a="actual" data-k="'+i.kind+'" data-id="'+i.id+'" value="'+esc(act)+'" style="width:64px;padding:2px">')+'</td><td><button class="btn dan" data-a="delBud" data-k="'+dk+'" data-id="'+i.id+'">삭제</button></td></tr>';
   });
-  h+='</table><div class="sub" style="margin-top:6px">체크하면 집행 처리됩니다. 실제 금액을 입력하지 않으면 계획 금액으로 집계합니다. 항공·숙박 등 금액이 없는 예약은 예약 탭에서 입력하세요.</div>';
+  h+='</table><div class="sub" style="margin-top:6px">확정은 계획을 확정한 금액, 집행은 실제 지출 완료입니다. 집행을 체크하면 확정에도 포함되고, 실제 금액을 입력하지 않으면 계획 금액으로 집계합니다. 삭제하면 예산에서 빠지고(직접 추가한 항목은 일정에서도 삭제) 확인 창이 먼저 뜹니다. 항공·숙박 등 금액이 없는 예약은 예약 탭에서 입력하세요.</div>';
   var cats={};b.items.forEach(function(i){if(i.opt&&!ui.incOpt)return;cats[i.cat]=(cats[i.cat]||0)+toEur(i.cost,i.cur,t)});
   var mx=Math.max.apply(null,Object.keys(cats).map(function(k){return cats[k]}).concat([1]));
   h+='<div class="card" style="margin-top:8px"><b>분류별 계획</b>';
@@ -692,14 +694,14 @@ function mergeTrips(old,neu){
   old.days.forEach(function(d){d.places.forEach(function(p){var k=nname(p.name);(pool[k]=pool[k]||[]).push(p)})});
   res.days.forEach(function(d){d.places.forEach(function(p){st.places++;var l=pool[nname(p.name)];
     if(l&&l.length){var o=l.shift();matched[o.id]=1;idMap[o.id]=p.id;
-      if(o.visited||o.rating||o.paid||o.actual!=null){p.visited=o.visited;p.rating=o.rating;p.paid=o.paid;p.actual=o.actual;st.carried++}}
+      if(o.visited||o.rating||o.paid||o.actual!=null||o.confirmed){p.visited=o.visited;p.rating=o.rating;p.paid=o.paid;p.actual=o.actual;p.confirmed=o.confirmed;st.carried++}}
     else st.newPlaces++})});
   old.days.forEach(function(d,di){d.places.forEach(function(p){if(matched[p.id])return;
     if(!isSampleId(p.id)){var c=clone(p);res.days[Math.min(di,res.days.length-1)].places.push(c);idMap[p.id]=c.id;st.user++}
     else{st.dropped++;if(p.visited||p.rating||p.paid)st.droppedRec++}})});
   var rp={};old.reservations.forEach(function(r){var k=nname(r.title);(rp[k]=rp[k]||[]).push(r)});
   res.reservations.forEach(function(r){var l=rp[nname(r.title)];
-    if(l&&l.length){var o=l.shift();o._m=1;if(o.paid||o.actual!=null||o.voucher||o.done||o.link){r.paid=o.paid;r.actual=o.actual;r.voucher=o.voucher;r.done=o.done;if(o.link)r.link=o.link;st.resCarried++}}});
+    if(l&&l.length){var o=l.shift();o._m=1;if(o.paid||o.actual!=null||o.voucher||o.done||o.link||o.confirmed){r.paid=o.paid;r.confirmed=o.confirmed;r.actual=o.actual;r.voucher=o.voucher;r.done=o.done;if(o.link)r.link=o.link;st.resCarried++}}});
   old.reservations.forEach(function(r){if(r._m||isSampleId(r.id))return;var c=clone(r);c.dayIdx=Math.min(c.dayIdx,res.days.length-1);if(c.endDayIdx!=null)c.endDayIdx=Math.min(c.endDayIdx,res.days.length-1);c.placeId=idMap[c.placeId]||null;res.reservations.push(c);st.userRes++});
   old.reservations.forEach(function(r){delete r._m});
   var cl={};old.checklist.forEach(function(c){cl[nname(c.text)]=c});
@@ -939,7 +941,13 @@ document.addEventListener('click',function(e){
       var db=$('#dn');if(db)db.onclick=function(){t.notes=t.notes.filter(function(x){return x.id!==id});save();renderBody();db.closest('.modal').remove()};break;
     case 'setBudget':var v=prompt('총 예산을 EUR로 입력하세요 (숫자만)',t.budget||'');if(v!=null){t.budget=num(v);save();renderBody()}break;
     case 'usePdfBudget':t.budget=t.pdfBudget.total;save();renderBody();break;
-    case 'addExp':openForm('지출 추가',[{k:'title',l:'항목(예: 점심, 택시)'},{k:'amount',l:'금액',t:'number',half:1},{k:'cur',l:'통화',t:'select',v:'EUR',o:curOpts(),half:1},{k:'dayIdx',l:'일자',t:'select',v:ui.day<0?0:ui.day,o:dayOpts(t)},{k:'cat',l:'분류',v:'식비'}],function(f){if(!f.title||!num(f.amount)){toast('항목과 금액을 입력하세요');return false}t.expenses.push({id:gid('e'),title:f.title,amount:num(f.amount),cur:f.cur,dayIdx:parseInt(f.dayIdx,10),cat:f.cat});save();renderBody()});break;
+    case 'addExp':openForm('예산 추가',[{k:'title',l:'항목(예: 점심, 택시, 입장권)'},{k:'amount',l:'금액',t:'number',half:1},{k:'cur',l:'통화',t:'select',v:'EUR',o:curOpts(),half:1},{k:'dayIdx',l:'일자(그 날 일정에도 추가됩니다)',t:'select',v:ui.day<0?0:ui.day,o:dayOpts(t)},{k:'cat',l:'분류',t:'select',v:'food',o:Object.keys(CATS).map(function(k){return [k,CATS[k].n]})},{k:'confirmed',l:'계획 확정',t:'checkbox',v:false}],function(f){if(!f.title||!num(f.amount)){toast('항목과 금액을 입력하세요');return false}var di=parseInt(f.dayIdx,10),np=mkPlace({name:f.title.trim(),cat:f.cat,cost:num(f.amount),cur:f.cur,confirmed:!!f.confirmed,fromBudget:true,memo:'예산 탭에서 추가한 항목 (위치 없음). 지도에 표시하려면 장소 수정에서 좌표를 넣으세요.'});t.days[di].places.push(np);save();render(false);toast('D'+String(di+1).padStart(2,'0')+' 일정과 예산에 추가했습니다')});break;
+    case 'delBud':var dk=el.dataset.k;
+      if(dk==='exp'){if(confirm('이 지출을 삭제할까요?')){t.expenses=t.expenses.filter(function(x){return x.id!==id});save();renderBody()}}
+      else if(dk==='place'){var fo=findPlace(id);if(fo){if(fo.p.fromBudget){if(confirm('「'+fo.p.name+'」을(를) 예산과 일정에서 삭제할까요?')){t.days[fo.d].places.splice(fo.i,1);t.reservations.forEach(function(r){if(r.placeId===id)r.placeId=null});save();render(false)}}
+        else if(confirm('「'+fo.p.name+'」의 금액을 예산에서 뺄까요? (일정 항목은 남고 금액만 0이 됩니다)')){fo.p.cost=0;fo.p.paid=false;fo.p.actual=null;fo.p.confirmed=false;save();render(false)}}}
+      else if(dk==='res'){var ro=t.reservations.filter(function(r){return r.id===id})[0];if(ro&&confirm('「'+ro.title+'」의 금액을 예산에서 뺄까요? (예약 항목은 남고 금액만 0이 됩니다)')){ro.cost=0;ro.paid=false;ro.actual=null;ro.confirmed=false;save();renderBody()}}
+      break;
     case 'delExp':t.expenses=t.expenses.filter(function(x){return x.id!==id});save();renderBody();break;
   }
 });
@@ -953,9 +961,9 @@ document.addEventListener('change',function(e){
   else if(a==='resDone'){t.reservations.filter(function(c){return c.id===id})[0].done=el.checked}
   else if(a==='incOpt'){ui.incOpt=el.checked}
   else if(a==='segMode'){findPlace(id).p.mode=el.value;save();render(false);return}
-  else if(a==='paid'||a==='actual'){
+  else if(a==='paid'||a==='actual'||a==='conf'){
     var k=el.dataset.k,o=k==='place'?findPlace(id).p:t.reservations.filter(function(r){return r.id===id})[0];
-    if(a==='paid')o.paid=el.checked;else{o.actual=el.value===''?null:num(el.value);if(el.value!=='')o.paid=true}
+    if(a==='conf')o.confirmed=el.checked;else if(a==='paid'){o.paid=el.checked;if(el.checked)o.confirmed=true}else{o.actual=el.value===''?null:num(el.value);if(el.value!=='')o.paid=o.confirmed=true}
   }else return;
   save();renderBody();
 });
