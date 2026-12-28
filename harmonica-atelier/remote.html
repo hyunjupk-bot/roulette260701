@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="하모니카 리모컨">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
-<header><img src="icons/icon-192.png" alt=""><div><h1>박현애 하모니카 공방</h1><span class="hint" id="st">연결 전</span></div></header>
+<header><img src="icons/icon-192.png" alt=""><div><h1>박현애 하모니카 교실</h1><span class="hint" id="st">연결 전</span></div></header>
 <main>
  <div class="card" id="pair"><h2>노트북과 연결</h2><p class="hint">노트북 앱의 '📱 리모컨'을 누르면 4자리 번호가 나옵니다.</p>
   <div class="row"><input type="text" id="code" inputmode="numeric" maxlength="4" placeholder="4자리" style="width:8rem;font-size:1.6rem;text-align:center"><button class="pri" id="go">연결</button></div><p id="msg"></p></div>
@@ -48,12 +48,12 @@
  <p class="hint">노트북에서 나오는 앱 반주와 내 음원 소리가 바뀝니다. 녹음에는 영향이 없습니다. 조절 막대를 두 번 누르면 0으로 돌아갑니다.</p><button id="eqClose">닫기</button></dialog>
 <div id="toast" role="status"></div>
 <div id="onair" role="status">● 녹음 ON</div>
-<script src="core.js?v=8"></script>
-<script src="harp.js?v=8"></script>
+<script src="core.js?v=9"></script>
+<script src="harp.js?v=9"></script>
 <script>window.EQ_REMOTE=()=>{};</script>
-<script src="eq.js?v=8"></script>
+<script src="eq.js?v=9"></script>
 <script src="vendor/supabase.js"></script>
-<script src="remote-config.js?v=8"></script>
+<script src="remote-config.js?v=9"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), KEY='ha.remotec.token';

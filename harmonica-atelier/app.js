@@ -516,7 +516,7 @@ function cleanSong(x){
 $('#fJson').onchange=async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{const s=cleanSong(JSON.parse(await f.text()).song); if(!s) throw 0; mine.unshift(s); LS.set('mine',mine); toast('악보를 가져왔습니다'); go(view);}
-  catch(err){toast('박현애 하모니카 공방 악보 파일이 아닙니다');}
+  catch(err){toast('박현애 하모니카 교실 악보 파일이 아닙니다');}
 };
 
 /* ---------- 내 서재 ---------- */
