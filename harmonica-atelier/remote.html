@@ -11,22 +11,32 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 </head>
-<body style="padding-bottom:20px">
+<body>
 <header><img src="icons/icon-192.png" alt=""><div><h1>박현애 하모니카 공방</h1><span class="hint" id="st">연결 전</span></div></header>
 <main>
  <div class="card" id="pair"><h2>노트북과 연결</h2><p class="hint">노트북 앱의 '📱 리모컨'을 누르면 4자리 번호가 나옵니다.</p>
   <div class="row"><input type="text" id="code" inputmode="numeric" maxlength="4" placeholder="4자리" style="width:8rem;font-size:1.6rem;text-align:center"><button class="pri" id="go">연결</button></div><p id="msg"></p></div>
  <div id="app" hidden>
+  <section id="v-ctl">
   <div class="card"><h2 id="title">곡을 골라 주세요</h2>
-   <div class="row"><button class="pri big-play" id="bplay" style="flex:1">▶ 연주</button></div>
+   <div class="row"><button class="pri big-play" id="bplay" style="flex:2">▶ 연주</button><button class="big-play" id="brec" style="flex:1">● 녹음</button></div>
+   <div class="row"><span class="hint" id="nextinfo" style="flex:1"></span><button id="bnext">다음 곡 ▶</button></div>
    <div class="row"><button data-f="melody">멜로디</button><button data-f="backing">반주</button><button data-f="metro">메트로놈</button><button data-f="loop">🔁 반복</button></div>
    <div class="row"><span class="hint">빠르기</span><button data-bpm="-5">−5</button><b id="bpm">-</b><button data-bpm="5">+5</button><span class="sp"></span><label>조 <select id="key"></select></label></div>
    <div class="row"><label>마디 <select id="from"></select> ~ <select id="to"></select></label></div></div>
-  <div class="card"><div class="row"><input type="search" id="q" placeholder="곡 검색 (초성 가능: ㅂㅉ)" style="flex:1"></div><div id="list"></div></div>
   <button id="unpair" style="width:100%">이 리모컨 연결 해제</button>
+  </section>
+  <section id="v-songs" hidden>
+  <div class="card"><h2>연주곡 목록 <span class="hint" id="cnt"></span></h2><div class="row"><input type="search" id="q" placeholder="곡 검색 (초성 가능: ㅂㅉ)" style="flex:1"></div><div id="list"></div></div>
+  </section>
+  <section id="v-queue" hidden>
+  <div class="card"><div class="row"><h2 style="margin:0">연주 대기곡</h2><span class="sp"></span><button class="sm" id="qclear">모두 비우기</button></div><div id="qlist"></div></div>
+  </section>
+  <nav><button data-v="ctl" class="on">🎛️<span>조작</span></button><button data-v="songs">🎵<span>곡 목록</span></button><button data-v="queue">📋<span id="qtab">대기곡</span></button></nav>
  </div>
 </main>
 <div id="toast" role="status"></div>
+<div id="onair" role="status">● 녹음 ON</div>
 <script src="core.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="remote-config.js"></script>
@@ -51,10 +61,24 @@ function render(){
   $('#key').value=S.key;
   if(barsN!==S.bars){barsN=S.bars;const o=Array.from({length:S.bars||0},(_,i)=>`<option value="${i}">${i+1}</option>`).join('');$('#from').innerHTML=$('#to').innerHTML=o;}
   $('#from').value=S.from;$('#to').value=S.to;
+  $('#brec').textContent=S.rec?'■ 녹음 끝':'● 녹음';$('#brec').classList.toggle('rec',!!S.rec);
+  document.body.classList.toggle('recording',!!S.rec);
+  const q=S.queue||[];
+  $('#nextinfo').textContent=q.length?`다음: ${q[0].t}`:'대기곡 없음';$('#bnext').disabled=!q.length;$('#qclear').disabled=!q.length;
+  $('#qtab').textContent=q.length?`대기곡 ${q.length}`:'대기곡';
+  const html=q.map((s,i)=>`<div class="song" style="margin-bottom:6px"><div class="inf"><b>${i+1}. ${esc(s.t)}</b></div><button data-qp="${i}">▶</button><button data-qd="${i}">삭제</button></div>`).join('')||'<div class="empty">대기곡이 없습니다. 곡 목록에서 ＋대기를 눌러 담으세요.</div>';
+  if(html!==qhtml){qhtml=html;$('#qlist').innerHTML=html;}
+}
+let qhtml='';
+function tab(v){
+  document.querySelectorAll('#app section').forEach(x=>x.hidden=x.id!=='v-'+v);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  scrollTo(0,0);
 }
 function list(){
   const q=$('#q').value, l=lib.filter(s=>Core.match(s.t,q)||Core.match(s.c,q));
-  $('#list').innerHTML=l.map(s=>`<div class="song" data-id="${esc(s.i)}" style="margin-bottom:6px"><div class="inf"><b>${esc(s.t)}</b><span>${esc(s.c)}</span></div><span class="badge l${+s.l}">${['','입문','중급','고급'][+s.l]||''}</span></div>`).join('')||'<div class="empty">곡이 없습니다</div>';
+  $('#cnt').textContent=l.length+'곡';
+  $('#list').innerHTML=l.map(s=>`<div class="song" data-id="${esc(s.i)}" style="margin-bottom:6px"><div class="inf"><b>${esc(s.t)}</b><span>${esc(s.c)}</span></div><span class="badge l${+s.l}">${['','입문','중급','고급'][+s.l]||''}</span><button data-add>＋대기</button></div>`).join('')||'<div class="empty">곡이 없습니다</div>';
 }
 function join(){
   if(ctl)sb.removeChannel(ctl);
@@ -88,7 +112,16 @@ document.querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>{if(S.bpm){S.bp
 $('#key').onchange=e=>out(ctl,{t:'key',v:e.target.value});
 $('#from').onchange=$('#to').onchange=()=>out(ctl,{t:'range',from:+$('#from').value,to:+$('#to').value});
 $('#q').oninput=list;
-$('#list').onclick=e=>{const r=e.target.closest('[data-id]');if(r){out(ctl,{t:'open',id:r.dataset.id});scrollTo(0,0);}};
+$('#list').onclick=e=>{const r=e.target.closest('[data-id]');if(!r)return;
+  if(e.target.closest('[data-add]')){out(ctl,{t:'qadd',id:r.dataset.id});toast('대기곡에 담았습니다');return;}
+  if(S.rec)return toast('녹음 중에는 곡을 바꿀 수 없습니다');
+  out(ctl,{t:'open',id:r.dataset.id});tab('ctl');};
+$('#qlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const play=b.dataset.qp!==undefined, i=+(play?b.dataset.qp:b.dataset.qd), s=(S.queue||[])[i];if(!s)return;
+  out(ctl,{t:play?'qplay':'qdel',i,id:s.id});if(play)tab('ctl');};
+$('#qclear').onclick=()=>{if(confirm('대기곡을 모두 비울까요?'))out(ctl,{t:'qclear'});};
+$('#bnext').onclick=()=>out(ctl,{t:'next'});
+$('#brec').onclick=()=>out(ctl,{t:'rec'});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
 const h=location.hash.slice(1);
 if(/^\d{4}$/.test(h)){history.replaceState(null,'',location.pathname);token='';localStorage.removeItem(KEY);$('#code').value=h;pair(h);}
 else if(token&&sb){show(true);join();}

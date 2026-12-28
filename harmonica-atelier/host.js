@@ -18,13 +18,13 @@ function join(){
   if(!token||!client()) return;
   if(ctl) sb.removeChannel(ctl);
   ctl=chan('ha-'+token);
-  ctl.on('broadcast',{event:'m'},({payload:p})=>{
+  ctl.on('broadcast',{event:'m'},async({payload:p})=>{
     if(!p||!p.t) return;
     const was=live(); seen=Date.now();
-    if(p.t==='hi'){if(!was)App.toast('📱 휴대폰이 연결되었습니다');sendState();sendLib(true);status();}
+    if(p.t==='hi'){if(!was)App.toast('📱 휴대폰이 연결되었습니다');if(dlg.open&&$('#remAsk').hidden)setTimeout(()=>dlg.close(),900);sendState();sendLib(true);status();}
     else if(p.t==='ping'){if(!was){sendState();sendLib(true);}}
     else if(p.t==='unpair') unpair(false);
-    else{const warn=App.cmd(p);if(warn)out(ctl,{t:'warn',m:warn});sendState();}
+    else{const warn=await App.cmd(p);if(warn)out(ctl,{t:'warn',m:warn});sendState();}
   }).subscribe();
 }
 setInterval(()=>{if(ctl&&live()){sendState();sendLib(false);}},1000);

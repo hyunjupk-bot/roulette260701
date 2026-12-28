@@ -9,6 +9,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 
 const set=Object.assign({key:'C',names:'num',breath:true,big:false,contrast:false,zoom:1,countIn:true},LS.get('set',{}));
 let mine=LS.get('mine',[]), favs=LS.get('favs',[]), recent=LS.get('recent',[]);
+let queue=LS.get('queue',[]), nextTimer=0;
 const saveSet=()=>{LS.set('set',set);applySet();};
 function applySet(){document.body.classList.toggle('big',set.big);document.body.classList.toggle('contrast',set.contrast);document.body.classList.toggle('nobreath',!set.breath);document.documentElement.style.setProperty('--zoom',set.zoom);}
 const allSongs=()=>SONGS.concat(mine);
@@ -27,21 +28,54 @@ function go(v){
   ({home:renderHome,lib:renderLib,play:renderPlay,edit:renderEdit,shelf:renderShelf,set:renderSet})[v]();
   scrollTo(0,0);
 }
-function leave(){stopPlay();stopRec(true);const a=$('#backAudio');if(a)a.pause();releaseWake();}
+function cancelNext(){clearTimeout(nextTimer);nextTimer=0;}
+function leave(){cancelNext();stopPlay();stopRec(true);const a=$('#backAudio');if(a)a.pause();releaseWake();}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){g.dataset.go==='new'?newSong():go(g.dataset.go);}});
 
 function songCard(s){
   const own=!!s.mine;
   return `<div class="song" data-song="${esc(s.id)}" tabindex="0"><div class="inf"><b>${esc(s.title)}</b><span>${esc(s.composer||'')} · ${s.meter}/4</span></div>
   ${own?'<span class="badge mine">내 편곡</span>':''}<span class="badge l${+s.level||1}">${LEVEL[+s.level||1]}</span>
+  <button class="sm" data-q="${esc(s.id)}" aria-label="대기곡에 추가">＋대기</button>
   <button class="star" data-fav="${esc(s.id)}" aria-label="내 서재에 저장">${favs.includes(s.id)?'★':'☆'}</button></div>`;
 }
 function bindCards(root){
   $$('[data-song]',root).forEach(el=>{
     const open=()=>openSong(el.dataset.song);
-    el.onclick=e=>{const f=e.target.closest('[data-fav]');if(f){const id=f.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);LS.set('favs',favs);f.textContent=favs.includes(id)?'★':'☆';if(view==='shelf')renderShelf();return;}open();};
-    el.onkeydown=e=>{if(e.key==='Enter')open();};
+    el.onclick=e=>{const w=e.target.closest('[data-q]');if(w){qAdd(w.dataset.q);return;}const f=e.target.closest('[data-fav]');if(f){const id=f.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);LS.set('favs',favs);f.textContent=favs.includes(id)?'★':'☆';if(view==='shelf')renderShelf();return;}open();};
+    el.onkeydown=e=>{if(e.key==='Enter'&&e.target===el)open();};
   });
+}
+
+/* ---------- 대기곡: 앞에서부터 꺼내 연주 ---------- */
+const queued=()=>queue.map(songById).filter(Boolean);
+function saveQueue(){LS.set('queue',queue);renderQueue();}
+function qAdd(id){
+  const s=songById(id); if(!s) return;
+  if(queue.length>=100) return toast('대기곡은 100곡까지입니다');
+  queue=queued().map(x=>x.id).concat(id); saveQueue(); toast(`대기곡에 담았습니다: ${s.title}`);
+}
+function qDel(i){queue=queued().map(x=>x.id);queue.splice(i,1);saveQueue();}
+/* 대기곡을 꺼내 열고 바로 연주 */
+function qPlay(i){
+  const s=queued()[i]; if(!s) return '대기곡이 없습니다';
+  if(rec) return '녹음 중에는 곡을 바꿀 수 없습니다';
+  qDel(i); openSong(s.id); startPlay();
+}
+function songEnded(){
+  const recording=!!rec; stopPlay(); if(recording){if(rec.withBacking)stopRec();return;}
+  const s=queued()[0]; if(!s||view!=='play') return;
+  toast(`3초 뒤 다음 곡: ${s.title}`);
+  nextTimer=setTimeout(()=>{nextTimer=0;if(view==='play'&&!player.playing&&!rec)qPlay(0);},3000);
+}
+function renderQueue(){
+  const box=$('#queue'); if(!box) return;
+  const l=queued();
+  box.innerHTML=l.map((s,i)=>`<div class="row"><b>${i+1}. ${esc(s.title)}</b><span class="sp"></span><button class="sm" data-qp="${i}">▶ 연주</button><button class="sm" data-qd="${i}">삭제</button></div>`).join('')
+    ||'<div class="empty">대기곡이 없습니다. 악보 목록에서 ＋대기를 눌러 담아 보세요.</div>';
+  $('#qnext').disabled=$('#qclear').disabled=!l.length;
+  $$('[data-qp]',box).forEach(b=>b.onclick=()=>{const w=qPlay(+b.dataset.qp);if(w)toast(w);});
+  $$('[data-qd]',box).forEach(b=>b.onclick=()=>qDel(+b.dataset.qd));
 }
 
 /* ---------- 홈 ---------- */
@@ -131,8 +165,8 @@ function mark(e){
   const r=el.getBoundingClientRect();
   if(r.top<80||r.bottom>innerHeight-240) scrollBy({top:r.top-innerHeight*.3,behavior:'smooth'});
 }
-function startPlay(){ const lead=player.start(cur.bars,cur.song.meter,cur.from,cur.to,opts,mark,()=>{stopPlay();if(rec&&rec.withBacking)stopRec();}); $('#play').textContent='⏹ 정지'; keepAwake(); return lead; }
-function stopPlay(){ player.stop(); $$('.n.now').forEach(x=>x.classList.remove('now')); const b=$('#play'); if(b)b.textContent='▶ 연주'; }
+function startPlay(){ cancelNext(); const lead=player.start(cur.bars,cur.song.meter,cur.from,cur.to,opts,mark,songEnded); $('#play').textContent='⏹ 정지'; keepAwake(); return lead; }
+function stopPlay(){ cancelNext(); player.stop(); $$('.n.now').forEach(x=>x.classList.remove('now')); const b=$('#play'); if(b)b.textContent='▶ 연주'; }
 let wake=null;
 async function keepAwake(){try{if(!wake&&navigator.wakeLock){wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>wake=null;}}catch(e){}}
 function releaseWake(){if(wake){wake.release().catch(()=>{});wake=null;}}
@@ -158,6 +192,7 @@ async function renderPlay(){
     <label>하모니카 조 <select id="key">${keyOpt}</select></label>
     <label>마디 <select id="from">${barOpt(cur.from)}</select> ~ <select id="to">${barOpt(cur.to)}</select></label></div>
   </div>
+  <div class="card noprint"><div class="row"><h2 style="margin:0">대기곡</h2><span class="sp"></span><button class="sm" id="qnext">다음 곡 ▶</button><button class="sm" id="qclear">모두 비우기</button><button class="sm" data-go="lib">곡 담기</button></div><div id="queue"></div></div>
   <div class="card noprint"><h2>내 음원으로 반주</h2><div class="row"><input type="search" id="tq" placeholder="음원 검색 (초성 가능)" style="flex:1;min-width:160px"></div><div class="row"><select id="track" style="flex:1;min-width:160px"><option value="">음원을 고르세요</option></select><button data-add>+ 음원 추가</button><button data-dir>📁 음원 폴더</button></div>
    <audio id="backAudio" class="full" controls hidden></audio>
    <div class="row" id="abRow" hidden><label>속도 <input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="1"><b id="ratev">1.00배</b></label><button id="ma">A 지점</button><button id="mb">B 지점</button><button id="mc">구간 해제</button><span class="hint" id="abv"></span></div></div>
@@ -177,7 +212,9 @@ async function renderPlay(){
   $('#zp').onclick=()=>{set.zoom=Math.min(2,set.zoom+.1);saveSet();};
   $('#pr').onclick=()=>print();
   $('#edit').onclick=()=>editSong(s);
-  markLoop(); setupTracks(); renderTakes();
+  $('#qnext').onclick=()=>{const w=qPlay(0);if(w)toast(w);};
+  $('#qclear').onclick=()=>{queue=[];saveQueue();};
+  markLoop(); renderQueue(); setupTracks(); renderTakes();
 }
 function markLoop(){const partial=cur.from>0||cur.to<cur.bars.length-1;$$('#v-play .bar').forEach((b,i)=>b.classList.toggle('loop',partial&&i>=cur.from&&i<=cur.to));}
 
@@ -239,13 +276,15 @@ async function setupTracks(){
 }
 
 /* ---------- 녹음 ---------- */
-let rec=null;
+let rec=null, recBusy=false;
 async function startRec(){
   if(!navigator.mediaDevices||!window.MediaRecorder) return toast('이 브라우저는 녹음을 지원하지 않습니다');
   stopPlay(); $('#backAudio').pause();
+  if(recBusy) return; recBusy=true;
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
   catch(e){return toast('마이크 사용을 허용해 주세요');}
+  finally{recBusy=false;}
   if(view!=='play'){stream.getTracks().forEach(t=>t.stop());return;}
   const mr=new MediaRecorder(stream), chunks=[];
   const meta={songId:cur.song.id,title:cur.song.title,from:cur.from,to:cur.to,bpm:cur.bpm,key:set.key,lead:0};
@@ -474,15 +513,24 @@ function renderSet(){
   $$('[data-s]').forEach(c=>c.onchange=()=>{set[c.dataset.s]=c.checked;saveSet();});
 }
 
+const soundCheck=()=>player.playing&&Core.ctx().state!=='running'?'노트북 화면을 한 번 클릭한 뒤 다시 눌러 주세요':undefined;
 window.App={
   toast, songs:allSongs,
-  state:()=>({title:cur?cur.song.title:'',id:cur?cur.song.id:'',playing:player.playing,rec:!!rec,bpm:cur?cur.bpm:0,key:set.key,keys:Object.keys(KEYS),from:cur?cur.from:0,to:cur?cur.to:0,bars:cur?cur.bars.length:0,...play}),
-  cmd(p){
+  state:()=>({title:cur?cur.song.title:'',id:cur?cur.song.id:'',playing:player.playing,rec:!!rec,bpm:cur?cur.bpm:0,key:set.key,keys:Object.keys(KEYS),from:cur?cur.from:0,to:cur?cur.to:0,bars:cur?cur.bars.length:0,...play,queue:queued().map(s=>({id:s.id,t:s.title}))}),
+  async cmd(p){
+    if(p.t==='qadd'){qAdd(p.id);return;}
+    if(p.t==='qdel'){const i=+p.i;if(queued()[i]?.id===p.id)qDel(i);return;}
+    if(p.t==='qclear'){queue=[];saveQueue();return;}
+    if(p.t==='qplay'||p.t==='next'){const i=p.t==='next'?0:+p.i;if(p.t==='qplay'&&queued()[i]?.id!==p.id)return;const w=qPlay(i);if(w)return w;return soundCheck();}
     if(p.t==='open'){if(rec)return '녹음 중에는 곡을 바꿀 수 없습니다';if(songById(p.id))openSong(p.id);return;}
     if(!cur) return '먼저 곡을 골라 주세요';
     if(view!=='play'){view='';go('play');}
     const click=s=>{const el=$(s);if(el)el.click();};
-    if(p.t==='toggle'){click('#play');if(player.playing&&Core.ctx().state!=='running')return '노트북 화면을 한 번 클릭한 뒤 다시 눌러 주세요';}
+    if(p.t==='toggle'){click('#play');return soundCheck();}
+    else if(p.t==='rec'){
+      if(rec){stopRec();return '녹음을 끝냈습니다. 노트북의 녹음 비교에 저장됩니다';}
+      await startRec(); return rec?soundCheck():'녹음을 시작하지 못했습니다. 노트북의 마이크 허용을 확인해 주세요';
+    }
     else if(p.t==='flag'&&['melody','backing','metro','loop'].includes(p.k)){if(play[p.k]!==!!p.v)click(`[data-t="${p.k}"]`);}
     else if(p.t==='bpm'){const v=Math.round(Math.min(200,Math.max(40,+p.v||cur.bpm)));cur.bpm=v;const el=$('#bpm');if(el){el.value=v;$('#bpmv').textContent=v;}}
     else if(p.t==='key'&&Object.hasOwn(KEYS,p.v)){set.key=p.v;saveSet();const el=$('#key');if(el)el.value=p.v;}
