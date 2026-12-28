@@ -99,7 +99,7 @@ function Player(){
     get playing(){return !!timer;},
     start(bars,m,from,to,getOpts,cbNote,cbEnd){
       stop(); ctx(); meter=m; data=buildEvents(bars,m,from,to); opts=getOpts; onNote=cbNote; onEnd=cbEnd;
-      bus=ac.createGain(); bus.connect(ac.destination);
+      bus=ac.createGain(); bus.connect(window.EQ?EQ.input(ac):ac.destination);
       bpm=opts().bpm; i=0; cycle=0; cur=[];
       aBeat=0; aTime=ac.currentTime+.12;
       if(opts().countIn){ for(let k=0;k<meter;k++) tone(bus,k?89:96,aTime+k*60/bpm,.07,'square',.15,[0],6000); aTime+=meter*60/bpm; }

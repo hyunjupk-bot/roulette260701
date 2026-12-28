@@ -187,7 +187,7 @@ async function renderPlay(){
   <div class="player">
    <div class="row"><button class="pri big-play" id="play">▶ 연주</button><button id="recb">● 녹음</button>
     <button data-t="melody" class="${play.melody?'on':''}">멜로디</button><button data-t="backing" class="${play.backing?'on':''}">반주</button>
-    <button data-t="metro" class="${play.metro?'on':''}">메트로놈</button><button data-t="loop" class="${play.loop?'on':''}">🔁 반복</button></div>
+    <button data-t="metro" class="${play.metro?'on':''}">메트로놈</button><button data-t="loop" class="${play.loop?'on':''}">🔁 반복</button><button data-eq>🎚️ 이퀄라이저</button></div>
    <div class="row"><label>빠르기 <input type="range" id="bpm" min="40" max="200" value="${cur.bpm}"><b id="bpmv">${cur.bpm}</b></label>
     <label>하모니카 조 <select id="key">${keyOpt}</select></label>
     <label>마디 <select id="from">${barOpt(cur.from)}</select> ~ <select id="to">${barOpt(cur.to)}</select></label></div>
@@ -257,6 +257,7 @@ async function setupTracks(){
   const fill=()=>{const keep=sel.value, q=$('#tq').value, l=list.filter(t=>t.id===keep||Core.match(t.name,q));
     sel.innerHTML=`<option value="">${q?`검색 결과 ${list.filter(t=>Core.match(t.name,q)).length}개`:'음원을 고르세요'}</option>`+l.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');sel.value=keep;};
   sel.value=''; fill(); $('#tq').oninput=fill;
+  EQ.attach(au);
   let A=null,B=null;
   const show=()=>$('#abv').textContent=A==null&&B==null?'':`구간 ${A==null?'처음':mmss(A)} ~ ${B==null?'끝':mmss(B)}`;
   const load=async id=>{
