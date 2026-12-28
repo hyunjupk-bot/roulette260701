@@ -601,7 +601,7 @@ function remoteEdit(p){
 }
 window.App={
   toast, songs:allSongs,
-  state:()=>({ed:ed?{title:ed.song.title,count:ed.bars.reduce((c,b)=>c+b.notes.length,0),text:edPreview()}:null,title:cur?cur.song.title:'',id:cur?cur.song.id:'',playing:player.playing,rec:!!rec,bpm:cur?cur.bpm:0,key:set.key,keys:Object.keys(KEYS),from:cur?cur.from:0,to:cur?cur.to:0,bars:cur?cur.bars.length:0,...play,queue:queued().map(s=>({id:s.id,t:s.title}))}),
+  state:()=>({eq:EQ.get(),ed:ed?{title:ed.song.title,count:ed.bars.reduce((c,b)=>c+b.notes.length,0),text:edPreview()}:null,title:cur?cur.song.title:'',id:cur?cur.song.id:'',playing:player.playing,rec:!!rec,bpm:cur?cur.bpm:0,key:set.key,keys:Object.keys(KEYS),from:cur?cur.from:0,to:cur?cur.to:0,bars:cur?cur.bars.length:0,...play,queue:queued().map(s=>({id:s.id,t:s.title}))}),
   async cmd(p){
     if(p.t==='qadd'){qAdd(p.id);return;}
     if(p.t==='qdel'){const i=+p.i;if(queued()[i]?.id===p.id)qDel(i);return;}
@@ -609,6 +609,7 @@ window.App={
     if(p.t==='qplay'||p.t==='next'){const i=p.t==='next'?0:+p.i;if(p.t==='qplay'&&queued()[i]?.id!==p.id)return;const w=qPlay(i);if(w)return w;return soundCheck();}
     if(p.t==='open'){if(rec)return '녹음 중에는 곡을 바꿀 수 없습니다';if(songById(p.id))openSong(p.id);return;}
     if(p.t==='ed') return remoteEdit(p);
+    if(p.t==='eq') return EQ.setAll(p.vals,p.on);
     if(!cur) return '먼저 곡을 골라 주세요';
     if(view!=='play'){view='';go('play');}
     const click=s=>{const el=$(s);if(el)el.click();};

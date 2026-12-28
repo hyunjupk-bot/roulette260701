@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="하모니카 리모컨">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header><img src="icons/icon-192.png" alt=""><div><h1>박현애 하모니카 공방</h1><span class="hint" id="st">연결 전</span></div></header>
@@ -21,7 +21,7 @@
   <div class="card"><h2 id="title">곡을 골라 주세요</h2>
    <div class="row"><button class="pri big-play" id="bplay" style="flex:2">▶ 연주</button><button class="big-play" id="brec" style="flex:1">● 녹음</button></div>
    <div class="row"><span class="hint" id="nextinfo" style="flex:1"></span><button id="bnext">다음 곡 ▶</button></div>
-   <div class="row"><button data-f="melody">멜로디</button><button data-f="backing">반주</button><button data-f="metro">메트로놈</button><button data-f="loop">🔁 반복</button></div>
+   <div class="row flags"><button data-f="melody">멜로디</button><button data-f="backing">반주</button><button data-f="metro">메트로놈</button><button data-f="loop">🔁반복</button><button data-eq>🎚️이퀄</button></div>
    <div class="row"><span class="hint">빠르기</span><button data-bpm="-5">−5</button><b id="bpm">-</b><button data-bpm="5">+5</button><span class="sp"></span><label>조 <select id="key"></select></label></div>
    <div class="row"><label>마디 <select id="from"></select> ~ <select id="to"></select></label></div></div>
   <button id="unpair" style="width:100%">이 리모컨 연결 해제</button>
@@ -43,12 +43,17 @@
   <nav><button data-v="ctl" class="on">🎛️<span>조작</span></button><button data-v="songs">🎵<span>곡 목록</span></button><button data-v="queue">📋<span id="qtab">대기곡</span></button><button data-v="ed">✏️<span>악보</span></button></nav>
  </div>
 </main>
+<dialog id="eqDlg"><div class="row"><h3 style="margin:0">🎚️ 이퀄라이저</h3><span class="sp"></span><label><input type="checkbox" id="eqOn"> 사용</label></div>
+ <div class="eqbands" id="eqBands"></div><div class="row" id="eqPre" style="justify-content:center"></div>
+ <p class="hint">노트북에서 나오는 앱 반주와 내 음원 소리가 바뀝니다. 녹음에는 영향이 없습니다. 조절 막대를 두 번 누르면 0으로 돌아갑니다.</p><button id="eqClose">닫기</button></dialog>
 <div id="toast" role="status"></div>
 <div id="onair" role="status">● 녹음 ON</div>
-<script src="core.js?v=7"></script>
-<script src="harp.js?v=7"></script>
+<script src="core.js?v=8"></script>
+<script src="harp.js?v=8"></script>
+<script>window.EQ_REMOTE=()=>{};</script>
+<script src="eq.js?v=8"></script>
 <script src="vendor/supabase.js"></script>
-<script src="remote-config.js?v=7"></script>
+<script src="remote-config.js?v=8"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), KEY='ha.remotec.token';
@@ -72,6 +77,7 @@ function render(){
   $('#from').value=S.from;$('#to').value=S.to;
   $('#brec').textContent=S.rec?'■ 녹음 끝':'● 녹음';$('#brec').classList.toggle('rec',!!S.rec);
   document.body.classList.toggle('recording',!!S.rec);
+  EQ.sync(S.eq);
   const E=S.ed;
   $('#edinfo').textContent=E?`${E.title} · 음 ${E.count}개`:'';
   $('#edtext').textContent=E&&E.count?E.text:'아직 입력한 음표가 없습니다.';
@@ -84,6 +90,7 @@ function render(){
 }
 let qhtml='',harpKey='';
 const ed=(a,x)=>out(ctl,{t:'ed',a,...x});
+window.EQ_REMOTE=(vals,on)=>out(ctl,{t:'eq',vals,on});
 const note=(d,o)=>{if(!$('#elisten').checked)ed('note',{d,o,len:+$('#elen').value});};
 function drawHarp(){harpKey=S.key||'C';const h=$('#harp');h.innerHTML=Harp.html(harpKey);Harp.bind(h,harpKey,note);}
 function tab(v){
