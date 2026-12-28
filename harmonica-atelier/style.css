@@ -81,6 +81,8 @@ a.dk{text-decoration:none}
 .hc:first-child .base{border-radius:0 0 0 16px}.hc:last-child .base{border-radius:0 0 16px 0}
 .hc:hover .comb{filter:brightness(1.15)}
 .hc.hit .comb em{background:var(--red)}.hc.hit .cover{background:var(--ac2)}
+.delbar button{flex:1;white-space:nowrap}
+.edtext{font-size:1.15rem;letter-spacing:1px;word-break:keep-all;background:#0a101c;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:2.6rem}
 #brec{white-space:nowrap;min-width:8rem;font-size:1.1rem}
 nav button span{font-size:.8rem}
 nav button{font-size:.8rem}

@@ -349,7 +349,7 @@ function newSong(){
 function editSong(s){
   const song={id:s.mine?s.id:null,title:s.mine||!s.id?s.title:s.title+' (내 편곡)',composer:s.composer||'',genre:s.genre||'내 악보',level:s.level||1,meter:s.meter,bpm:s.bpm,origin:s.mine?s.origin:s.id||null,mine:true};
   const bars=toBars(s);
-  ed={song,bars,b:0,n:bars[0].notes.length-1,len:1,mode:'hole',oct:0};
+  ed={song,bars,b:0,n:bars[0].notes.length-1,len:1,mode:'hole',oct:0,hist:[],last:null};
   go('edit');
 }
 function renderEdit(){
@@ -363,9 +363,10 @@ function renderEdit(){
     <label>난이도 <select id="el">${[1,2,3].map(l=>`<option value="${l}" ${l===+s.level?'selected':''}>${LEVEL[l]}</option>`).join('')}</select></label></div>
    <div id="es"></div></div>
   <div class="card"><div class="tabs">${[['hole','하모니카 구멍'],['piano','건반'],['text','글자'],['num','숫자']].map(t=>`<button class="sm ${ed.mode===t[0]?'on':''}" data-mode="${t[0]}">${t[1]}</button>`).join('')}<span class="sp"></span><button class="sm" id="etab">${set.names==='hole'?'숫자보로 보기':'탭 악보로 보기'}</button></div>
+   <div class="row delbar"><button data-a="undo">↩ 되돌리기</button><button data-a="del">⌫ 한 음 지우기</button><button data-a="clear">🗑 전체 삭제</button></div>
    <div id="einput">${inputHTML()}</div>
    <div class="row"><span class="hint">길이</span>${[[.25,'16분'],[.5,'8분'],[1,'4분'],[2,'2분'],[3,'점2분'],[4,'온']].map(l=>`<button class="sm" data-len="${l[0]}">${l[1]}</button>`).join('')}<button class="sm" data-a="dot">점</button></div>
-   <div class="row"><button class="sm" data-a="up">옥타브 ▲</button><button class="sm" data-a="down">옥타브 ▼</button><button class="sm" data-a="sharp">♯</button><button class="sm" data-a="flat">♭</button><button class="sm" data-a="del">⌫ 음표 삭제</button></div>
+   <div class="row"><button class="sm" data-a="up">옥타브 ▲</button><button class="sm" data-a="down">옥타브 ▼</button><button class="sm" data-a="sharp">♯</button><button class="sm" data-a="flat">♭</button></div>
    <div class="row"><button class="sm" data-a="bar">+ 마디</button><button class="sm" data-a="delbar">마디 삭제</button><button class="sm" data-a="allup">곡 전체 옥타브 ▲</button><button class="sm" data-a="alldown">곡 전체 옥타브 ▼</button><button class="sm pri" data-a="easy">연주하기 쉽게 맞추기</button></div>
    <div class="row"><label>이 마디 코드 <input type="text" id="ech" style="width:6rem" maxlength="9"></label><label>이 음표 가사 <input type="text" id="ely" style="width:8rem" maxlength="12"></label></div>
    <p class="hint">구멍·건반·숫자를 누르면 선택한 음표 뒤에 추가됩니다. 음표를 선택한 뒤 길이·옥타브를 바꿀 수 있습니다. 키보드 1~7, 0, ⌫, ← → 도 됩니다. 조를 바꾸려면 연습실의 '하모니카 조'를 고르세요(숫자보는 그대로, 소리 높이만 바뀝니다).</p>
@@ -419,7 +420,19 @@ function bindInput(){
   };
 }
 function syncText(){const tx=$('#etx');if(tx&&document.activeElement!==tx){tx.value=Core.toText(ed.bars.filter(b=>b.notes.length));$('#ebad').textContent='';}}
+/* 바뀔 때마다 직전 상태를 쌓아 '되돌리기'에 쓴다 */
+function track(){
+  const now={bars:JSON.stringify(ed.bars),b:ed.b,n:ed.n};
+  if(ed.last&&ed.last.bars!==now.bars){ed.hist.push(ed.last);if(ed.hist.length>100)ed.hist.shift();}
+  ed.last=now;
+}
+function undo(){
+  const p=ed.hist.pop(); if(!p) return toast('되돌릴 것이 없습니다');
+  ed.bars=JSON.parse(p.bars);ed.b=p.b;ed.n=p.n;ed.last=p;drawEd();
+}
+function clearAll(){ed.bars=[{chord:'C',notes:[]}];ed.b=0;ed.n=-1;drawEd();}
 function drawEd(){
+  track();
   syncText();
   $('#es').innerHTML=scoreHTML(ed.bars,ed.song.meter);
   const all=ed.bars.flatMap(b=>b.notes).filter(n=>n.d), no=all.filter(n=>!Core.holeOf(n)).length, holes=all.map(Core.holeOf).filter(Boolean);
@@ -443,6 +456,12 @@ function addNote(d,o=0,a=0){
 function setLen(l){ed.len=l;const n=ed.bars[ed.b].notes[ed.n];if(n)n.len=l;drawEd();}
 function edit(a){
   const b=ed.bars[ed.b], n=b.notes[ed.n];
+  if(a==='undo') return undo();
+  if(a==='clear'){
+    if(!ed.bars.some(x=>x.notes.length)) return toast('지울 음표가 없습니다');
+    if(confirm('입력한 음표를 모두 지울까요? (되돌리기로 살릴 수 있습니다)')) clearAll();
+    return;
+  }
   if(a==='bar'){ed.bars.splice(++ed.b,0,{chord:b.chord.split('/').pop(),notes:[]});ed.n=-1;}
   else if(a==='delbar'){if(ed.bars.length>1){ed.bars.splice(ed.b,1);ed.b=Math.min(ed.b,ed.bars.length-1);}else{b.notes=[];}ed.n=ed.bars[ed.b].notes.length-1;}
   else if(a==='allup'||a==='alldown'){const k=a==='allup'?1:-1, all=ed.bars.flatMap(x=>x.notes).filter(x=>x.d);if(all.some(x=>Math.abs(x.o+k)>2))return toast('더 옮길 수 없습니다');all.forEach(x=>x.o+=k);}
@@ -557,15 +576,39 @@ function renderSet(){
 }
 
 const soundCheck=()=>player.playing&&Core.ctx().state!=='running'?'노트북 화면을 한 번 클릭한 뒤 다시 눌러 주세요':undefined;
+/* 휴대폰 리모컨에서 온 악보 편집 */
+function edPreview(){
+  const all=ed.bars.map((b,i)=>b.notes.map((n,j)=>{const t=Core.toText([{notes:[n]}]);return i===ed.b&&j===ed.n?`[${t}]`:t;}).join(' '));
+  const from=Math.max(0,Math.min(ed.b-6,all.length-8));
+  return (from?'… ':'')+all.slice(from,from+8).join(' | ');
+}
+function remoteEdit(p){
+  if(rec) return '녹음 중에는 악보를 편집할 수 없습니다';
+  if(p.a==='new'){newSong();return;}
+  if(!ed){if(p.a!=='note')return '먼저 음을 입력해 주세요';newSong();}
+  if(view!=='edit') go('edit');
+  if(p.a==='note'){
+    const d=Math.round(+p.d),o=Math.round(+p.o)||0;
+    if(d>=0&&d<=7&&Math.abs(o)<=2){ed.len=[.25,.5,1,2,3,4].includes(+p.len)?+p.len:1;addNote(d,o);}
+  }
+  else if(p.a==='del') edit('del');
+  else if(p.a==='undo') undo();
+  else if(p.a==='clear') clearAll();
+  else if(p.a==='save'){
+    if(!ed.bars.some(b=>b.notes.length)) return '먼저 음표를 입력해 주세요';
+    saveSong(); return '노트북에 내 편곡으로 저장했습니다';
+  }
+}
 window.App={
   toast, songs:allSongs,
-  state:()=>({title:cur?cur.song.title:'',id:cur?cur.song.id:'',playing:player.playing,rec:!!rec,bpm:cur?cur.bpm:0,key:set.key,keys:Object.keys(KEYS),from:cur?cur.from:0,to:cur?cur.to:0,bars:cur?cur.bars.length:0,...play,queue:queued().map(s=>({id:s.id,t:s.title}))}),
+  state:()=>({ed:ed?{title:ed.song.title,count:ed.bars.reduce((c,b)=>c+b.notes.length,0),text:edPreview()}:null,title:cur?cur.song.title:'',id:cur?cur.song.id:'',playing:player.playing,rec:!!rec,bpm:cur?cur.bpm:0,key:set.key,keys:Object.keys(KEYS),from:cur?cur.from:0,to:cur?cur.to:0,bars:cur?cur.bars.length:0,...play,queue:queued().map(s=>({id:s.id,t:s.title}))}),
   async cmd(p){
     if(p.t==='qadd'){qAdd(p.id);return;}
     if(p.t==='qdel'){const i=+p.i;if(queued()[i]?.id===p.id)qDel(i);return;}
     if(p.t==='qclear'){queue=[];saveQueue();return;}
     if(p.t==='qplay'||p.t==='next'){const i=p.t==='next'?0:+p.i;if(p.t==='qplay'&&queued()[i]?.id!==p.id)return;const w=qPlay(i);if(w)return w;return soundCheck();}
     if(p.t==='open'){if(rec)return '녹음 중에는 곡을 바꿀 수 없습니다';if(songById(p.id))openSong(p.id);return;}
+    if(p.t==='ed') return remoteEdit(p);
     if(!cur) return '먼저 곡을 골라 주세요';
     if(view!=='play'){view='';go('play');}
     const click=s=>{const el=$(s);if(el)el.click();};

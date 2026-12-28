@@ -1,7 +1,7 @@
 /* 노트북 쪽 리모컨 연결 (Supabase Realtime Broadcast). 음원·녹음은 보내지 않음 */
 (function(){
 const $=s=>document.querySelector(s), KEY='ha.remote.token', dlg=$('#remDlg');
-let sb,ctl,pairCh,seen=0,token=localStorage.getItem(KEY)||'';
+let sb,ctl,pairCh,seen=0,granted=false,token=localStorage.getItem(KEY)||'';
 const client=()=>{if(!sb&&window.supabase&&window.HA_REMOTE)sb=supabase.createClient(HA_REMOTE.url,HA_REMOTE.key,{realtime:{params:{eventsPerSecond:10}}});return sb;};
 const chan=n=>sb.channel(n,{config:{broadcast:{self:false,ack:false}}});
 const out=(c,p)=>c&&c.send({type:'broadcast',event:'m',payload:p});
@@ -21,7 +21,7 @@ function join(){
   ctl.on('broadcast',{event:'m'},async({payload:p})=>{
     if(!p||!p.t) return;
     const was=live(); seen=Date.now();
-    if(p.t==='hi'){if(!was)App.toast('📱 휴대폰이 연결되었습니다');if(dlg.open&&$('#remAsk').hidden)setTimeout(()=>dlg.close(),900);sendState();sendLib(true);status();}
+    if(p.t==='hi'){if(!was)App.toast('📱 휴대폰이 연결되었습니다');if(granted&&dlg.open){granted=false;setTimeout(()=>dlg.close(),900);}sendState();sendLib(true);status();}
     else if(p.t==='ping'){if(!was){sendState();sendLib(true);}}
     else if(p.t==='unpair') unpair(false);
     else{const warn=await App.cmd(p);if(warn)out(ctl,{t:'warn',m:warn});sendState();}
@@ -41,7 +41,7 @@ function closePair(){if(pairCh){sb.removeChannel(pairCh);pairCh=null;}}
 $('#btnRemote').onclick=()=>{
   if(!client()) return App.toast('리모컨 기능을 불러오지 못했습니다 (인터넷 연결 확인)');
   Core.ctx(); /* 이 클릭으로 노트북 소리 재생을 허용 */
-  dlg.showModal(); closePair();
+  dlg.showModal(); closePair(); granted=false;
   const code=String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);
   const url=new URL('remote.html#'+code,location.href).href;
   $('#remCode').textContent=code; $('#remAsk').hidden=true; $('#remUrl').textContent=url;
@@ -53,7 +53,7 @@ $('#btnRemote').onclick=()=>{
 $('#remOk').onclick=()=>{
   if(ctl){sb.removeChannel(ctl);ctl=null;}
   token=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(36).padStart(2,'0')).join('');
-  localStorage.setItem(KEY,token); out(pairCh,{t:'grant',token}); join(); $('#remAsk').hidden=true;
+  localStorage.setItem(KEY,token); granted=true; out(pairCh,{t:'grant',token}); join(); $('#remAsk').hidden=true;
   setTimeout(()=>{closePair();status();},800);
 };
 $('#remNo').onclick=()=>{out(pairCh,{t:'deny'});$('#remAsk').hidden=true;};

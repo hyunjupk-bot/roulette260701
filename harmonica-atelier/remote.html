@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="하모니카 리모컨">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header><img src="icons/icon-192.png" alt=""><div><h1>박현애 하모니카 공방</h1><span class="hint" id="st">연결 전</span></div></header>
@@ -32,14 +32,23 @@
   <section id="v-queue" hidden>
   <div class="card"><div class="row"><h2 style="margin:0">연주 대기곡</h2><span class="sp"></span><button class="sm" id="qclear">모두 비우기</button></div><div id="qlist"></div></div>
   </section>
-  <nav><button data-v="ctl" class="on">🎛️<span>조작</span></button><button data-v="songs">🎵<span>곡 목록</span></button><button data-v="queue">📋<span id="qtab">대기곡</span></button></nav>
+  <section id="v-ed" hidden>
+  <div class="card"><h2>악보 편집 <span class="hint" id="edinfo"></span></h2><p id="edtext" class="edtext"></p>
+   <div class="row delbar"><button data-ed="undo">↩ 되돌리기</button><button data-ed="del">⌫ 한 음 지우기</button><button data-ed="clear">🗑 전체 삭제</button></div></div>
+  <div class="card"><div class="row"><label><input type="checkbox" id="elisten"> 소리만 듣기</label><span class="sp"></span><label>길이 <select id="elen"><option value="0.25">16분</option><option value="0.5">8분</option><option value="1" selected>4분</option><option value="2">2분</option><option value="3">점2분</option><option value="4">온</option></select></label></div>
+   <div id="harp"></div>
+   <div class="row"><button id="erest">쉼표</button><span class="sp"></span><button id="enew">새 악보</button><button class="pri" id="esave">저장</button></div>
+   <p class="hint">구멍을 누르면 휴대폰에서 소리가 나고, 노트북 악보에 음표가 들어갑니다.</p></div>
+  </section>
+  <nav><button data-v="ctl" class="on">🎛️<span>조작</span></button><button data-v="songs">🎵<span>곡 목록</span></button><button data-v="queue">📋<span id="qtab">대기곡</span></button><button data-v="ed">✏️<span>악보</span></button></nav>
  </div>
 </main>
 <div id="toast" role="status"></div>
 <div id="onair" role="status">● 녹음 ON</div>
-<script src="core.js?v=6"></script>
+<script src="core.js?v=7"></script>
+<script src="harp.js?v=7"></script>
 <script src="vendor/supabase.js"></script>
-<script src="remote-config.js?v=6"></script>
+<script src="remote-config.js?v=7"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s), KEY='ha.remotec.token';
@@ -63,17 +72,25 @@ function render(){
   $('#from').value=S.from;$('#to').value=S.to;
   $('#brec').textContent=S.rec?'■ 녹음 끝':'● 녹음';$('#brec').classList.toggle('rec',!!S.rec);
   document.body.classList.toggle('recording',!!S.rec);
+  const E=S.ed;
+  $('#edinfo').textContent=E?`${E.title} · 음 ${E.count}개`:'';
+  $('#edtext').textContent=E&&E.count?E.text:'아직 입력한 음표가 없습니다.';
+  if(harpKey&&harpKey!==S.key) drawHarp();
   const q=S.queue||[];
   $('#nextinfo').textContent=q.length?`다음: ${q[0].t}`:'대기곡 없음';$('#bnext').disabled=!q.length;$('#qclear').disabled=!q.length;
   $('#qtab').textContent=q.length?`대기곡 ${q.length}`:'대기곡';
   const html=q.map((s,i)=>`<div class="song" style="margin-bottom:6px"><div class="inf"><b>${i+1}. ${esc(s.t)}</b></div><button data-qp="${i}">▶</button><button data-qd="${i}">삭제</button></div>`).join('')||'<div class="empty">대기곡이 없습니다. 곡 목록에서 ＋대기를 눌러 담으세요.</div>';
   if(html!==qhtml){qhtml=html;$('#qlist').innerHTML=html;}
 }
-let qhtml='';
+let qhtml='',harpKey='';
+const ed=(a,x)=>out(ctl,{t:'ed',a,...x});
+const note=(d,o)=>{if(!$('#elisten').checked)ed('note',{d,o,len:+$('#elen').value});};
+function drawHarp(){harpKey=S.key||'C';const h=$('#harp');h.innerHTML=Harp.html(harpKey);Harp.bind(h,harpKey,note);}
 function tab(v){
   document.querySelectorAll('#app section').forEach(x=>x.hidden=x.id!=='v-'+v);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   scrollTo(0,0);
+  if(v==='ed') drawHarp();
 }
 function list(){
   const q=$('#q').value, l=lib.filter(s=>Core.match(s.t,q)||Core.match(s.c,q));
@@ -121,6 +138,10 @@ $('#qlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const pl
 $('#qclear').onclick=()=>{if(confirm('대기곡을 모두 비울까요?'))out(ctl,{t:'qclear'});};
 $('#bnext').onclick=()=>out(ctl,{t:'next'});
 $('#brec').onclick=()=>out(ctl,{t:'rec'});
+document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{if(b.dataset.ed==='clear'&&!confirm('노트북의 음표를 모두 지울까요? (되돌리기로 살릴 수 있습니다)'))return;ed(b.dataset.ed);});
+$('#erest').onclick=()=>note(0,0);
+$('#enew').onclick=()=>{if(S.ed&&S.ed.count&&!confirm('저장하지 않은 음표는 사라집니다. 새 악보를 만들까요?'))return;ed('new');};
+$('#esave').onclick=()=>ed('save');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
 const h=location.hash.slice(1);
 if(/^\d{4}$/.test(h)){history.replaceState(null,'',location.pathname);token='';localStorage.removeItem(KEY);$('#code').value=h;pair(h);}
