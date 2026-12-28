@@ -133,5 +133,48 @@ const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const flat=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 const cho=s=>flat(s).replace(/[가-힣]/g,c=>CHO[Math.floor((c.charCodeAt(0)-0xAC00)/588)]);
 function match(text,q){q=flat(q);if(!q)return true;return /^[ㄱ-ㅎ]+$/.test(q)?cho(text).includes(q):flat(text).includes(q);}
-window.Core={match,KEYS,parseNote,toBars,barLen,breath,midi,buildEvents,Player,Store,LS,ctx};
+/* 24홀 트레몰로 배열: 구멍 1~24의 [계이름, 옥타브]. 홀수 불기, 짝수 마시기 */
+const HOLES=[[5,-2],[2,-1],[1,-1],[4,-1],[3,-1],[6,-1],[5,-1],[7,-1],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[1,1],[7,0],[3,1],[2,1],[5,1],[4,1],[1,2],[6,1],[3,2],[7,1]];
+const holeOf=n=>n.a||!n.d?0:HOLES.findIndex(h=>h[0]===n.d&&h[1]===n.o)+1;
+const SOLS=['도','레','미','파','솔','라','시'], LETTER={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+/* 으뜸음(do, o=0)에서 반음 몇 개인지 → 음표. 반음은 ♯(시♭만 ♭) */
+function fromSemi(s,len){const o=Math.floor(s/12),r=s-12*o,m=[[1,0],[1,1],[2,0],[2,1],[3,0],[4,0],[4,1],[5,0],[5,1],[6,0],[7,-1],[7,0]][r];return {d:m[0],a:m[1],o,len};}
+const semiOf=n=>SEMI[n.d]+n.a+12*n.o;
+/* 글자 입력: 도레미 / 숫자보 / C4 E4, 길이는 :박 (예 솔:2), 옥타브는 ' , , 마디는 | */
+function parseText(text,meter,key){
+  const bars=[],bad=[];let cur=[],len=0;
+  const close=()=>{if(cur.length){bars.push(cur);cur=[];len=0;}};
+  for(const tok of String(text).replace(/\|/g,' | ').split(/\s+/).filter(Boolean)){
+    if(tok==='|'){close();continue;}
+    const m=/^(도|레|미|파|솔|라|시|쉼|R|r|[0-7]|[A-G])([#♯b♭]?)([1-7])?(['’,]*)(_{0,2})(\.?)(-*)(?::(\d+(?:\.\d+)?))?$/.exec(tok);
+    if(!m||(m[3]&&!/^[A-G]$/.test(m[1]))){bad.push(tok);continue;}
+    let l=[1,.5,.25][m[5].length];if(m[6])l*=1.5;l+=m[7].length;if(m[8])l=+m[8];
+    if(!(l>=.25&&l<=8)){bad.push(tok);continue;}
+    const a=/[#♯]/.test(m[2])?1:m[2]?-1:0, oct=(m[4].match(/['’]/g)||[]).length-(m[4].match(/,/g)||[]).length;
+    let n;
+    if(/^[A-G]$/.test(m[1])) n=fromSemi(12*((m[3]?+m[3]:5)+1+oct)+LETTER[m[1]]+a-KEYS[key],l);
+    else{const d=/^[0-7]$/.test(m[1])?+m[1]:SOLS.indexOf(m[1])+1;n={d,o:d?oct:0,a:d?a:0,len:l};}
+    if(Math.abs(n.o)>2){bad.push(tok);continue;}
+    cur.push(n);len+=l;if(len>=meter)close();
+  }
+  close();return {bars,bad};
+}
+function toText(bars){
+  return bars.map(b=>b.notes.map(n=>(n.d?(n.a>0?n.d+'#':n.a<0?n.d+'b':n.d):'0')+(n.o>0?"'".repeat(n.o):','.repeat(-n.o))+(n.len===1?'':':'+n.len)).join(' ')).join(' |\n');
+}
+/* 낼 수 있는 음이 가장 많아지는 가장 작은 이동(반음 수). 가운데 음역을 우선 */
+function easyShift(notes){
+  const list=notes.filter(n=>n.d);let best=null;
+  for(let k=-24;k<=24;k++){
+    const moved=list.map(n=>fromSemi(semiOf(n)+k,n.len));
+    const bad=moved.filter(n=>!holeOf(n)).length, far=moved.filter(n=>{const h=holeOf(n);return h&&(h<3||h>20);}).length;
+    const score=bad*10000+far*20+Math.abs(k);
+    if(!best||score<best.score) best={k,bad,score};
+  }
+  return best;
+}
+const shiftNote=(n,k)=>n.d?Object.assign({},n,fromSemi(semiOf(n)+k,n.len)):n;
+const CNAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const shiftChord=(c,k)=>c.replace(/([A-G])([#b]?)/g,(_,r,a)=>CNAMES[((LETTER[r]+(a==='#'?1:a==='b'?-1:0)+k)%12+12)%12]);
+window.Core={HOLES,holeOf,parseText,toText,easyShift,shiftNote,shiftChord,match,KEYS,parseNote,toBars,barLen,breath,midi,buildEvents,Player,Store,LS,ctx};
 })();

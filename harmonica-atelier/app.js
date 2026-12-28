@@ -122,16 +122,17 @@ function renderLib(){
 
 /* ---------- 악보 그리기 ---------- */
 function noteHTML(n,bi,ni){
-  const dots=k=>k>0?'•'.repeat(k):'';
+  const hole=set.names==='hole'&&n.d?Core.holeOf(n)||'✕':null;
+  const dots=k=>!hole&&k>0?'•'.repeat(k):'';
   const base=n.len>=1?1:n.len>=.5?.5:.25;
   const u=base===1?0:base===.5?1:2;
   let tail='';
   if(n.len>=1){ const whole=Math.floor(n.len); if(n.len-whole===.5&&whole===1) tail='.'; else tail=' –'.repeat(whole-1)+(n.len>whole?' .':''); }
   else if(n.len===base*1.5) tail='.';
   const br=breath(n);
-  const name=set.names==='sol'?SOL[n.d]:n.d;
+  const name=hole??(set.names==='sol'?SOL[n.d]:n.d);
   return `<div class="n" data-b="${bi}" data-n="${ni}"><span class="up">${dots(n.o)}</span>
-   <span class="num">${n.a>0?'<sup>♯</sup>':n.a<0?'<sup>♭</sup>':''}${name}${tail}</span><span class="u u${u}"></span><span class="dn">${dots(-n.o)}</span>
+   <span class="num">${!hole&&n.a>0?'<sup>♯</sup>':!hole&&n.a<0?'<sup>♭</sup>':''}${name}${tail}</span><span class="u u${u}"></span><span class="dn">${dots(-n.o)}</span>
    <span class="br ${br}">${br==='b'?'불':br==='d'?'마':br==='x'?'⚠':'&nbsp;'}</span>${n.ly?`<span class="ly">${esc(n.ly)}</span>`:''}</div>`;
 }
 function scoreHTML(bars,meter){
@@ -180,7 +181,7 @@ async function renderPlay(){
   v.innerHTML=`<div class="card">
    <div class="row"><h2 style="margin:0">${esc(s.title)}</h2><span class="badge l${+s.level||1}">${LEVEL[+s.level||1]}</span><span class="sp"></span><span class="hint">연습 <b id="timer">${mmss(practiceSec)}</b></span></div>
    <div class="hint">${esc(s.composer||'')}${s.basis?' · '+esc(s.basis):''} · ${s.meter}/4</div>
-   <div class="row noprint"><button id="edit">악보 편집</button><button id="nm">${set.names==='num'?'계명으로':'숫자보로'}</button><button id="br" class="${set.breath?'on':''}">불기·마시기</button>
+   <div class="row noprint"><button id="edit">악보 편집</button><button id="nm">${{num:'계명으로',sol:'구멍 번호로',hole:'숫자보로'}[set.names]||'계명으로'}</button><button id="br" class="${set.breath?'on':''}">불기·마시기</button>
     <button id="zm">작게</button><button id="zp">크게</button><button id="pr">인쇄</button></div>
    ${scoreHTML(cur.bars,s.meter)}
    <p class="hint noprint">불 = 내쉬기, 마 = 들이마시기. 음표를 누르면 그 마디부터 연주합니다.</p></div>
@@ -206,7 +207,7 @@ async function renderPlay(){
   $('#from').onchange=e=>{cur.from=+e.target.value;if(cur.to<cur.from){cur.to=cur.from;$('#to').value=cur.to;}stopPlay();markLoop();};
   $('#to').onchange=e=>{cur.to=+e.target.value;if(cur.from>cur.to){cur.from=cur.to;$('#from').value=cur.from;}stopPlay();markLoop();};
   const redraw=()=>{stopPlay();stopRec(true);saveSet();renderPlay();};
-  $('#nm').onclick=()=>{set.names=set.names==='num'?'sol':'num';redraw();};
+  $('#nm').onclick=()=>{set.names={num:'sol',sol:'hole'}[set.names]||'num';redraw();};
   $('#br').onclick=e=>{set.breath=!set.breath;e.target.classList.toggle('on',set.breath);saveSet();};
   $('#zm').onclick=()=>{set.zoom=Math.max(.7,set.zoom-.1);saveSet();};
   $('#zp').onclick=()=>{set.zoom=Math.min(2,set.zoom+.1);saveSet();};
@@ -347,7 +348,7 @@ function newSong(){
 function editSong(s){
   const song={id:s.mine?s.id:null,title:s.mine||!s.id?s.title:s.title+' (내 편곡)',composer:s.composer||'',genre:s.genre||'내 악보',level:s.level||1,meter:s.meter,bpm:s.bpm,origin:s.mine?s.origin:s.id||null,mine:true};
   const bars=toBars(s);
-  ed={song,bars,b:0,n:bars[0].notes.length-1,len:1};
+  ed={song,bars,b:0,n:bars[0].notes.length-1,len:1,mode:'hole',oct:0};
   go('edit');
 }
 function renderEdit(){
@@ -360,19 +361,22 @@ function renderEdit(){
     <label>빠르기 <input type="number" id="eb" min="40" max="200" value="${s.bpm}" style="width:5rem"></label>
     <label>난이도 <select id="el">${[1,2,3].map(l=>`<option value="${l}" ${l===+s.level?'selected':''}>${LEVEL[l]}</option>`).join('')}</select></label></div>
    <div id="es"></div></div>
-  <div class="card"><div class="pad">${[1,2,3,4,5,6,7,0].map(d=>`<button data-d="${d}">${d||'쉼'}</button>`).join('')}</div>
+  <div class="card"><div class="tabs">${[['hole','하모니카 구멍'],['piano','건반'],['text','글자'],['num','숫자']].map(t=>`<button class="sm ${ed.mode===t[0]?'on':''}" data-mode="${t[0]}">${t[1]}</button>`).join('')}<span class="sp"></span><button class="sm" id="etab">${set.names==='hole'?'숫자보로 보기':'탭 악보로 보기'}</button></div>
+   <div id="einput">${inputHTML()}</div>
    <div class="row"><span class="hint">길이</span>${[[.25,'16분'],[.5,'8분'],[1,'4분'],[2,'2분'],[3,'점2분'],[4,'온']].map(l=>`<button class="sm" data-len="${l[0]}">${l[1]}</button>`).join('')}<button class="sm" data-a="dot">점</button></div>
    <div class="row"><button class="sm" data-a="up">옥타브 ▲</button><button class="sm" data-a="down">옥타브 ▼</button><button class="sm" data-a="sharp">♯</button><button class="sm" data-a="flat">♭</button><button class="sm" data-a="del">⌫ 음표 삭제</button></div>
-   <div class="row"><button class="sm" data-a="bar">+ 마디</button><button class="sm" data-a="delbar">마디 삭제</button><button class="sm" data-a="allup">곡 전체 옥타브 ▲</button><button class="sm" data-a="alldown">곡 전체 옥타브 ▼</button></div>
+   <div class="row"><button class="sm" data-a="bar">+ 마디</button><button class="sm" data-a="delbar">마디 삭제</button><button class="sm" data-a="allup">곡 전체 옥타브 ▲</button><button class="sm" data-a="alldown">곡 전체 옥타브 ▼</button><button class="sm pri" data-a="easy">연주하기 쉽게 맞추기</button></div>
    <div class="row"><label>이 마디 코드 <input type="text" id="ech" style="width:6rem" maxlength="9"></label><label>이 음표 가사 <input type="text" id="ely" style="width:8rem" maxlength="12"></label></div>
-   <p class="hint">숫자를 누르면 선택한 음표 뒤에 추가됩니다. 음표를 선택한 뒤 길이·옥타브를 바꿀 수 있습니다. 키보드 1~7, 0, ⌫, ← → 도 됩니다. 조를 바꾸려면 연습실의 '하모니카 조'를 고르세요(숫자보는 그대로, 소리 높이만 바뀝니다).</p>
+   <p class="hint">구멍·건반·숫자를 누르면 선택한 음표 뒤에 추가됩니다. 음표를 선택한 뒤 길이·옥타브를 바꿀 수 있습니다. 키보드 1~7, 0, ⌫, ← → 도 됩니다. 조를 바꾸려면 연습실의 '하모니카 조'를 고르세요(숫자보는 그대로, 소리 높이만 바뀝니다).</p>
    <div class="row"><button id="epv">▶ 미리듣기</button><span class="sp"></span><button id="ex">파일로 내보내기</button><button class="pri" id="esv">내 편곡으로 저장</button></div></div>`;
   $('#et').oninput=e=>s.title=e.target.value;
   $('#ec').oninput=e=>s.composer=e.target.value;
   $('#em').onchange=e=>{s.meter=+e.target.value;drawEd();};
   $('#eb').onchange=e=>{s.bpm=Math.min(200,Math.max(40,+e.target.value||90));e.target.value=s.bpm;};
   $('#el').onchange=e=>s.level=+e.target.value;
-  $$('[data-d]',v).forEach(b=>b.onclick=()=>addNote(+b.dataset.d));
+  bindInput();
+  $$('[data-mode]',v).forEach(b=>b.onclick=()=>{ed.mode=b.dataset.mode;$$('[data-mode]',v).forEach(x=>x.classList.toggle('on',x===b));$('#einput').innerHTML=inputHTML();bindInput();});
+  $('#etab').onclick=e=>{set.names=set.names==='hole'?'num':'hole';saveSet();e.target.textContent=set.names==='hole'?'숫자보로 보기':'탭 악보로 보기';drawEd();};
   $$('[data-len]',v).forEach(b=>b.onclick=()=>setLen(+b.dataset.len));
   $$('[data-a]',v).forEach(b=>b.onclick=()=>edit(b.dataset.a));
   $('#ech').onchange=e=>{const c=e.target.value.trim();if(!/^[A-G][#b]?m?7?(\/[A-G][#b]?m?7?)*$/.test(c))return toast('코드는 C, G7, Am, F/C 처럼 입력해 주세요');ed.bars[ed.b].chord=c;drawEd();};
@@ -389,22 +393,49 @@ function renderEdit(){
   $('#ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'harmonica-atelier',song:{...s,bars:ed.bars}},null,1)],{type:'application/json'}));a.download=(s.title||'악보')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
   drawEd();
 }
+function inputHTML(){
+  if(ed.mode==='hole') return `<div class="holes">${Core.HOLES.map((h,i)=>`<button class="hole ${i%2?'d':'b'}" data-hole="${i}"><b>${i+1}</b><span>${SOL[h[0]]}</span><i>${h[1]>0?'•'.repeat(h[1]):h[1]<0?'.'.repeat(-h[1]):'&nbsp;'}</i></button>`).join('')}</div><p class="hint">24홀 트레몰로 기준: 홀수 구멍은 불기, 짝수 구멍은 마시기. 점(•)은 높은 음, 아래점(.)은 낮은 음입니다. 옆으로 밀어 보세요.</p>`;
+  if(ed.mode==='piano') return `<div class="row"><button class="sm" data-oct="-1">▼ 낮게</button><span class="hint">${['아주 낮은','낮은','가운데','높은','아주 높은'][ed.oct+2]} 도</span><button class="sm" data-oct="1">높게 ▲</button><button class="sm" data-d="0">쉼표</button></div>
+    <div class="piano">${[1,2,3,4,5,6,7,8].map(d=>`<div class="wk"><button class="white" data-pk="${d}">${SOL[d===8?1:d]}${d===8?"'":''}</button>${[1,2,4,5,6].includes(d)?`<button class="black" data-pk="${d}" data-sharp="1" aria-label="${SOL[d]} 올림">♯</button>`:''}</div>`).join('')}</div>`;
+  if(ed.mode==='text') return `<textarea id="etx" rows="6" spellcheck="false" placeholder="솔 미 미 | 파 레 레&#10;5 3 3 | 4 2 2&#10;G5 E5 E5:2">${esc(Core.toText(ed.bars.filter(b=>b.notes.length)))}</textarea><p class="hint">도레미, 숫자(1 3 5), 음이름(C5 E5) 중 편한 방식으로 띄어 쓰세요. 긴 음은 <b>솔:2</b>, 반 박은 <b>솔:0.5</b>, 쉼표는 <b>0</b>, 높은 음은 <b>도'</b>, 낮은 음은 <b>솔,</b>. 마디선 | 를 안 써도 박자에 맞춰 나뉩니다.</p><p class="hint" id="ebad"></p>`;
+  return `<div class="pad">${[1,2,3,4,5,6,7,0].map(d=>`<button data-d="${d}">${d||'쉼'}</button>`).join('')}</div>`;
+}
+function bindInput(){
+  const v=$('#einput');
+  $$('[data-d]',v).forEach(b=>b.onclick=()=>addNote(+b.dataset.d));
+  $$('[data-hole]',v).forEach(b=>b.onclick=()=>{const h=Core.HOLES[+b.dataset.hole];addNote(h[0],h[1]);});
+  $$('[data-pk]',v).forEach(b=>b.onclick=()=>{const d=+b.dataset.pk;addNote(d===8?1:d,Math.max(-2,Math.min(2,ed.oct+(d===8?1:0))),b.dataset.sharp?1:0);});
+  $$('[data-oct]',v).forEach(b=>b.onclick=()=>{ed.oct=Math.max(-2,Math.min(2,ed.oct+ +b.dataset.oct));v.innerHTML=inputHTML();bindInput();});
+  const tx=$('#etx');
+  if(tx) tx.oninput=()=>{
+    const r=Core.parseText(tx.value,ed.song.meter,set.key);
+    const lyr=ed.bars.flatMap(b=>b.notes).map(n=>n.ly);let k=0;
+    const bars=r.bars.slice(0,400).map((notes,i)=>({chord:ed.bars[i]?ed.bars[i].chord:'C',notes:notes.map(n=>{const ly=lyr[k++];return ly?{...n,ly}:n;})}));
+    ed.bars=bars.length?bars:[{chord:'C',notes:[]}];ed.b=ed.bars.length-1;ed.n=ed.bars[ed.b].notes.length-1;
+    $('#ebad').textContent=r.bad.length?`알 수 없는 입력: ${r.bad.slice(0,8).join(' ')}`:'';drawEd();
+  };
+}
+function syncText(){const tx=$('#etx');if(tx&&document.activeElement!==tx){tx.value=Core.toText(ed.bars.filter(b=>b.notes.length));$('#ebad').textContent='';}}
 function drawEd(){
+  syncText();
   $('#es').innerHTML=scoreHTML(ed.bars,ed.song.meter);
+  const all=ed.bars.flatMap(b=>b.notes).filter(n=>n.d), no=all.filter(n=>!Core.holeOf(n)).length, holes=all.map(Core.holeOf).filter(Boolean);
+  $('#es').insertAdjacentHTML('beforeend',`<p class="hint">음 ${all.length}개 · 구멍 ${holes.length?Math.min(...holes)+'~'+Math.max(...holes):'-'} · 낼 수 없는 음 ${no}개</p>`);
   $(`#es .bar[data-bar="${ed.b}"]`).classList.add('sel');
   const el=$(`#es .n[data-b="${ed.b}"][data-n="${ed.n}"]`); if(el) el.classList.add('sel');
   const n=ed.bars[ed.b].notes[ed.n];
   $('#ech').value=ed.bars[ed.b].chord; $('#ely').value=n&&n.ly||'';
   $('#es').onclick=e=>{const nn=e.target.closest('.n'),b=e.target.closest('[data-bar]');if(!b)return;ed.b=+b.dataset.bar;ed.n=nn?+nn.dataset.n:ed.bars[ed.b].notes.length-1;drawEd();};
 }
-function addNote(d){
+function addNote(d,o=0,a=0){
   const s=ed.song; let b=ed.bars[ed.b];
   /* 끝에서 입력하다 마디가 차면 다음 마디로 */
   if(ed.n===b.notes.length-1&&barLen(b)>=s.meter){
     if(ed.b===ed.bars.length-1) ed.bars.push({chord:b.chord.split('/').pop(),notes:[]});
     ed.b++; b=ed.bars[ed.b]; ed.n=b.notes.length-1;
   }
-  b.notes.splice(++ed.n,0,{d,o:0,a:0,len:ed.len}); drawEd();
+  b.notes.splice(++ed.n,0,{d,o:d?o:0,a:d?a:0,len:ed.len}); drawEd();
+  if(a) toast('트레몰로 하모니카는 이 반음을 낼 수 없습니다(⚠ 표시)');
 }
 function setLen(l){ed.len=l;const n=ed.bars[ed.b].notes[ed.n];if(n)n.len=l;drawEd();}
 function edit(a){
@@ -412,6 +443,14 @@ function edit(a){
   if(a==='bar'){ed.bars.splice(++ed.b,0,{chord:b.chord.split('/').pop(),notes:[]});ed.n=-1;}
   else if(a==='delbar'){if(ed.bars.length>1){ed.bars.splice(ed.b,1);ed.b=Math.min(ed.b,ed.bars.length-1);}else{b.notes=[];}ed.n=ed.bars[ed.b].notes.length-1;}
   else if(a==='allup'||a==='alldown'){const k=a==='allup'?1:-1, all=ed.bars.flatMap(x=>x.notes).filter(x=>x.d);if(all.some(x=>Math.abs(x.o+k)>2))return toast('더 옮길 수 없습니다');all.forEach(x=>x.o+=k);}
+  else if(a==='easy'){
+    const all=ed.bars.flatMap(x=>x.notes);
+    if(!all.some(x=>x.d)) return toast('먼저 음표를 입력해 주세요');
+    const r=Core.easyShift(all);
+    if(!r.k) return toast(r.bad?`더 쉬운 조가 없습니다. 낼 수 없는 음 ${r.bad}개`:'지금 조가 가장 연주하기 쉽습니다');
+    ed.bars.forEach(x=>{x.notes=x.notes.map(y=>Core.shiftNote(y,r.k));x.chord=Core.shiftChord(x.chord,r.k);});
+    toast(`${Math.abs(r.k)%12===0?'옥타브를':Math.abs(r.k)+'반음'} ${r.k>0?'올렸':'내렸'}습니다${r.bad?` · 낼 수 없는 음 ${r.bad}개`:' · 모든 음을 낼 수 있습니다'}`);
+  }
   else if(!n) return toast('음표를 먼저 선택해 주세요');
   else if(a==='del'){b.notes.splice(ed.n,1);ed.n--;if(ed.n<0&&b.notes.length)ed.n=0;else if(ed.n<0&&ed.b>0&&ed.bars.length>1){ed.bars.splice(ed.b,1);ed.b--;ed.n=ed.bars[ed.b].notes.length-1;}}
   else if(a==='up')n.o=Math.min(2,n.o+1);
@@ -506,7 +545,7 @@ function renderSet(){
   $('#v-set').innerHTML=`<div class="card"><h2>하모니카</h2><div class="row"><label>기본 하모니카 조 <select id="sk">${Object.keys(KEYS).map(k=>`<option ${k===set.key?'selected':''}>${k}</option>`).join('')}</select></label></div>
     <p class="hint">트레몰로(복음) 하모니카 기준입니다. 도·미·솔은 불기, 레·파·라·시는 마시기입니다.</p></div>
   <div class="card"><h2>화면</h2>${chk('big','큰 글씨')}${chk('contrast','고대비 화면')}${chk('breath','악보에 불기·마시기 표시')}${chk('countIn','연주 전 한 마디 예비박')}
-    <div class="row"><label>악보 표기 <select id="sn"><option value="num">숫자보</option><option value="sol">계명</option></select></label></div></div>
+    <div class="row"><label>악보 표기 <select id="sn"><option value="num">숫자보</option><option value="sol">계명</option><option value="hole">구멍 번호(탭 악보)</option></select></label></div></div>
   <div class="card"><h2>수록곡과 저작권</h2><p class="hint">수록곡은 전래 선율이거나 작곡자가 1962년 이전에 별세한 곡의 선율입니다. 번역 가사는 넣지 않았고, 반주는 앱이 직접 합성합니다. 판단 기준은 국내 기준이므로 해외에 서비스하기 전에는 나라별 확인이 필요합니다.</p></div>`;
   $('#sn').value=set.names;
   $('#sk').onchange=e=>{set.key=e.target.value;saveSet();};
