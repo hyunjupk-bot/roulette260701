@@ -128,5 +128,10 @@ const LS={
   get(k,d){try{const v=JSON.parse(localStorage.getItem('ha.'+k));return v??d;}catch(e){return d;}},
   set(k,v){localStorage.setItem('ha.'+k,JSON.stringify(v));}
 };
-window.Core={KEYS,parseNote,toBars,barLen,breath,midi,buildEvents,Player,Store,LS,ctx};
+/* 검색: 띄어쓰기 무시. 초성만 입력하면(ㅂㅉ) 초성끼리 비교 */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const flat=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+const cho=s=>flat(s).replace(/[가-힣]/g,c=>CHO[Math.floor((c.charCodeAt(0)-0xAC00)/588)]);
+function match(text,q){q=flat(q);if(!q)return true;return /^[ㄱ-ㅎ]+$/.test(q)?cho(text).includes(q):flat(text).includes(q);}
+window.Core={match,KEYS,parseNote,toBars,barLen,breath,midi,buildEvents,Player,Store,LS,ctx};
 })();

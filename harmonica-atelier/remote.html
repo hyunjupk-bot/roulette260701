@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하모니카 리모컨</title>
+<meta name="theme-color" content="#0d1422">
+<link rel="manifest" href="remote.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="하모니카 리모컨">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body style="padding-bottom:20px">
+<header><img src="icons/icon-192.png" alt=""><div><h1>박현애 하모니카 공방</h1><span class="hint" id="st">연결 전</span></div></header>
+<main>
+ <div class="card" id="pair"><h2>노트북과 연결</h2><p class="hint">노트북 앱의 '📱 리모컨'을 누르면 4자리 번호가 나옵니다.</p>
+  <div class="row"><input type="text" id="code" inputmode="numeric" maxlength="4" placeholder="4자리" style="width:8rem;font-size:1.6rem;text-align:center"><button class="pri" id="go">연결</button></div><p id="msg"></p></div>
+ <div id="app" hidden>
+  <div class="card"><h2 id="title">곡을 골라 주세요</h2>
+   <div class="row"><button class="pri big-play" id="bplay" style="flex:1">▶ 연주</button></div>
+   <div class="row"><button data-f="melody">멜로디</button><button data-f="backing">반주</button><button data-f="metro">메트로놈</button><button data-f="loop">🔁 반복</button></div>
+   <div class="row"><span class="hint">빠르기</span><button data-bpm="-5">−5</button><b id="bpm">-</b><button data-bpm="5">+5</button><span class="sp"></span><label>조 <select id="key"></select></label></div>
+   <div class="row"><label>마디 <select id="from"></select> ~ <select id="to"></select></label></div></div>
+  <div class="card"><div class="row"><input type="search" id="q" placeholder="곡 검색 (초성 가능: ㅂㅉ)" style="flex:1"></div><div id="list"></div></div>
+  <button id="unpair" style="width:100%">이 리모컨 연결 해제</button>
+ </div>
+</main>
+<div id="toast" role="status"></div>
+<script src="core.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="remote-config.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), KEY='ha.remotec.token';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase&&window.HA_REMOTE?supabase.createClient(HA_REMOTE.url,HA_REMOTE.key,{realtime:{params:{eventsPerSecond:10}}}):null;
+const chan=n=>sb.channel(n,{config:{broadcast:{self:false,ack:false}}});
+const out=(c,p)=>c&&c.send({type:'broadcast',event:'m',payload:p});
+let token=localStorage.getItem(KEY)||'',ctl,pairCh,seen=0,S={},lib=[],parts=[],barsN=-1;
+const dev=()=>/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android 휴대폰':'휴대폰';
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600);}
+function show(on){$('#app').hidden=!on;$('#pair').hidden=on;}
+function forget(msg){token='';localStorage.removeItem(KEY);if(ctl){sb.removeChannel(ctl);ctl=null;}show(false);$('#st').textContent='연결 전';$('#msg').textContent=msg||'';}
+function render(){
+  $('#title').textContent=S.title||'곡을 골라 주세요';
+  $('#bplay').textContent=S.playing?'⏹ 정지':'▶ 연주';
+  document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',!!S[b.dataset.f]));
+  $('#bpm').textContent=S.bpm||'-';
+  if(S.keys&&!$('#key').length) $('#key').innerHTML=S.keys.map(k=>`<option>${esc(k)}</option>`).join('');
+  $('#key').value=S.key;
+  if(barsN!==S.bars){barsN=S.bars;const o=Array.from({length:S.bars||0},(_,i)=>`<option value="${i}">${i+1}</option>`).join('');$('#from').innerHTML=$('#to').innerHTML=o;}
+  $('#from').value=S.from;$('#to').value=S.to;
+}
+function list(){
+  const q=$('#q').value, l=lib.filter(s=>Core.match(s.t,q)||Core.match(s.c,q));
+  $('#list').innerHTML=l.map(s=>`<div class="song" data-id="${esc(s.i)}" style="margin-bottom:6px"><div class="inf"><b>${esc(s.t)}</b><span>${esc(s.c)}</span></div><span class="badge l${+s.l}">${['','입문','중급','고급'][+s.l]||''}</span></div>`).join('')||'<div class="empty">곡이 없습니다</div>';
+}
+function join(){
+  if(ctl)sb.removeChannel(ctl);
+  ctl=chan('ha-'+token);
+  ctl.on('broadcast',{event:'m'},({payload:p})=>{
+    seen=Date.now();$('#st').textContent='✅ 노트북 연결됨';
+    if(p.t==='state'){S=p;render();}
+    else if(p.t==='lib'){parts[p.n]=p.items;if(parts.filter(Boolean).length===p.total){lib=parts.flat();parts=[];list();}}
+    else if(p.t==='warn')toast(p.m);
+    else if(p.t==='bye')forget('노트북에서 연결을 해제했습니다. 다시 연결해 주세요.');
+  }).subscribe(s=>{if(s==='SUBSCRIBED'){$('#st').textContent='노트북 찾는 중…';out(ctl,{t:'hi',dev:dev()});}});
+}
+setInterval(()=>{if(!ctl)return;out(ctl,{t:'ping'});if(Date.now()-seen>6000){$('#st').textContent='연결 끊김 · 노트북 앱이 열려 있는지 확인하세요';if(Date.now()-seen>12000)out(ctl,{t:'hi',dev:dev()});}},4000);
+function pair(code){
+  if(!sb)return $('#msg').textContent='인터넷 연결을 확인해 주세요';
+  if(!/^\d{4}$/.test(code))return $('#msg').textContent='4자리 번호를 입력해 주세요';
+  if(pairCh)sb.removeChannel(pairCh);
+  $('#msg').textContent='노트북에서 "허용"을 눌러 주세요…';
+  pairCh=chan('ha-pair-'+code);
+  const to=setTimeout(()=>$('#msg').textContent='응답이 없습니다. 번호를 확인해 주세요.',20000);
+  pairCh.on('broadcast',{event:'m'},({payload:p})=>{
+    if(p.t==='grant'){clearTimeout(to);token=p.token;localStorage.setItem(KEY,token);sb.removeChannel(pairCh);pairCh=null;$('#msg').textContent='';show(true);join();}
+    else if(p.t==='deny'){clearTimeout(to);$('#msg').textContent='노트북에서 거절했습니다';}
+  }).subscribe(s=>{if(s==='SUBSCRIBED')out(pairCh,{t:'hello',dev:dev()});});
+}
+$('#go').onclick=()=>pair($('#code').value.trim());
+$('#unpair').onclick=()=>{if(confirm('연결을 해제할까요?')){out(ctl,{t:'unpair'});setTimeout(()=>forget(),300);}};
+$('#bplay').onclick=()=>out(ctl,{t:'toggle'});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>out(ctl,{t:'flag',k:b.dataset.f,v:!S[b.dataset.f]}));
+document.querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>{if(S.bpm){S.bpm=Math.min(200,Math.max(40,S.bpm+ +b.dataset.bpm));$('#bpm').textContent=S.bpm;out(ctl,{t:'bpm',v:S.bpm});}});
+$('#key').onchange=e=>out(ctl,{t:'key',v:e.target.value});
+$('#from').onchange=$('#to').onchange=()=>out(ctl,{t:'range',from:+$('#from').value,to:+$('#to').value});
+$('#q').oninput=list;
+$('#list').onclick=e=>{const r=e.target.closest('[data-id]');if(r){out(ctl,{t:'open',id:r.dataset.id});scrollTo(0,0);}};
+const h=location.hash.slice(1);
+if(/^\d{4}$/.test(h)){history.replaceState(null,'',location.pathname);token='';localStorage.removeItem(KEY);$('#code').value=h;pair(h);}
+else if(token&&sb){show(true);join();}
+})();
+</script>
+</body>
+</html>

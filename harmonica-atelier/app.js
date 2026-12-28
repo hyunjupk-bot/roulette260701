@@ -65,15 +65,15 @@ function renderLib(){
   const genres=[...new Set(allSongs().map(s=>s.genre).filter(Boolean))];
   const opt=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`;
   $('#v-lib').innerHTML=`<div class="card"><div class="row">
-   <input type="search" id="q" placeholder="곡명·작곡가 검색" value="${esc(filter.q)}" style="flex:1;min-width:180px">
+   <input type="search" id="q" placeholder="곡명·작곡가 검색 (초성 가능: ㅂㅉ)" value="${esc(filter.q)}" style="flex:1;min-width:180px">
    <select id="fg">${opt('','모든 장르',filter.genre)}${genres.map(g=>opt(g,g,filter.genre)).join('')}</select>
    <select id="fl">${opt('','모든 난이도',filter.level)}${[1,2,3].map(l=>opt(String(l),LEVEL[l],filter.level)).join('')}</select>
    <select id="fs">${opt('base','기본순',filter.sort)}${opt('name','이름순',filter.sort)}${opt('level','난이도순',filter.sort)}</select></div>
    <div class="row"><span class="hint" id="cnt"></span><span class="sp"></span><button data-go="new">+ 새 악보</button><button id="imp">악보 가져오기</button></div></div>
    <div class="grid" id="libList"></div>`;
   const draw=()=>{
-    const q=filter.q.trim().toLowerCase();
-    const l=allSongs().filter(s=>(!q||(s.title+' '+s.composer).toLowerCase().includes(q))&&(!filter.genre||s.genre===filter.genre)&&(!filter.level||String(s.level)===filter.level));
+    const q=filter.q;
+    const l=allSongs().filter(s=>(Core.match(s.title,q)||Core.match(s.composer,q))&&(!filter.genre||s.genre===filter.genre)&&(!filter.level||String(s.level)===filter.level));
     if(filter.sort==='name')l.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
     if(filter.sort==='level')l.sort((a,b)=>a.level-b.level);
     $('#cnt').textContent=l.length+'곡';
@@ -158,7 +158,7 @@ async function renderPlay(){
     <label>하모니카 조 <select id="key">${keyOpt}</select></label>
     <label>마디 <select id="from">${barOpt(cur.from)}</select> ~ <select id="to">${barOpt(cur.to)}</select></label></div>
   </div>
-  <div class="card noprint"><h2>내 음원으로 반주</h2><div class="row"><select id="track" style="flex:1;min-width:160px"><option value="">음원을 고르세요</option></select><button data-add>+ 음원 추가</button><button data-dir>📁 음원 폴더</button></div>
+  <div class="card noprint"><h2>내 음원으로 반주</h2><div class="row"><input type="search" id="tq" placeholder="음원 검색 (초성 가능)" style="flex:1;min-width:160px"></div><div class="row"><select id="track" style="flex:1;min-width:160px"><option value="">음원을 고르세요</option></select><button data-add>+ 음원 추가</button><button data-dir>📁 음원 폴더</button></div>
    <audio id="backAudio" class="full" controls hidden></audio>
    <div class="row" id="abRow" hidden><label>속도 <input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="1"><b id="ratev">1.00배</b></label><button id="ma">A 지점</button><button id="mb">B 지점</button><button id="mc">구간 해제</button><span class="hint" id="abv"></span></div></div>
   <div class="card noprint"><h2>녹음 비교</h2><div class="hint">반주 소리가 함께 녹음되지 않도록 이어폰 사용을 권합니다.</div><div id="takes"></div></div>`;
@@ -217,7 +217,9 @@ let audioUrl=null;
 async function setupTracks(){
   const sel=$('#track'); if(!sel) return;
   const list=await tracks(), links=LS.get('links',{}), au=$('#backAudio');
-  sel.innerHTML='<option value="">음원을 고르세요</option>'+list.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  const fill=()=>{const keep=sel.value, q=$('#tq').value, l=list.filter(t=>t.id===keep||Core.match(t.name,q));
+    sel.innerHTML=`<option value="">${q?`검색 결과 ${list.filter(t=>Core.match(t.name,q)).length}개`:'음원을 고르세요'}</option>`+l.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');sel.value=keep;};
+  sel.value=''; fill(); $('#tq').oninput=fill;
   let A=null,B=null;
   const show=()=>$('#abv').textContent=A==null&&B==null?'':`구간 ${A==null?'처음':mmss(A)} ~ ${B==null?'끝':mmss(B)}`;
   const load=async id=>{
@@ -233,7 +235,7 @@ async function setupTracks(){
   $('#ma').onclick=()=>{A=au.currentTime;if(B!=null&&B<=A)B=null;show();};
   $('#mb').onclick=()=>{if(au.currentTime>(A||0)+.5){B=au.currentTime;show();}else toast('A 지점보다 뒤에서 눌러 주세요');};
   $('#mc').onclick=()=>{A=B=null;show();};
-  const linked=links[cur.song.id]; if(linked&&list.some(t=>t.id===linked)){sel.value=linked;load(linked);}
+  const linked=links[cur.song.id]; if(linked&&list.some(t=>t.id===linked)){$('#tq').value='';fill();sel.value=linked;load(linked);}
 }
 
 /* ---------- 녹음 ---------- */
@@ -413,7 +415,7 @@ function cleanSong(x){
 $('#fJson').onchange=async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{const s=cleanSong(JSON.parse(await f.text()).song); if(!s) throw 0; mine.unshift(s); LS.set('mine',mine); toast('악보를 가져왔습니다'); go(view);}
-  catch(err){toast('하모니카 공방 악보 파일이 아닙니다');}
+  catch(err){toast('박현애 하모니카 공방 악보 파일이 아닙니다');}
 };
 
 /* ---------- 내 서재 ---------- */
@@ -448,11 +450,13 @@ async function renderShelf(){
     const added=await Store.all('audio'), saved=await Store.get('kv','dir'); if(tab!==shelfTab) return;
     box.innerHTML=`<div class="card"><div class="row"><button class="pri" data-add>+ 음원 추가</button><button data-dir>📁 음원 폴더 선택</button>${saved&&!folderFiles.length?'<button id="rc">지난 폴더 다시 연결</button>':''}</div>
      <p class="hint">'음원 추가'한 파일은 이 기기의 앱 안에 복사되어 오프라인에서도 씁니다. '음원 폴더'는 복사하지 않고 그 자리에서 읽습니다. 어느 쪽도 인터넷에 올라가지 않습니다. 직접 만들었거나 사용 권리가 있는 음원만 넣어 주세요.</p></div>
-     <div class="card"><h2>추가한 음원 ${added.length}개</h2>${added.map(a=>`<div class="row"><span>${esc(a.name)}</span><span class="sp"></span><button class="sm" data-rm="${esc(a.id)}">삭제</button></div>`).join('')||'<div class="empty">추가한 음원이 없습니다.</div>'}</div>
-     <div class="card"><h2>폴더 음원 ${folderFiles.length}개</h2>${folderFiles.map(f=>`<div>${esc(f.name)}</div>`).join('')||'<div class="empty">연결한 폴더가 없습니다.</div>'}</div>
+     <div class="row"><input type="search" id="aq" placeholder="음원 검색 (초성 가능)" style="flex:1"></div>
+     <div class="card"><h2>추가한 음원 ${added.length}개</h2>${added.map(a=>`<div class="row" data-an="${esc(a.name)}"><span>${esc(a.name)}</span><span class="sp"></span><button class="sm" data-rm="${esc(a.id)}">삭제</button></div>`).join('')||'<div class="empty">추가한 음원이 없습니다.</div>'}</div>
+     <div class="card"><h2>폴더 음원 ${folderFiles.length}개</h2>${folderFiles.map(f=>`<div data-an="${esc(f.name)}">${esc(f.name)}</div>`).join('')||'<div class="empty">연결한 폴더가 없습니다.</div>'}</div>
      <p class="hint">음원은 연습실의 '내 음원으로 반주'에서 곡마다 골라 연결합니다.</p>`;
     $$('[data-rm]',box).forEach(b=>b.onclick=async()=>{if(!confirm('앱에 복사한 음원을 삭제할까요? (원본 파일은 그대로입니다)'))return;await Store.del('audio',b.dataset.rm);renderShelf();});
     if($('#rc')) $('#rc').onclick=reconnectDir;
+    $('#aq').oninput=e=>$$('[data-an]',box).forEach(x=>x.hidden=!Core.match(x.dataset.an,e.target.value));
   }
 }
 
@@ -470,6 +474,21 @@ function renderSet(){
   $$('[data-s]').forEach(c=>c.onchange=()=>{set[c.dataset.s]=c.checked;saveSet();});
 }
 
+window.App={
+  toast, songs:allSongs,
+  state:()=>({title:cur?cur.song.title:'',id:cur?cur.song.id:'',playing:player.playing,rec:!!rec,bpm:cur?cur.bpm:0,key:set.key,keys:Object.keys(KEYS),from:cur?cur.from:0,to:cur?cur.to:0,bars:cur?cur.bars.length:0,...play}),
+  cmd(p){
+    if(p.t==='open'){if(rec)return '녹음 중에는 곡을 바꿀 수 없습니다';if(songById(p.id))openSong(p.id);return;}
+    if(!cur) return '먼저 곡을 골라 주세요';
+    if(view!=='play'){view='';go('play');}
+    const click=s=>{const el=$(s);if(el)el.click();};
+    if(p.t==='toggle'){click('#play');if(player.playing&&Core.ctx().state!=='running')return '노트북 화면을 한 번 클릭한 뒤 다시 눌러 주세요';}
+    else if(p.t==='flag'&&['melody','backing','metro','loop'].includes(p.k)){if(play[p.k]!==!!p.v)click(`[data-t="${p.k}"]`);}
+    else if(p.t==='bpm'){const v=Math.round(Math.min(200,Math.max(40,+p.v||cur.bpm)));cur.bpm=v;const el=$('#bpm');if(el){el.value=v;$('#bpmv').textContent=v;}}
+    else if(p.t==='key'&&Object.hasOwn(KEYS,p.v)){set.key=p.v;saveSet();const el=$('#key');if(el)el.value=p.v;}
+    else if(p.t==='range'){const n=cur.bars.length, c=v=>Math.min(n-1,Math.max(0,Math.round(+v)||0));cur.from=c(p.from);cur.to=Math.max(cur.from,c(p.to));stopPlay();const a=$('#from'),b=$('#to');if(a){a.value=cur.from;b.value=cur.to;markLoop();}}
+  }
+};
 applySet(); go('home');
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

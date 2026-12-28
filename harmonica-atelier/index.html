@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>하모니카 공방</title>
+<title>박현애 하모니카 공방</title>
+<meta name="apple-mobile-web-app-title" content="박현애 하모니카 공방">
 <meta name="theme-color" content="#0d1422">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -26,7 +27,7 @@
 <symbol id="ic-set" viewBox="0 0 64 64"><circle cx="32" cy="32" r="21" fill="none" stroke="url(#metal)" stroke-width="10" stroke-dasharray="9 7.5"/><circle cx="32" cy="32" r="18" fill="url(#metal)"/><circle cx="32" cy="32" r="8" fill="url(#brass)"/></symbol>
 </svg>
 
-<header><img src="icons/icon-192.png" alt=""><div><h1>하모니카 공방</h1><small>Harmonica Atelier · 트레몰로 하모니카 악보와 반주</small></div></header>
+<header><img src="icons/icon-192.png" alt=""><div class="ttl"><h1>박현애 하모니카 공방</h1><small>Harmonica Atelier · 트레몰로 하모니카 악보와 반주</small></div><span class="sp"></span><button id="btnRemote" class="sm">📱 리모컨</button><a class="btn sm" href="help.html">설명서</a></header>
 <main>
  <section class="view" id="v-home"></section>
  <section class="view" id="v-lib"></section>
@@ -38,11 +39,19 @@
 <nav id="nav"></nav>
 <div id="toast" role="status"></div>
 <div id="onair" role="status">● 녹음 ON</div>
+<dialog id="remDlg"><h3>휴대폰 리모컨 연결</h3>
+ <div id="remQr"></div><p class="hint">휴대폰 카메라로 QR을 찍거나, 리모컨 화면에 아래 번호를 입력하세요.</p><div id="remCode"></div><p class="hint" id="remUrl"></p><p id="remStatus"></p>
+ <div id="remAsk" hidden><p id="remAskT"></p><button class="pri" id="remOk">허용</button> <button id="remNo">거절</button></div>
+ <div class="row" style="justify-content:center"><button id="remUnpair">연결 해제</button><button id="remClose">닫기</button></div></dialog>
 <input type="file" id="fAudio" accept="audio/*" multiple hidden>
 <input type="file" id="fDir" webkitdirectory multiple hidden>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 <script src="songs.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="remote-config.js"></script>
+<script src="host.js"></script>
 </body>
 </html>
