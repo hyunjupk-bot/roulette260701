@@ -257,10 +257,10 @@ async function startRec(){
     renderTakes();
   };
   mr.start(); meta.lead=startPlay();
-  const b=$('#recb'); b.textContent='■ 녹음 끝'; b.classList.add('rec');
+  const b=$('#recb'); b.textContent='■ 녹음 끝'; b.classList.add('rec'); document.body.classList.add('recording');
 }
 function stopRec(discard){
-  if(!rec) return; const r=rec; rec=null; r.discard=!!discard;
+  if(!rec) return; document.body.classList.remove('recording'); const r=rec; rec=null; r.discard=!!discard;
   if(r.mr.state!=='inactive') r.mr.stop();
   stopPlay(); const b=$('#recb'); if(b){b.textContent='● 녹음';b.classList.remove('rec');}
 }
