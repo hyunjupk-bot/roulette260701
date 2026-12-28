@@ -64,6 +64,23 @@ nav button svg{width:2rem;height:2rem;opacity:.65}
 .piano .white{width:100%;height:100%;background:#f4f1e8;color:#1a1405;display:flex;align-items:flex-end;justify-content:center;font-weight:800;padding:0 0 8px}
 .piano .black{position:absolute;top:0;right:-32%;width:64%;height:58%;z-index:2;background:#10141f;color:#fff;padding:0;border-radius:0 0 8px 8px}
 #etx{width:100%;background:#0a101c;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:1rem}
+a.dk{text-decoration:none}
+.harp-scroll{overflow-x:auto;padding:4px 0 8px}
+.harp{display:grid;grid-template-columns:repeat(24,1fr);min-width:760px}
+.hc{background:none;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;min-width:0;text-align:center}
+.hc:hover{border:0}
+.hc .top,.hc .bot{height:4.6rem;display:flex;flex-direction:column;justify-content:flex-end}
+.hc .bot{justify-content:flex-start;padding-top:2px}
+.hn{display:flex;flex-direction:column;line-height:1.05}.hn i{font-style:normal;font-size:.7rem;height:.7rem}.hn b{font-size:1rem}.hn small{font-size:.65rem;color:var(--mut)}
+.hn.b b,.hn.b i{color:var(--blow)}.hn.d b,.hn.d i{color:var(--draw)}
+.hc .cover{display:block;height:30px;line-height:30px;font-weight:800;font-size:.85rem;color:#1d2b47;background:linear-gradient(#fbfcff,#b4bdd2 55%,#7b849e)}
+.hc .comb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0;background:linear-gradient(#f0d58c,#c9a24b 50%,#82611f)}
+.hc .comb em{width:66%;height:15px;border-radius:3px;background:#120d04;box-shadow:inset 0 2px 3px #000}
+.hc .base{height:20px;background:linear-gradient(#b4bdd2,#59627c)}
+.hc:first-child .cover{border-radius:16px 0 0 0}.hc:last-child .cover{border-radius:0 16px 0 0}
+.hc:first-child .base{border-radius:0 0 0 16px}.hc:last-child .base{border-radius:0 0 16px 0}
+.hc:hover .comb{filter:brightness(1.15)}
+.hc.hit .comb em{background:var(--red)}.hc.hit .cover{background:var(--ac2)}
 #brec{white-space:nowrap;min-width:8rem;font-size:1.1rem}
 nav button span{font-size:.8rem}
 nav button{font-size:.8rem}

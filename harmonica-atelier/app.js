@@ -85,6 +85,7 @@ function renderHome(){
   const picks=[0,1,2].map(k=>SONGS[(day+k*5)%SONGS.length]);
   $('#v-home').innerHTML=`<div class="deck">
    ${[['lib','악보 찾기','ic-lib'],['play','연습실','ic-play'],['new','악보 만들기','ic-edit'],['shelf','내 서재','ic-shelf']].map(d=>`<button class="dk" data-go="${d[0]}"><span class="cap">${icon(d[2])}</span>${d[1]}</button>`).join('')}
+   <a class="dk" href="guide.html"><span class="cap">${icon('ic-guide')}</span>입문 가이드</a>
   </div>
   <div class="card"><h2>이어서 연습</h2>${r[0]?songCard(r[0]):'<div class="empty">아직 연습한 곡이 없습니다. 아래 추천 곡으로 시작해 보세요.</div>'}</div>
   <div class="card"><h2>오늘의 추천 3곡</h2><div class="grid">${picks.map(songCard).join('')}</div></div>
@@ -394,7 +395,7 @@ function renderEdit(){
   drawEd();
 }
 function inputHTML(){
-  if(ed.mode==='hole') return `<div class="holes">${Core.HOLES.map((h,i)=>`<button class="hole ${i%2?'d':'b'}" data-hole="${i}"><b>${i+1}</b><span>${SOL[h[0]]}</span><i>${h[1]>0?'•'.repeat(h[1]):h[1]<0?'.'.repeat(-h[1]):'&nbsp;'}</i></button>`).join('')}</div><p class="hint">24홀 트레몰로 기준: 홀수 구멍은 불기, 짝수 구멍은 마시기. 점(•)은 높은 음, 아래점(.)은 낮은 음입니다. 옆으로 밀어 보세요.</p>`;
+  if(ed.mode==='hole') return `<div class="row"><label><input type="checkbox" id="elisten" ${ed.listen?'checked':''}> 소리만 듣기 (악보에 넣지 않음)</label></div>${Harp.html(set.key)}<div class="holes">${Core.HOLES.map((h,i)=>`<button class="hole ${i%2?'d':'b'}" data-hole="${i}"><b>${i+1}</b><span>${SOL[h[0]]}</span><i>${h[1]>0?'•'.repeat(h[1]):h[1]<0?'.'.repeat(-h[1]):'&nbsp;'}</i></button>`).join('')}</div><p class="hint">24홀 트레몰로 기준: 홀수 구멍은 불기, 짝수 구멍은 마시기. 점(•)은 높은 음, 아래점(.)은 낮은 음입니다. 옆으로 밀어 보세요.</p>`;
   if(ed.mode==='piano') return `<div class="row"><button class="sm" data-oct="-1">▼ 낮게</button><span class="hint">${['아주 낮은','낮은','가운데','높은','아주 높은'][ed.oct+2]} 도</span><button class="sm" data-oct="1">높게 ▲</button><button class="sm" data-d="0">쉼표</button></div>
     <div class="piano">${[1,2,3,4,5,6,7,8].map(d=>`<div class="wk"><button class="white" data-pk="${d}">${SOL[d===8?1:d]}${d===8?"'":''}</button>${[1,2,4,5,6].includes(d)?`<button class="black" data-pk="${d}" data-sharp="1" aria-label="${SOL[d]} 올림">♯</button>`:''}</div>`).join('')}</div>`;
   if(ed.mode==='text') return `<textarea id="etx" rows="6" spellcheck="false" placeholder="솔 미 미 | 파 레 레&#10;5 3 3 | 4 2 2&#10;G5 E5 E5:2">${esc(Core.toText(ed.bars.filter(b=>b.notes.length)))}</textarea><p class="hint">도레미, 숫자(1 3 5), 음이름(C5 E5) 중 편한 방식으로 띄어 쓰세요. 긴 음은 <b>솔:2</b>, 반 박은 <b>솔:0.5</b>, 쉼표는 <b>0</b>, 높은 음은 <b>도'</b>, 낮은 음은 <b>솔,</b>. 마디선 | 를 안 써도 박자에 맞춰 나뉩니다.</p><p class="hint" id="ebad"></p>`;
@@ -403,8 +404,10 @@ function inputHTML(){
 function bindInput(){
   const v=$('#einput');
   $$('[data-d]',v).forEach(b=>b.onclick=()=>addNote(+b.dataset.d));
-  $$('[data-hole]',v).forEach(b=>b.onclick=()=>{const h=Core.HOLES[+b.dataset.hole];addNote(h[0],h[1]);});
-  $$('[data-pk]',v).forEach(b=>b.onclick=()=>{const d=+b.dataset.pk;addNote(d===8?1:d,Math.max(-2,Math.min(2,ed.oct+(d===8?1:0))),b.dataset.sharp?1:0);});
+  const press=(d,o,a=0)=>{if(!ed.listen)addNote(d,o,a);};
+  $$('[data-hole]',v).forEach(b=>b.onclick=()=>{const h=Core.HOLES[+b.dataset.hole];Core.sound(Core.midi({d:h[0],o:h[1],a:0},set.key));press(h[0],h[1]);});
+  if($('#elisten')){$('#elisten').onchange=e=>ed.listen=e.target.checked;Harp.bind(v,set.key,press);}
+  $$('[data-pk]',v).forEach(b=>b.onclick=()=>{const d=+b.dataset.pk;const n={d:d===8?1:d,o:Math.max(-2,Math.min(2,ed.oct+(d===8?1:0))),a:b.dataset.sharp?1:0};Core.sound(Core.midi(n,set.key));addNote(n.d,n.o,n.a);});
   $$('[data-oct]',v).forEach(b=>b.onclick=()=>{ed.oct=Math.max(-2,Math.min(2,ed.oct+ +b.dataset.oct));v.innerHTML=inputHTML();bindInput();});
   const tx=$('#etx');
   if(tx) tx.oninput=()=>{
@@ -578,5 +581,7 @@ window.App={
   }
 };
 applySet(); go('home');
+const linked=/^#song=(\w+)$/.exec(location.hash);
+if(linked){history.replaceState(null,'',location.pathname);openSong(linked[1]);}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

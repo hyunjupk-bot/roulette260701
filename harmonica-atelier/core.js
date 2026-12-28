@@ -176,5 +176,7 @@ function easyShift(notes){
 const shiftNote=(n,k)=>n.d?Object.assign({},n,fromSemi(semiOf(n)+k,n.len)):n;
 const CNAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const shiftChord=(c,k)=>c.replace(/([A-G])([#b]?)/g,(_,r,a)=>CNAMES[((LETTER[r]+(a==='#'?1:a==='b'?-1:0)+k)%12+12)%12]);
-window.Core={HOLES,holeOf,parseText,toText,easyShift,shiftNote,shiftChord,match,KEYS,parseNote,toBars,barLen,breath,midi,buildEvents,Player,Store,LS,ctx};
+/* 음 하나 들려주기 (트레몰로 음색) */
+function sound(m,dur=.7){const a=ctx(),g=a.createGain();g.connect(window.EQ?EQ.input(a):a.destination);tone(g,m,a.currentTime+.01,dur,'sawtooth',.11,[-8,8],3200);setTimeout(()=>g.disconnect(),(dur+.3)*1000);}
+window.Core={sound,HOLES,holeOf,parseText,toText,easyShift,shiftNote,shiftChord,match,KEYS,parseNote,toBars,barLen,breath,midi,buildEvents,Player,Store,LS,ctx};
 })();

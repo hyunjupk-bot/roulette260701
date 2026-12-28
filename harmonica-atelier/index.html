@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -19,6 +19,7 @@
  <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset=".45" stop-color="#d9b25a"/><stop offset="1" stop-color="#82611f"/></linearGradient>
  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fd"/><stop offset=".5" stop-color="#aab3c8"/><stop offset="1" stop-color="#626c86"/></linearGradient>
 </defs>
+<symbol id="ic-guide" viewBox="0 0 64 64"><path d="M6 12q14-6 26 3 12-9 26-3v40q-14-5-26 3-12-8-26-3z" fill="url(#metal)"/><path d="M32 15v40" stroke="#626c86" stroke-width="2"/><path d="M12 22q8-2 14 2M12 31q8-2 14 2M12 40q8-2 14 2M38 24q6-4 14-2M38 33q6-4 14-2" stroke="#1d2b47" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M42 40h10v18l-5-5-5 5z" fill="url(#brass)"/></symbol>
 <symbol id="ic-home" viewBox="0 0 64 64"><path d="M6 31L32 9l26 22" fill="none" stroke="url(#brass)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 31v24h38V31L32 16z" fill="url(#metal)"/><rect x="26" y="39" width="12" height="16" rx="3" fill="#1d2b47"/></symbol>
 <symbol id="ic-lib" viewBox="0 0 64 64"><rect x="10" y="6" width="44" height="52" rx="6" fill="url(#metal)"/><path d="M18 20h28M18 29h28M18 38h28M18 47h28" stroke="#6b7590" stroke-width="1.6"/><ellipse cx="25" cy="45" rx="6" ry="4.5" fill="#1d2b47"/><ellipse cx="41" cy="40" rx="6" ry="4.5" fill="#1d2b47"/><path d="M30 45V21l16-5v24" fill="none" stroke="#1d2b47" stroke-width="3.4"/><rect x="10" y="6" width="8" height="52" rx="4" fill="url(#brass)"/></symbol>
 <symbol id="ic-play" viewBox="0 0 64 64"><rect x="3" y="20" width="58" height="26" rx="7" fill="url(#brass)"/><rect x="7" y="27" width="50" height="12" rx="2" fill="#241a08"/><path d="M13 27v12M19 27v12M25 27v12M31 27v12M37 27v12M43 27v12M49 27v12" stroke="#e9cd86" stroke-width="2"/><rect x="7" y="32.3" width="50" height="1.4" fill="#e9cd86"/><path d="M9 23h46" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -49,13 +50,14 @@
 <input type="file" id="fAudio" accept="audio/*" multiple hidden>
 <input type="file" id="fDir" webkitdirectory multiple hidden>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
-<script src="songs.js"></script>
-<script src="core.js"></script>
-<script src="eq.js"></script>
-<script src="app.js"></script>
+<script src="songs.js?v=6"></script>
+<script src="core.js?v=6"></script>
+<script src="harp.js?v=6"></script>
+<script src="eq.js?v=6"></script>
+<script src="app.js?v=6"></script>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="remote-config.js"></script>
-<script src="host.js"></script>
+<script src="remote-config.js?v=6"></script>
+<script src="host.js?v=6"></script>
 </body>
 </html>
